@@ -29,6 +29,36 @@ export async function toggleExecucao(id, currentStatus, token) {
   return next
 }
 
+// Find existing execution for template+date (avoid duplicates)
+async function findExecucao(templateId, data, token) {
+  const result = await sbFetch(
+    `/rest/v1/tarefas_execucao?template_id=eq.${templateId}&data=eq.${data}&select=id,status`,
+    {},
+    token
+  )
+  return Array.isArray(result) && result.length > 0 ? result[0] : null
+}
+
+// Find execution by como_id (for bidirectional sync)
+async function findExecucaoByComo(comoId, token) {
+  const result = await sbFetch(
+    `/rest/v1/tarefas_execucao?como_id=eq.${comoId}&select=id,status,data`,
+    {},
+    token
+  )
+  return Array.isArray(result) && result.length > 0 ? result[0] : null
+}
+
+// Find execucao template linked to a como
+async function findTemplateByComo(comoId, token) {
+  const result = await sbFetch(
+    `/rest/v1/tarefas_template?como_id=eq.${comoId}&select=id`,
+    {},
+    token
+  )
+  return Array.isArray(result) && result.length > 0 ? result[0] : null
+}
+
 export async function createTarefaComExecucao(
   { grupo_id, empresa_id, projeto_id, criado_por, usuario_id, titulo, tipo_atividade_id,
     observacao, recorrencia_tipo, data_pontual },
@@ -48,22 +78,25 @@ export async function createTarefaComExecucao(
   const tmpl = Array.isArray(tmplData) ? tmplData[0] : tmplData
   if (!tmpl?.id) throw new Error('Erro ao criar template')
 
-  // Create the first execution on the launch date
-  await sbFetch(
-    '/rest/v1/tarefas_execucao',
-    {
-      method: 'POST',
-      body: JSON.stringify({
-        template_id: tmpl.id, projeto_id, usuario_id,
-        empresa_id, grupo_id, data: data_pontual, status: 'pendente',
-      }),
-    },
-    token
-  )
+  // Check for duplicate before creating
+  const existing = await findExecucao(tmpl.id, data_pontual, token)
+  if (!existing) {
+    await sbFetch(
+      '/rest/v1/tarefas_execucao',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          template_id: tmpl.id, projeto_id, usuario_id,
+          empresa_id, grupo_id, data: data_pontual, status: 'pendente',
+        }),
+      },
+      token
+    )
+  }
   return tmpl
 }
 
-// Generates missing executions for recurring templates within a date range (a week)
+// Generates missing executions for recurring templates within a date range
 export async function gerarExecucoesRecorrentes(grupoId, weekDates, token) {
   const templates = await getTemplatesRecorrentes(grupoId, token)
   if (!templates.length) return
@@ -85,19 +118,17 @@ export async function gerarExecucoesRecorrentes(grupoId, weekDates, token) {
 
     for (const weekDate of weekDates) {
       let matches = false
-
       if (tmpl.recorrencia_tipo === 'semanal') {
         matches = weekDate.getDay() === baseDate.getDay() && weekDate >= baseDate
       } else if (tmpl.recorrencia_tipo === 'mensal') {
         matches = weekDate.getDate() === baseDate.getDate() && weekDate >= baseDate
       }
-
       if (!matches) continue
 
       const dateStr = dk(weekDate)
       const key = `${tmpl.id}_${dateStr}`
       if (existingSet.has(key)) continue
-      if (dateStr === tmpl.data_pontual) continue // already created on launch
+      if (dateStr === tmpl.data_pontual) continue
 
       await sbFetch(
         '/rest/v1/tarefas_execucao',
@@ -115,6 +146,7 @@ export async function gerarExecucoesRecorrentes(grupoId, weekDates, token) {
         },
         token
       )
+      existingSet.add(key)
     }
   }
 }
@@ -128,34 +160,99 @@ export async function desativarRecorrencia(templateId, token) {
 }
 
 export async function excluirTarefaCompleta(templateId, token) {
-  // Deletes the template; executions cascade via FK
   await sbFetch(`/rest/v1/tarefas_template?id=eq.${templateId}`, { method: 'DELETE' }, token)
 }
 
-export async function updateTemplate(templateId, body, token) {
-  await sbFetch(`/rest/v1/tarefas_template?id=eq.${templateId}`, { method: 'PATCH', body: JSON.stringify(body) }, token)
+export async function updateExecucao(execId, fields, token) {
+  await sbFetch(
+    `/rest/v1/tarefas_execucao?id=eq.${execId}`,
+    { method: 'PATCH', body: JSON.stringify(fields) },
+    token
+  )
 }
 
-export async function syncComoToCalendar({ grupo_id, empresa_id, projeto_id, criado_por, responsavel_id, texto, data_prazo }, token) {
+export async function updateTemplateAndFuture(templateId, execId, { titulo, empresa_id, tipo_atividade_id, projeto_id, usuario_id, recorrencia_tipo, data }, token) {
+  await sbFetch(
+    `/rest/v1/tarefas_template?id=eq.${templateId}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({
+        titulo, empresa_id, tipo_atividade_id, projeto_id,
+        usuario_responsavel_id: usuario_id,
+        recorrencia_tipo,
+        recorrente: recorrencia_tipo !== 'nenhuma',
+        data_pontual: data,
+      })
+    },
+    token
+  )
+  const today = new Date().toISOString().slice(0, 10)
+  await sbFetch(
+    `/rest/v1/tarefas_execucao?template_id=eq.${templateId}&data=gte.${today}`,
+    { method: 'PATCH', body: JSON.stringify({ usuario_id, empresa_id, projeto_id }) },
+    token
+  )
+}
+
+// Sync COMO status to planejador (when marking done in project)
+export async function syncComoStatusToCalendar(comoId, status, token) {
+  const exec = await findExecucaoByComo(comoId, token)
+  if (exec) {
+    await sbFetch(
+      `/rest/v1/tarefas_execucao?id=eq.${exec.id}`,
+      { method: 'PATCH', body: JSON.stringify({ status }) },
+      token
+    )
+  }
+}
+
+// Sync planejador execution status to COMO (when marking done in calendar)
+export async function syncExecucaoStatusToComo(execucao, status, token) {
+  if (!execucao.como_id) return
+  await sbFetch(
+    `/rest/v1/como?id=eq.${execucao.como_id}`,
+    { method: 'PATCH', body: JSON.stringify({ status }) },
+    token
+  )
+}
+
+// Create/update calendar entry for a COMO (no duplicates)
+export async function syncComoToCalendar({ grupo_id, empresa_id, projeto_id, criado_por, responsavel_id, texto, data_prazo, como_id }, token) {
+  // Check if template already exists for this como
+  if (como_id) {
+    const existingExec = await findExecucaoByComo(como_id, token)
+    if (existingExec) {
+      // Already exists — just update status if needed
+      return existingExec
+    }
+  }
+
   const tmplBody = {
     grupo_id, empresa_id, projeto_id, criado_por,
     usuario_responsavel_id: responsavel_id,
-    titulo: texto, tipo: 'pontual', recorrencia_tipo: 'nenhuma', data_pontual: data_prazo, ativo: true,
+    titulo: texto, tipo: 'pontual',
+    recorrencia_tipo: 'nenhuma',
+    data_pontual: data_prazo, ativo: true,
   }
   const tmplData = await sbFetch('/rest/v1/tarefas_template', { method: 'POST', body: JSON.stringify(tmplBody) }, token)
   const tmpl = Array.isArray(tmplData) ? tmplData[0] : tmplData
   if (!tmpl?.id) return
 
-  await sbFetch(
-    '/rest/v1/tarefas_execucao',
-    {
-      method: 'POST',
-      body: JSON.stringify({
-        template_id: tmpl.id, projeto_id,
-        usuario_id: responsavel_id, empresa_id,
-        grupo_id, data: data_prazo, status: 'pendente',
-      }),
-    },
-    token
-  )
+  // Check for duplicate execution
+  const existing = await findExecucao(tmpl.id, data_prazo, token)
+  if (!existing) {
+    await sbFetch(
+      '/rest/v1/tarefas_execucao',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          template_id: tmpl.id, projeto_id,
+          usuario_id: responsavel_id, empresa_id,
+          grupo_id, data: data_prazo, status: 'pendente',
+          como_id: como_id || null,
+        }),
+      },
+      token
+    )
+  }
 }

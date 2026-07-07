@@ -1,6 +1,9 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { login as loginService, logout as logoutService, getAuthUser, getProfile } from '../services/authService'
 
+const SB_URL = import.meta.env.VITE_SUPABASE_URL
+const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
@@ -15,6 +18,27 @@ export function AuthProvider({ children }) {
     return p
   }, [])
 
+  // Refresh token automatically
+  const tryRefresh = useCallback(async () => {
+    const refresh = localStorage.getItem('sb_refresh')
+    if (!refresh) return null
+    try {
+      const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refresh }),
+      })
+      const data = await res.json()
+      if (data.access_token) {
+        localStorage.setItem('sb_token', data.access_token)
+        if (data.refresh_token) localStorage.setItem('sb_refresh', data.refresh_token)
+        setToken(data.access_token)
+        return data.access_token
+      }
+    } catch (e) {}
+    return null
+  }, [])
+
   useEffect(() => {
     if (!token) { setLoading(false); return }
     getAuthUser(token)
@@ -23,16 +47,40 @@ export function AuthProvider({ children }) {
         setUser(u)
         await loadProfile(token, u)
       })
-      .catch(() => {
+      .catch(async () => {
+        // Try refresh before giving up
+        const newToken = await tryRefresh()
+        if (newToken) {
+          try {
+            const u = await getAuthUser(newToken)
+            if (u?.id) {
+              setUser(u)
+              await loadProfile(newToken, u)
+              setLoading(false)
+              return
+            }
+          } catch (e) {}
+        }
         localStorage.removeItem('sb_token')
+        localStorage.removeItem('sb_refresh')
         setToken(null)
       })
       .finally(() => setLoading(false))
   }, []) // eslint-disable-line
 
+  // Auto-refresh token every 50 minutes (tokens expire in 60min)
+  useEffect(() => {
+    if (!token) return
+    const interval = setInterval(() => {
+      tryRefresh()
+    }, 50 * 60 * 1000)
+    return () => clearInterval(interval)
+  }, [token, tryRefresh])
+
   const login = async (email, password) => {
     const data = await loginService(email, password)
     localStorage.setItem('sb_token', data.access_token)
+    if (data.refresh_token) localStorage.setItem('sb_refresh', data.refresh_token)
     setToken(data.access_token)
     setUser(data.user)
     const p = await loadProfile(data.access_token, data.user)
@@ -42,13 +90,14 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     await logoutService(token)
     localStorage.removeItem('sb_token')
+    localStorage.removeItem('sb_refresh')
     setToken(null)
     setUser(null)
     setProfile(null)
   }
 
   return (
-    <AuthContext.Provider value={{ token, user, profile, loading, login, logout }}>
+    <AuthContext.Provider value={{ token, user, profile, loading, login, logout, tryRefresh }}>
       {children}
     </AuthContext.Provider>
   )

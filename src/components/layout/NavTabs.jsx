@@ -5,6 +5,7 @@ import styles from './NavTabs.module.css'
 const TABS = [
   { id: 'planejador', label: 'Planejador', roles: ['all'] },
   { id: 'projetos', label: 'Projetos', roles: ['all'] },
+  { id: 'atrasadas', label: 'Atrasadas', roles: ['all'] },
   { id: 'equipe', label: 'Equipe', roles: ['superadmin', 'admin', 'gestor'] },
   { id: 'config', label: 'Configuracoes', roles: ['superadmin', 'admin', 'gestor'] },
 ]

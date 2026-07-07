@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Modal, ModalActions } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { ColorPicker } from '../ui/ColorPicker'
 import { COLORS } from '../../utils/stringUtils'
 
-export function ProjetoModal({ isOpen, onClose, empresas, onSave }) {
+export function ProjetoModal({ isOpen, onClose, empresas, onSave, projeto = null, metasIniciais = [] }) {
+  const isEdit = !!projeto
+
   const [nome, setNome] = useState('')
   const [desc, setDesc] = useState('')
   const [empresaId, setEmpresaId] = useState('')
@@ -16,8 +18,34 @@ export function ProjetoModal({ isOpen, onClose, empresas, onSave }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    if (isOpen) {
+      if (projeto) {
+        setNome(projeto.nome || '')
+        setDesc(projeto.descricao || '')
+        setEmpresaId(projeto.empresa_id || '')
+        setStatus(projeto.status || 'ativo')
+        setInicio(projeto.data_inicio || '')
+        setFim(projeto.data_fim || '')
+        setCor(projeto.cor || COLORS[0])
+        setMetas(metasIniciais.map(m => ({
+          id: m.id,
+          nome: m.nome,
+          tipo: m.tipo,
+          valor: String(m.valor_meta),
+          valor_atual: String(m.valor_atual || 0),
+          isExisting: true,
+        })))
+      } else {
+        setNome(''); setDesc(''); setEmpresaId(''); setStatus('ativo')
+        setInicio(''); setFim(''); setCor(COLORS[0]); setMetas([])
+      }
+      setError('')
+    }
+  }, [isOpen, projeto])
+
   function addMeta() {
-    setMetas(prev => [...prev, { id: Date.now(), nome: '', tipo: 'moeda', valor: '' }])
+    setMetas(prev => [...prev, { id: Date.now(), nome: '', tipo: 'moeda', valor: '', valor_atual: '0', isExisting: false }])
   }
 
   function updateMeta(id, field, value) {
@@ -33,12 +61,22 @@ export function ProjetoModal({ isOpen, onClose, empresas, onSave }) {
     setLoading(true)
     setError('')
     try {
-      const metasValidas = metas.filter(m => m.nome.trim() && parseFloat(m.valor) > 0)
-        .map(m => ({ nome: m.nome.trim(), tipo: m.tipo, valor_meta: parseFloat(m.valor) }))
-      await onSave({ nome: nome.trim(), descricao: desc || null, empresa_id: empresaId, status, data_inicio: inicio || null, data_fim: fim || null, cor, metas: metasValidas })
+      const metasValidas = metas
+        .filter(m => m.nome.trim() && parseFloat(m.valor) > 0)
+        .map(m => ({
+          id: m.isExisting ? m.id : null,
+          nome: m.nome.trim(),
+          tipo: m.tipo,
+          valor_meta: parseFloat(m.valor),
+          valor_atual: parseFloat(m.valor_atual) || 0,
+          isExisting: m.isExisting,
+        }))
+      await onSave({
+        nome: nome.trim(), descricao: desc || null, empresa_id: empresaId,
+        status, data_inicio: inicio || null, data_fim: fim || null, cor,
+        metas: metasValidas,
+      })
       onClose()
-      setNome(''); setDesc(''); setEmpresaId(''); setStatus('ativo')
-      setInicio(''); setFim(''); setCor(COLORS[0]); setMetas([])
     } catch (e) {
       setError(e.message || 'Erro ao salvar')
     } finally {
@@ -47,7 +85,7 @@ export function ProjetoModal({ isOpen, onClose, empresas, onSave }) {
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Novo projeto">
+    <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? 'Editar projeto' : 'Novo projeto'}>
       <div className="field">
         <label>Nome do projeto</label>
         <input value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex: Lancamento produto X" />
@@ -69,6 +107,7 @@ export function ProjetoModal({ isOpen, onClose, empresas, onSave }) {
           <select value={status} onChange={e => setStatus(e.target.value)}>
             <option value="ativo">Ativo</option>
             <option value="pausado">Pausado</option>
+            <option value="concluido">Concluido</option>
           </select>
         </div>
       </div>
@@ -106,9 +145,20 @@ export function ProjetoModal({ isOpen, onClose, empresas, onSave }) {
             type="number" placeholder="Meta" style={{ flex: 1 }}
             value={m.valor} onChange={e => updateMeta(m.id, 'valor', e.target.value)}
           />
+          {isEdit && (
+            <input
+              type="number" placeholder="Atual" style={{ flex: 1 }}
+              value={m.valor_atual} onChange={e => updateMeta(m.id, 'valor_atual', e.target.value)}
+            />
+          )}
           <button className="remove-btn" onClick={() => removeMeta(m.id)}>&times;</button>
         </div>
       ))}
+      {isEdit && metas.length > 0 && (
+        <div style={{ fontSize: 10, color: 'var(--text-3)', marginBottom: 8 }}>
+          Meta = valor alvo &nbsp;|&nbsp; Atual = valor ja conquistado
+        </div>
+      )}
       <button className="add-meta-btn" onClick={addMeta}>+ Adicionar meta</button>
 
       {error && <p style={{ color: 'var(--red)', fontSize: 12, marginTop: 8 }}>{error}</p>}
@@ -116,7 +166,7 @@ export function ProjetoModal({ isOpen, onClose, empresas, onSave }) {
       <ModalActions>
         <Button variant="outline" size="md" onClick={onClose}>Cancelar</Button>
         <Button variant="primary" size="md" onClick={handleSave} disabled={loading}>
-          {loading ? 'Salvando...' : 'Criar projeto'}
+          {loading ? 'Salvando...' : isEdit ? 'Salvar alteracoes' : 'Criar projeto'}
         </Button>
       </ModalActions>
     </Modal>

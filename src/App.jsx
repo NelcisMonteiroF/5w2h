@@ -8,6 +8,7 @@ import { ProjetosPage } from './pages/ProjetosPage'
 import { ProjetoDetalhePage } from './pages/ProjetoDetalhePage'
 import { EquipePage } from './pages/EquipePage'
 import { ConfigPage } from './pages/ConfigPage'
+import { AtrasadasPage } from './pages/AtrasadasPage'
 import { Header } from './components/layout/Header'
 import { EmpresaBar } from './components/layout/EmpresaBar'
 import { UserFilterBar } from './components/layout/UserFilterBar'
@@ -20,13 +21,13 @@ import { useWeek } from './hooks/useWeek'
 import { createEmpresa } from './services/empresaService'
 import { useApp } from './context/AppContext'
 
-// Inner shell — rendered only when authenticated
 function AppShell() {
   const { profile, token } = useAuth()
   const { refreshEmpresas } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
-  const { dates, label, prev, next } = useWeek()
+  // Single useWeek here — shared across all pages via props
+  const { dates, label, from, to, prev, next } = useWeek()
   const empresaModal = useModal()
   const { toast, showToast } = useToast()
   const [projetoDetalheId, setProjetoDetalheId] = useState(null)
@@ -64,6 +65,8 @@ function AppShell() {
           element={
             <PlanejadorPage
               dates={dates}
+              from={from}
+              to={to}
               onStatsChange={setWeekStats}
             />
           }
@@ -76,6 +79,7 @@ function AppShell() {
               : <ProjetosPage onOpenProjeto={setProjetoDetalheId} />
           }
         />
+        <Route path="/atrasadas" element={<AtrasadasPage />} />
         <Route path="/equipe" element={<EquipePage />} />
         <Route path="/config" element={<ConfigPage />} />
         <Route path="*" element={<Navigate to="/planejador" replace />} />
@@ -91,7 +95,6 @@ function AppShell() {
   )
 }
 
-// Root app — handles auth routing
 export function App() {
   const { token, profile, loading } = useAuth()
 

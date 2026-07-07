@@ -78,3 +78,31 @@ export async function updateComo(id, body, token) {
 export async function deleteComo(id, token) {
   await sbFetch(`/rest/v1/como?id=eq.${id}`, { method: 'DELETE' }, token)
 }
+
+export async function updateProjeto(id, body, token) {
+  await sbFetch(`/rest/v1/projetos?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(body) }, token)
+}
+
+export async function updateMeta(id, body, token) {
+  await sbFetch(`/rest/v1/metas?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(body) }, token)
+}
+
+export async function deleteMeta(id, token) {
+  await sbFetch(`/rest/v1/metas?id=eq.${id}`, { method: 'DELETE' }, token)
+}
+
+export async function updatePq(id, texto, token) {
+  await sbFetch(`/rest/v1/pq?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ texto }) }, token)
+}
+
+export async function deletePq(id, token) {
+  await sbFetch(`/rest/v1/pq?id=eq.${id}`, { method: 'DELETE' }, token)
+}
+
+export async function updateOq(id, texto, token) {
+  await sbFetch(`/rest/v1/oq?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ texto }) }, token)
+}
+
+export async function deleteOq(id, token) {
+  await sbFetch(`/rest/v1/oq?id=eq.${id}`, { method: 'DELETE' }, token)
+}

@@ -10,11 +10,41 @@ export function getHeaders(token) {
   }
 }
 
+async function tryRefreshToken() {
+  const refresh = localStorage.getItem('sb_refresh')
+  if (!refresh) return null
+  try {
+    const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refresh }),
+    })
+    const data = await res.json()
+    if (data.access_token) {
+      localStorage.setItem('sb_token', data.access_token)
+      if (data.refresh_token) localStorage.setItem('sb_refresh', data.refresh_token)
+      return data.access_token
+    }
+  } catch (e) {}
+  return null
+}
+
 export async function sbFetch(path, options = {}, token = null) {
-  const res = await fetch(`${SB_URL}${path}`, {
+  const makeRequest = (t) => fetch(`${SB_URL}${path}`, {
     ...options,
-    headers: { ...getHeaders(token), ...(options.headers || {}) },
+    headers: { ...getHeaders(t), ...(options.headers || {}) },
   })
+
+  let res = await makeRequest(token)
+
+  // If JWT expired, try to refresh and retry once
+  if (res.status === 401) {
+    const newToken = await tryRefreshToken()
+    if (newToken) {
+      res = await makeRequest(newToken)
+    }
+  }
+
   if (!res.ok && res.status !== 204) {
     const err = await res.json().catch(() => ({}))
     throw new Error(err.message || `HTTP ${res.status}`)

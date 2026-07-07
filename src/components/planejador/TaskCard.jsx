@@ -1,7 +1,7 @@
 import { EmpresaBadge } from '../ui/Badge'
 import styles from './TaskCard.module.css'
 
-export function TaskCard({ execucao, usuarios, currentUserId, canSeeAll, onOpen }) {
+export function TaskCard({ execucao, usuarios, currentUserId, canSeeAll, onToggle, onOpen }) {
   const tmpl = execucao.tarefas_template || {}
   const empresa = tmpl.empresas || null
   const proj = tmpl.projetos || null
@@ -16,12 +16,17 @@ export function TaskCard({ execucao, usuarios, currentUserId, canSeeAll, onOpen 
 
   const chkClass = isDone ? styles.on : isLate ? styles.late : ''
 
+  function handleCheckClick(e) {
+    e.stopPropagation()
+    onToggle(execucao.id, execucao.status)
+  }
+
   return (
     <div
       className={`${styles.task}${isDone ? ' ' + styles.done : ''}${isLate ? ' ' + styles.late : ''}`}
-      onClick={onOpen}
+      onClick={() => onOpen(execucao)}
     >
-      <div className={`${styles.chk} ${chkClass}`} />
+      <div className={`${styles.chk} ${chkClass}`} onClick={handleCheckClick} />
       <div className={styles.body}>
         <div className={`${styles.txt}${isDone ? ' ' + styles.doneTxt : ''}`}>
           {tmpl.titulo || 'Tarefa'}

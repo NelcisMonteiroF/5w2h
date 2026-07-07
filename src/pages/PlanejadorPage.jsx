@@ -1,28 +1,34 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
-import { useWeek } from '../hooks/useWeek'
 import { useModal } from '../hooks/useModal'
 import { useToast } from '../hooks/useToast'
 import { WeekBoard } from '../components/planejador/WeekBoard'
 import { TarefaModal } from '../components/planejador/TarefaModal'
-import { TaskDetailPanel } from '../components/planejador/TaskDetailPanel'
+import { TaskEditModal } from '../components/planejador/TaskEditModal'
 import { Toast } from '../components/ui/Toast'
 import { Spinner } from '../components/ui/Spinner'
 import {
-  getExecucoesByWeek, toggleExecucao, createTarefaComExecucao,
-  gerarExecucoesRecorrentes, desativarRecorrencia, excluirTarefaCompleta,
+  getExecucoesByWeek,
+  toggleExecucao,
+  createTarefaComExecucao,
+  gerarExecucoesRecorrentes,
+  desativarRecorrencia,
+  excluirTarefaCompleta,
+  updateExecucao,
+  updateTemplateAndFuture,
 } from '../services/tarefaService'
+import { sbFetch } from '../services/supabase'
 import { getProjetos } from '../services/projetoService'
+import { dk } from '../utils/dateUtils'
 import { canManage } from '../utils/calcUtils'
 
-export function PlanejadorPage({ dates, onStatsChange }) {
+export function PlanejadorPage({ dates, from, to, onStatsChange }) {
   const { token, user, profile } = useAuth()
   const { usuarios, selectedEmpresa, filteredUsers } = useApp()
-  const { from, to } = useWeek()
   const { toast, showToast } = useToast()
   const tarefaModal = useModal()
-  const detailModal = useModal()
+  const editModal = useModal()
 
   const [execucoes, setExecucoes] = useState([])
   const [projetos, setProjetos] = useState([])
@@ -31,11 +37,10 @@ export function PlanejadorPage({ dates, onStatsChange }) {
   const [selectedExec, setSelectedExec] = useState(null)
 
   const loadBoard = useCallback(async () => {
+    if (!from || !to || !profile) return
     setLoading(true)
     try {
-      // Generate any missing recurring executions for this week first
       await gerarExecucoesRecorrentes(profile.grupo_id, dates, token)
-
       const [execs, projs] = await Promise.all([
         getExecucoesByWeek(from, to, token),
         getProjetos(token),
@@ -50,7 +55,7 @@ export function PlanejadorPage({ dates, onStatsChange }) {
     } finally {
       setLoading(false)
     }
-  }, [from, to, token, dates, profile])
+  }, [from, to, token, profile])
 
   useEffect(() => { loadBoard() }, [loadBoard])
 
@@ -60,14 +65,26 @@ export function PlanejadorPage({ dates, onStatsChange }) {
     onStatsChange?.({ total: updated.length, pct })
   }
 
-  async function handleToggleStatus(id, status) {
+  async function syncToComo(exec, nextStatus) {
+    if (!exec.como_id) return
+    try {
+      await sbFetch(
+        `/rest/v1/como?id=eq.${exec.como_id}`,
+        { method: 'PATCH', body: JSON.stringify({ status: nextStatus }) },
+        token
+      )
+    } catch (e) {}
+  }
+
+  async function handleToggle(id, status) {
     try {
       const next = await toggleExecucao(id, status, token)
       const updated = execucoes.map(e => e.id === id ? { ...e, status: next } : e)
       setExecucoes(updated)
       updateStats(updated)
       showToast(next === 'concluido' ? 'Concluida!' : 'Reaberta', next === 'concluido')
-      if (selectedExec?.id === id) setSelectedExec({ ...selectedExec, status: next })
+      const exec = execucoes.find(e => e.id === id)
+      if (exec) await syncToComo(exec, next)
     } catch (e) {
       showToast('Erro ao atualizar')
     }
@@ -80,7 +97,7 @@ export function PlanejadorPage({ dates, onStatsChange }) {
 
   function handleOpenTask(exec) {
     setSelectedExec(exec)
-    detailModal.open()
+    editModal.open()
   }
 
   async function handleSaveTarefa(payload) {
@@ -93,20 +110,38 @@ export function PlanejadorPage({ dates, onStatsChange }) {
     await loadBoard()
   }
 
-  async function handleDeactivate() {
-    if (!selectedExec?.template_id) return
-    await desativarRecorrencia(selectedExec.template_id, token)
+  async function handleSaveThis(execId, templateId, changes) {
+    await updateExecucao(execId, {
+      status: changes.status,
+      usuario_id: changes.usuario_id,
+      data: changes.data,
+      empresa_id: changes.empresa_id,
+      projeto_id: changes.projeto_id,
+    }, token)
+    const exec = execucoes.find(e => e.id === execId)
+    if (exec) await syncToComo(exec, changes.status)
+    showToast('Tarefa atualizada!', true)
+    await loadBoard()
+  }
+
+  async function handleSaveAll(templateId, changes) {
+    await updateTemplateAndFuture(templateId, selectedExec?.id, changes, token)
+    showToast('Todas as proximas ocorrencias atualizadas!', true)
+    await loadBoard()
+  }
+
+  async function handleDeactivate(templateId) {
+    await desativarRecorrencia(templateId, token)
     showToast('Recorrencia desativada', true)
-    detailModal.close()
+    editModal.close()
     setSelectedExec(null)
     await loadBoard()
   }
 
-  async function handleDelete() {
-    if (!selectedExec?.template_id) return
-    await excluirTarefaCompleta(selectedExec.template_id, token)
+  async function handleDelete(templateId) {
+    await excluirTarefaCompleta(templateId, token)
     showToast('Tarefa excluida', true)
-    detailModal.close()
+    editModal.close()
     setSelectedExec(null)
     await loadBoard()
   }
@@ -125,6 +160,7 @@ export function PlanejadorPage({ dates, onStatsChange }) {
             canAdd={canManage(profile?.role)}
             selectedEmpresa={selectedEmpresa}
             filteredUsers={filteredUsers}
+            onToggle={handleToggle}
             onOpenTask={handleOpenTask}
             onAdd={handleOpenAdd}
           />
@@ -139,13 +175,15 @@ export function PlanejadorPage({ dates, onStatsChange }) {
         onSave={handleSaveTarefa}
       />
 
-      <TaskDetailPanel
-        isOpen={detailModal.isOpen}
-        onClose={() => { detailModal.close(); setSelectedExec(null) }}
+      <TaskEditModal
+        isOpen={editModal.isOpen}
+        onClose={() => { editModal.close(); setSelectedExec(null) }}
         execucao={selectedExec}
+        projetos={projetos}
+        onSaveThis={handleSaveThis}
+        onSaveAll={handleSaveAll}
         onDeactivate={handleDeactivate}
         onDelete={handleDelete}
-        onToggleStatus={handleToggleStatus}
       />
 
       <Toast {...toast} />
