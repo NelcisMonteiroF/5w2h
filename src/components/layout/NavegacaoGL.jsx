@@ -31,24 +31,24 @@ void main(){
   vec2 q = f / uDpr;
   float onda = sin(q.x * 0.045 + uT * 1.4) * 0.5 + sin(q.y * 0.09 - uT * 1.1 + q.x * 0.02) * 0.5;
   float fio = abs(sin(q.y * 1.15 + sin(q.x * 0.07 + uT * 1.6) * 2.6 + uT * 0.6));
-  float linha = smoothstep(0.86, 1.0, fio);
+  float linha = smoothstep(0.9, 1.0, fio);
   vec3 azul = vec3(0.008, 0.416, 0.918);
   vec3 claro = vec3(0.30, 0.62, 1.0);
   vec3 cor = mix(azul, claro, 0.25 + 0.25 * onda) + linha * 0.16;
   float borda = smoothstep(2.0 * uDpr, 0.0, abs(d + 1.2 * uDpr)) * 0.35;   // fio de luz na borda
   cor += borda;
 
-  float brilho = exp(-max(d, 0.0) / (7.0 * uDpr)) * (1.0 - dentro) * 0.55;
+  float brilho = exp(-max(d, 0.0) / (4.0 * uDpr)) * (1.0 - dentro) * 0.18;
 
   float dh = sdRR(f - (uH.xy + uH.zw * 0.5), uH.zw * 0.5, rad);
-  float reflexo = smoothstep(1.0, -1.0, dh) * uHa * (1.0 - dentro) * 0.13;
+  float reflexo = smoothstep(1.0, -1.0, dh) * uHa * (1.0 - dentro) * 0.06;
 
-  vec3 c = cor * dentro + azul * brilho + vec3(1.0) * reflexo;
+  vec3 c = cor * dentro + azul * brilho + vec3(0.04) * reflexo / max(reflexo, 0.0001) * step(0.0001, reflexo);
   float a = max(dentro, max(brilho * 0.9, reflexo));
   gl_FragColor = vec4(c, a);
 }`
 
-function mola(s, alvo, k = 0.16, amort = 0.72) {
+function mola(s, alvo, k = 0.24, amort = 0.62) {
   s.v = (s.v + (alvo - s.x) * k) * amort
   s.x += s.v
   return s
@@ -103,7 +103,11 @@ export function NavegacaoGL({ abas, ativa, onIr, atrasadas }) {
     const ro = new ResizeObserver(medir); ro.observe(box); medir()
 
     const t0 = performance.now()
+    let ultimo = 0
     function quadro(agora) {
+      raf = requestAnimationFrame(quadro)
+      if (document.hidden || agora - ultimo < 33) return
+      ultimo = agora
       const a = alvo(estado.current.ativa)
       if (a) {
         if (primeiro) { px.x = a.x; pw.x = a.w; hx.x = a.x; hw.x = a.w; primeiro = false }
@@ -124,7 +128,6 @@ export function NavegacaoGL({ abas, ativa, onIr, atrasadas }) {
         gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       }
-      raf = requestAnimationFrame(quadro)
     }
     raf = requestAnimationFrame(quadro)
     return () => { cancelAnimationFrame(raf); ro.disconnect() }
