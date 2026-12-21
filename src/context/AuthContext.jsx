@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
-import { login as loginService, logout as logoutService, getAuthUser, getProfile } from '../services/authService'
+import { login as loginService, loginGoogle as loginGoogleService, logout as logoutService, getAuthUser, getProfile } from '../services/authService'
 
 const SB_URL = import.meta.env.VITE_SUPABASE_URL
 const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -77,8 +77,20 @@ export function AuthProvider({ children }) {
     return () => clearInterval(interval)
   }, [token, tryRefresh])
 
-  const login = async (email, password) => {
-    const data = await loginService(email, password)
+  const login = async (email, password) => abrirSessao(await loginService(email, password))
+
+  const loginComGoogle = async (idToken) => {
+    const data = await loginGoogleService(idToken)
+    const p = await getProfile(data.user.id, data.access_token).catch(() => null)
+    if (!p) {
+      // Conta Google sem cadastro no Planejador: não deixa a sessão aberta.
+      await logoutService(data.access_token).catch(() => {})
+      throw new Error(`A conta ${data.user.email || 'Google'} não tem acesso ao Planejador. Peça ao administrador para cadastrar este e-mail.`)
+    }
+    return abrirSessao(data)
+  }
+
+  const abrirSessao = async (data) => {
     localStorage.setItem('sb_token', data.access_token)
     if (data.refresh_token) localStorage.setItem('sb_refresh', data.refresh_token)
     setToken(data.access_token)
@@ -97,7 +109,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ token, user, profile, loading, login, logout, tryRefresh }}>
+    <AuthContext.Provider value={{ token, user, profile, loading, login, loginComGoogle, logout, tryRefresh }}>
       {children}
     </AuthContext.Provider>
   )
