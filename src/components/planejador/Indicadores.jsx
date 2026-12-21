@@ -24,7 +24,17 @@ function useContagem(alvo, dur = 900) {
 }
 
 const ic = (nome, cls) => <Solar nome={nome} size={40} className={`${styles.ic} ${cls || ''}`} />
-export const IconeEquipe = () => ic('users-group-two-rounded-bold-duotone', styles.equipe)
+// ícone da equipe vetorizado da referência enviada pelo David (Downloads\icone equipe.jpg)
+export const IconeEquipe = ({ size = 40 }) => (
+  <svg viewBox="80 130 1040 940" width={size} height={size} className={`${styles.ic} ${styles.equipe}`} fill="currentColor" aria-hidden="true">
+    <circle cx="275" cy="325" r="125" />
+    <circle cx="600" cy="300" r="150" />
+    <circle cx="925" cy="325" r="125" />
+    <path d="M462 500H738A87 87 0 0 1 825 587V825A225 225 0 0 1 375 825V587A87 87 0 0 1 462 500Z" />
+    <path d="M187 500H356Q325 540 325 585V825C325 870 335 910 351 942Q325 950 300 950A200 200 0 0 1 100 750V587A87 87 0 0 1 187 500Z" />
+    <path d="M1013 500H844Q875 540 875 585V825C875 870 865 910 849 942Q875 950 900 950A200 200 0 0 0 1100 750V587A87 87 0 0 0 1013 500Z" />
+  </svg>
+)
 function Celula({ icone, valor, sufixo, rotulo, tom, ordem, children }) {
   const n = useContagem(valor)
   return (
