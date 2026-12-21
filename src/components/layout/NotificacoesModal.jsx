@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Icon } from '../ui/Icon'
 import { Solar } from '../ui/Solar'
 import { FundoVivo, onda } from '../ui/FundoVivo'
@@ -81,7 +82,7 @@ export function NotificacoesModal({ aberto, onClose, notificacoes, onMarcarLidas
   lista.forEach(n => { const g = grupo(n.created_at); let x = grupos.find(y => y.g === g); if (!x) grupos.push(x = { g, itens: [] }); x.itens.push(n) })
   let ordem = 0
 
-  return (
+  return createPortal(
     <div className={base.cena} onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
       <FundoVivo />
       <div className={base.conjunto} data-forma={vazia ? 'avisosVazio' : 'avisos'}>
@@ -143,6 +144,7 @@ export function NotificacoesModal({ aberto, onClose, notificacoes, onMarcarLidas
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
