@@ -1,0 +1,64 @@
+# Publica o Planejador a cada envio na main (inclusive as alterações feitas com o Claude):
+#   https://planejador.ozycompany.com.br  (Planejador da Ozy, com cadastro e planos)
+#   https://5w2h.ozycompany.com.br        (Planejador do Nelcis, banco Supabase dele)
+# Não precisa de senha: o servidor da Ozy confere o token assinado pelo GitHub, que prova
+# que é este workflow, deste repositório, na main.
+name: Publicar no servidor da Ozy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publicar-vps
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar
+        run: npm ci
+
+      # As duas chaves abaixo são públicas (vão dentro do app no navegador); não são segredos.
+      - name: Montar a versão do Nelcis
+        env:
+          VITE_SUPABASE_URL: https://wmxqvcosanbijurppkpa.supabase.co
+          VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndteHF2Y29zYW5iaWp1cnBwa3BhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2ODQ0NDgsImV4cCI6MjA5ODI2MDQ0OH0.hdS38qchHZYy7W7EKdgIUkumjUkRLT3GEEiS8a56ZR8
+        run: npx vite build --outDir pacote/nelcis --emptyOutDir
+
+      - name: Montar a versão da Ozy
+        env:
+          VITE_OZY: '1'
+          VITE_SUPABASE_URL: ''
+          VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6Im96eS1wbGFuZWphZG9yIiwiaWF0IjoxNzY2Mjc1MjAwLCJleHAiOjIwODE4MDgwMDB9.yx15kR4pjR0Ey-p-wAqvEY5xH7Dbj_enUy1yDofpG1w
+        run: npx vite build --outDir pacote/ozy --emptyOutDir
+
+      - name: Empacotar
+        run: |
+          rm -f pacote/*/_redirects
+          test -f pacote/ozy/index.html && test -f pacote/nelcis/index.html
+          tar -czf planejador.tgz -C pacote ozy nelcis
+
+      - name: Enviar ao servidor
+        run: |
+          TOKEN=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=planejador-ozy-publicar" | jq -r .value)
+          curl -fsS --max-time 600 -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Content-Type: application/gzip" \
+            --data-binary @planejador.tgz \
+            https://planejador-api.187-41-103-27.sslip.io/__publicar
