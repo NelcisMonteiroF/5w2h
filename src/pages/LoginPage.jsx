@@ -97,7 +97,7 @@ export function LoginPage() {
       <section className="gate-art" ref={arte} aria-label="Planejador, gestão de tarefas e projetos">
         <header className="gate-top">
           <a href="/login" className="gate-brand">
-            <img src="/marca/planejador-logo-branco.svg" alt="Planejador" />
+            <img src="/marca/planejador-logo-branco.svg?v=3" alt="Planejador" />
             <span>5W2H</span>
           </a>
         </header>
@@ -117,7 +117,7 @@ export function LoginPage() {
       <section className="gate-side" aria-label="Entrar no Planejador">
         <div className="gate-fit">
           <div className="gate-box">
-            <div className="gate-seal" aria-hidden="true"><img src="/marca/planejador-simbolo.svg" alt="" /></div>
+            <div className="gate-seal" aria-hidden="true"><img src="/marca/planejador-simbolo.svg?v=3" alt="" /></div>
 
             {OZY && (
               <div className={`gate-tabs${aba === 'criar' ? ' on-criar' : ''}`} role="tablist">

@@ -47,7 +47,7 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
     <>
       <header className="barra">
         <div className="barra-in">
-          <img className="barra-logo" src="/marca/planejador-logo.svg" alt="Planejador" />
+          <img className="barra-logo" src="/marca/planejador-logo.svg?v=3" alt="Planejador" />
 
           <NavegacaoGL abas={abas} ativa={ativa} onIr={onIr} atrasadas={atrasadas} />
 
