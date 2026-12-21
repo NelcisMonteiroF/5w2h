@@ -5,6 +5,7 @@ import { canAdmin, canManage } from '../../utils/calcUtils'
 import { initials } from '../../utils/stringUtils'
 import { formatDateBR } from '../../utils/dateUtils'
 import { Icon } from '../ui/Icon'
+import { NavegacaoGL } from './NavegacaoGL'
 
 export const ABAS = [
   { id: 'planejador', rotulo: 'Semana', icone: 'semana', todos: true },
@@ -48,14 +49,7 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
         <div className="barra-in">
           <img className="barra-logo" src="/marca/planejador-logo.svg" alt="Planejador" />
 
-          <nav className="segmentos" aria-label="Seções">
-            {abas.map(a => (
-              <button key={a.id} type="button" className={ativa === a.id ? 'on' : ''} onClick={() => onIr(a.id)} aria-current={ativa === a.id ? 'page' : undefined}>
-                {a.rotulo}
-                {a.id === 'atrasadas' && atrasadas > 0 && <span className="n">{atrasadas}</span>}
-              </button>
-            ))}
-          </nav>
+          <NavegacaoGL abas={abas} ativa={ativa} onIr={onIr} atrasadas={atrasadas} />
 
           <div className="barra-dir">
             <div className="pop" ref={refEmp}>
