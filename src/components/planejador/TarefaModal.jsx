@@ -300,7 +300,7 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
       <h2 className={styles.pergunta} key={pronto ? 'ok' : passo}>{pronto ? 'Missão criada!' : PASSOS[passo].q}</h2>
       {conquista && (
         <div className={styles.conquista} key={conquista.k} role="status">
-          <Solar nome="medal-ribbons-star-bold-duotone" size={20} /><span><small>Conquista</small>{conquista.t}</span>
+          <Solar nome="medal-ribbons-star-bold-duotone" size={16} /><span>{conquista.t}</span>
         </div>
       )}
       <div className={styles.pista}>
@@ -327,7 +327,6 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
               <path d="M8 18 Q8 8 18 8 H52 Q56 8 56 12 V46 Q56 56 46 56 H12 Q8 56 8 52 Z" className={styles.checkCaixa} />
               <path d="M20 33 l8 8 l16 -18" className={styles.checkRisco} />
             </svg>
-            <div className={styles.explosao} aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ '--a': `${i * 22.5}deg`, '--d': `${(i % 4) * 40}ms` }} />)}</div>
             <strong className={styles.totalPts}>+{mostrado} pts</strong>
             <b>{plano.total} {unidade(plano.total)} {plano.total > 1 ? 'criadas' : 'criada'}</b>
             <span>“{titulo}” para {quemTxt}</span>
