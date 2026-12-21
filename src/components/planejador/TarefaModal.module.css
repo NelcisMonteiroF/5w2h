@@ -331,3 +331,6 @@
 .desfazTx { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; color: var(--mute); opacity: 0; animation: aparece .35s var(--curva) 1.1s forwards; }
 .desfazTx svg { color: var(--late); }
 @media (prefers-reduced-motion: reduce) { .letra { animation: none; opacity: 0; } }
+/* notificações */
+.conjunto[data-forma="avisos"]      { --lg: 560px; --r: 10px 44px 10px 44px; --p: translate(-16px, 16px); }
+.conjunto[data-forma="avisosVazio"] { --lg: 420px; --r: 52px 14px 52px 14px; --p: translate(14px, 14px) rotate(-2deg); }

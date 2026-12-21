@@ -6,6 +6,7 @@ import { initials } from '../../utils/stringUtils'
 import { formatDateBR } from '../../utils/dateUtils'
 import { Icon } from '../ui/Icon'
 import { NavegacaoGL } from './NavegacaoGL'
+import { NotificacoesModal } from './NotificacoesModal'
 
 export const ABAS = [
   { id: 'planejador', rotulo: 'Semana', icone: 'semana', todos: true },
@@ -35,7 +36,6 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
   const [menu, setMenu] = useState(null)
   const fechar = () => setMenu(null)
   const refEmp = useFora(menu === 'emp', fechar)
-  const refNot = useFora(menu === 'not', fechar)
   const refEu = useFora(menu === 'eu', fechar)
   const abas = ABAS.filter(a => a.todos || canManage(profile?.role))
   const empresa = empresas.find(e => e.id === selectedEmpresa)
@@ -74,31 +74,13 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
               )}
             </div>
 
-            <div className="pop" ref={refNot}>
+            <div className="pop">
               <button type="button" className="icone-barra" onClick={() => setMenu(menu === 'not' ? null : 'not')} aria-label={`Notificações${naoLidas ? `, ${naoLidas} novas` : ''}`}>
                 <Icon name="sino" size={20} />
                 {naoLidas > 0 && <span className="aviso-n">{naoLidas}</span>}
               </button>
-              {menu === 'not' && (
-                <div className="vidro-menu largo">
-                  <div className="vm-cab">
-                    <b>Notificações</b>
-                    <span className="vm-acoes">
-                      {naoLidas > 0 && <button type="button" className="texto-azul" onClick={marcarTodasLidas}>Marcar lidas</button>}
-                      {(notificacoes || []).length > 0 && <button type="button" className="texto-azul vm-limpar" onClick={limparNotificacoes}>Limpar tudo</button>}
-                    </span>
-                  </div>
-                  {(notificacoes || []).length === 0 && <p className="vm-vazio">Nada por aqui.</p>}
-                  {(notificacoes || []).map(n => (
-                    <div key={n.id} className={`vm-notif${n.lida ? ' lida' : ''}`}>
-                      <b>{n.titulo}</b><span>{n.mensagem}</span><small>{formatDateBR(n.created_at)}</small>
-                      <button type="button" className="vm-excluir" onClick={() => excluirNotificacao(n.id)} aria-label={`Excluir notificação: ${n.titulo}`} title="Excluir">
-                        <Icon name="fechar" size={15} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <NotificacoesModal aberto={menu === 'not'} onClose={fechar} notificacoes={notificacoes}
+                onMarcarLidas={marcarTodasLidas} onExcluir={excluirNotificacao} onLimpar={limparNotificacoes} />
             </div>
 
             <div className="pop" ref={refEu}>
