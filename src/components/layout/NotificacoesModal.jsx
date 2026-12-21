@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../ui/Icon'
 import { Solar } from '../ui/Solar'
-import { FundoVivo, onda } from '../ui/FundoVivo'
+import { onda } from '../ui/FundoVivo'
 import base from '../planejador/TarefaModal.module.css'
 import s from './NotificacoesModal.module.css'
 
@@ -84,7 +84,6 @@ export function NotificacoesModal({ aberto, onClose, notificacoes, onMarcarLidas
 
   return createPortal(
     <div className={base.cena} onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <FundoVivo />
       <div className={base.conjunto} data-forma={vazia ? 'avisosVazio' : 'avisos'}>
         <span className={base.placa} aria-hidden="true" />
         <div className={base.casca} style={{ height: altura || undefined }} role="dialog" aria-modal="true" aria-label="Notificações">

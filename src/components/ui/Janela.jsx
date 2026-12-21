@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from './Icon'
-import { FundoVivo } from './FundoVivo'
 import base from '../planejador/TarefaModal.module.css'
 
 /*
@@ -29,7 +28,6 @@ export function Janela({ aberto, onClose, forma, kicker, titulo, placa, children
   if (!aberto) return null
   return createPortal(
     <div className={base.cena} onMouseDown={e => { if (e.target === e.currentTarget && !travar) onClose() }}>
-      <FundoVivo />
       <div className={base.conjunto} data-forma={forma} style={placa ? { '--placa': placa } : undefined}>
         <span className={base.placa} aria-hidden="true" style={placa ? { background: placa } : undefined} />
         <div className={base.casca} style={{ height: altura || undefined }} role="dialog" aria-modal="true" aria-label={titulo}>

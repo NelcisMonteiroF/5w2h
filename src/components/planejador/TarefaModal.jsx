@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Icon } from '../ui/Icon'
 import { Solar } from '../ui/Solar'
-import { FundoVivo, onda, festa } from '../ui/FundoVivo'
+import { onda, festa } from '../ui/FundoVivo'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import { canManage } from '../../utils/calcUtils'
@@ -362,7 +362,6 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
 
   return (
     <div className={styles.cena} onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <FundoVivo />
       <div className={styles.conjunto} data-forma={forma}>
         <span className={styles.placa} aria-hidden="true" />
         <div className={styles.casca} style={{ height: altura || undefined }} role="dialog" aria-modal="true" aria-label="Nova tarefa">
