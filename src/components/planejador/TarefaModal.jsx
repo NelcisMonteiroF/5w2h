@@ -79,6 +79,52 @@ function Seletor({ valor, rotulo, onChange, children }) {
   )
 }
 
+/* lista própria: abre dentro da linha, com busca, marcador e entrada em cascata */
+function Escolha({ id, aberto, setAberto, valor, opcoes, onChange, vazio, placeholder = 'Escolher', rodape }) {
+  const on = aberto === id
+  const [busca, setBusca] = useState('')
+  const atual = opcoes.find(o => o.valor === valor)
+  const q = busca.trim().toLowerCase()
+  const filtradas = q ? opcoes.filter(o => o.rotulo.toLowerCase().includes(q)) : opcoes
+  const escolher = v => { onChange(v); setAberto(null); setBusca('') }
+  return (
+    <div className={`${styles.esc}${on ? ' ' + styles.escOn : ''}`}>
+      <button type="button" className={styles.escBotao} aria-expanded={on} onClick={() => { setAberto(on ? null : id); setBusca('') }}>
+        <span className={atual ? '' : styles.escVazio}>{atual?.rotulo || vazio || placeholder}</span>
+        <Icon name="baixo" size={14} />
+      </button>
+      <div className={styles.escCaixa}>
+        <div className={styles.escDentro}>
+          {opcoes.length > 6 && (
+            <label className={styles.escBusca}>
+              <Icon name="busca" size={15} />
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar" tabIndex={on ? 0 : -1}
+                onKeyDown={e => { if (e.key === 'Enter' && filtradas[0]) { e.preventDefault(); escolher(filtradas[0].valor) } }} />
+            </label>
+          )}
+          <ul role="listbox" className={styles.escLista}>
+            {vazio && !q && (
+              <li style={{ '--i': 0 }}>
+                <button type="button" role="option" aria-selected={!valor} className={!valor ? styles.escSel : ''} onClick={() => escolher('')} tabIndex={on ? 0 : -1}>
+                  <i><Icon name="check" size={11} /></i><span className={styles.escNenhum}>{vazio}</span>
+                </button>
+              </li>
+            )}
+            {filtradas.map((o, i) => (
+              <li key={o.valor} style={{ '--i': i + 1 }}>
+                <button type="button" role="option" aria-selected={o.valor === valor} className={o.valor === valor ? styles.escSel : ''} onClick={() => escolher(o.valor)} tabIndex={on ? 0 : -1}>
+                  <i><Icon name="check" size={11} /></i><span>{o.rotulo}</span>{o.dica && <small>{o.dica}</small>}
+                </button>
+              </li>
+            ))}
+            {!filtradas.length && <li className={styles.escNada}>Nada encontrado para “{busca}”</li>}
+          </ul>
+          {rodape}
+        </div>
+      </div>
+    </div>
+  )
+}
 export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
   const { empresas, usuarios, tipos, refreshTipos, selectedEmpresa } = useApp()
   const { user, profile, token } = useAuth()
@@ -106,6 +152,7 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
   const [projetoId, setProjetoId] = useState('')
   const [tipoId, setTipoId] = useState('')
   const [novoTipo, setNovoTipo] = useState(null)
+  const [aberto, setAberto] = useState(null)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
 
@@ -470,33 +517,26 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
             {atual === 'onde' && <>
               <div className={styles.props}>
                 <Prop icone="buildings-2-bold-duotone" rotulo="Empresa">
-                  <Seletor valor={empresaId} rotulo={empresas.find(e => e.id === empresaId)?.nome || 'Escolher'} onChange={setEmpresaId}>
-                    {!empresaId && <option value="">Escolher</option>}
-                    {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
-                  </Seletor>
+                  <Escolha id="empresa" aberto={aberto} setAberto={setAberto} valor={empresaId} onChange={setEmpresaId}
+                    opcoes={empresas.map(e => ({ valor: e.id, rotulo: e.nome }))} />
                 </Prop>
                 <Prop icone="folder-with-files-bold-duotone" rotulo="Projeto · opcional">
-                  <Seletor valor={projetoId} rotulo={projetos.find(p => p.id === projetoId)?.nome || 'Nenhum'} onChange={escolherProjeto}>
-                    <option value="">Nenhum</option>
-                    {projetos.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
-                  </Seletor>
+                  <Escolha id="projeto" aberto={aberto} setAberto={setAberto} valor={projetoId} onChange={escolherProjeto} vazio="Sem projeto"
+                    opcoes={projetos.map(p => ({ valor: p.id, rotulo: p.nome, dica: empresas.find(e => e.id === p.empresa_id)?.nome }))} />
                 </Prop>
                 <Prop icone="tag-bold-duotone" rotulo="Tipo · opcional">
                   {novoTipo === null ? (
-                    <Seletor valor={tipoId} rotulo={tipo?.nome || 'Nenhum'} onChange={v => { if (v === '__novo') setNovoTipo(''); else setTipoId(v) }}>
-                      <option value="">Nenhum</option>
-                      {tipos.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
-                      {gestor && <option value="__novo">+ Criar novo tipo…</option>}
-                    </Seletor>
+                    <Escolha id="tipo" aberto={aberto} setAberto={setAberto} valor={tipoId} onChange={setTipoId} vazio="Sem tipo"
+                      opcoes={tipos.map(t => ({ valor: t.id, rotulo: t.nome }))}
+                      rodape={gestor && <button type="button" className={styles.escNovo} onClick={() => { setAberto(null); setNovoTipo('') }}><Icon name="mais" size={14} />Criar novo tipo</button>} />
                   ) : (
                     <span className={styles.novoTipo}>
-                      <input autoFocus value={novoTipo} onChange={e => setNovoTipo(e.target.value)} placeholder="Nome do tipo"
+                      <input autoFocus value={novoTipo} onChange={e => setNovoTipo(e.target.value)} placeholder="Nome do novo tipo"
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); criarTipo() } if (e.key === 'Escape') { e.stopPropagation(); setNovoTipo(null) } }} />
                       <button type="button" onClick={criarTipo} aria-label="Criar tipo"><Icon name="check" size={15} /></button>
                     </span>
                   )}
-                </Prop>
-              </div>
+                </Prop>              </div>
               <div className={styles.recap}>
                 <span className={styles.recapRot}>Vai ficar assim</span>
                 <p className={styles.recapTit}>{titulo}</p>

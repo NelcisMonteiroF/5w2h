@@ -10,6 +10,7 @@ const P = {
   dir: <path d="m9.5 6 6 6-6 6" />,
   baixo: <path d="m6 9.5 6 6 6-6" />,
   mais: <path d="M12 5v14M5 12h14" />,
+  busca: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   sair: <><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" /><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
