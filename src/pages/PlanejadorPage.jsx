@@ -26,7 +26,6 @@ import { Cabecalho } from '../components/layout/Cabecalho'
 import { ListaSuspensa } from '../components/ui/ListaSuspensa'
 import { Icon } from '../components/ui/Icon'
 import { Indicadores, IconeEquipe } from '../components/planejador/Indicadores'
-import { initials } from '../utils/stringUtils'
 import styles from './PlanejadorPage.module.css'
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
@@ -192,11 +191,9 @@ export function PlanejadorPage({ semana }) {
             <ListaSuspensa
               rotulo="Pessoas" multi todos="Toda a equipe" alinhar="dir" classe={styles.pessoas}
               gatilho={({ resumo, aberta, marcados }) => {
-                const lista = (marcados.length ? usuarios.filter(u => marcados.includes(u.id)) : usuarios).slice(0, 4)
                 return <>
                   <span className={styles.pIcone}><IconeEquipe /></span>
                   <span className={styles.pTexto}><em>Pessoas</em><b>{resumo}</b></span>
-                  <span className={styles.pRostos}>{lista.map((u, k) => <i key={u.id} style={{ '--k': k }}>{initials(u.nome)}</i>)}</span>
                   <span className={`${styles.pSeta}${aberta ? ' ' + styles.pAberta : ''}`}><Icon name="baixo" size={14} /></span>
                 </>
               }}
