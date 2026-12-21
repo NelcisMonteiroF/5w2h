@@ -3,7 +3,9 @@ import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import { useModal } from '../hooks/useModal'
 import { useToast } from '../hooks/useToast'
-import { MembroRow } from '../components/equipe/MembroRow'
+import { Cabecalho } from '../components/layout/Cabecalho'
+import { Icon } from '../components/ui/Icon'
+import { initials } from '../utils/stringUtils'
 import { UsuarioModal } from '../components/equipe/UsuarioModal'
 import { Toast } from '../components/ui/Toast'
 import { Spinner } from '../components/ui/Spinner'
@@ -26,32 +28,34 @@ export function EquipePage() {
   async function handleSave(data) {
     await createUsuario({ ...data, grupo_id: profile.grupo_id }, token)
     await refreshUsuarios()
-    showToast('Usuario criado!', true)
+    showToast('Pessoa cadastrada', true)
   }
 
-  if (loading) return <main><Spinner /></main>
-
+  const PAPEL = { superadmin: 'Superadmin', admin: 'Administrador', gestor: 'Gestor', colaborador: 'Colaborador' }
   return (
-    <main>
-      <div className="section-hdr">
-        <span className="section-title">Equipe</span>
+    <main className="pagina">
+      <Cabecalho titulo="Equipe" apoio={`${usuarios.length} pessoa${usuarios.length === 1 ? '' : 's'}`}>
         {canManage(profile?.role) && (
-          <Button variant="outline" size="md" onClick={usuarioModal.open}>+ Novo usuario</Button>
+          <button type="button" className="btn primario" onClick={usuarioModal.open}><Icon name="mais" size={17} />Nova pessoa</button>
         )}
-      </div>
+      </Cabecalho>
 
-      {usuarios.length === 0
-        ? <div className="empty">Nenhum membro ainda.</div>
-        : usuarios.map((m, idx) => <MembroRow key={m.id} membro={m} index={idx} />)
+      {loading ? <Spinner /> : usuarios.length === 0
+        ? <div className="vazio"><b>Ninguém na equipe</b>Cadastre a primeira pessoa.</div>
+        : (
+          <div className="lista-agrupada">
+            {usuarios.map(m => (
+              <div key={m.id} className="linha-l">
+                <span className="ini">{initials(m.nome)}</span>
+                <div className="linha-corpo"><b>{m.nome}</b><span>{m.email}</span></div>
+                <div className="linha-dir"><span>{PAPEL[m.role] || m.role}</span></div>
+              </div>
+            ))}
+          </div>
+        )
       }
 
-      <UsuarioModal
-        isOpen={usuarioModal.isOpen}
-        onClose={usuarioModal.close}
-        empresas={empresas}
-        onSave={handleSave}
-      />
-
+      <UsuarioModal isOpen={usuarioModal.isOpen} onClose={usuarioModal.close} empresas={empresas} onSave={handleSave} />
       <Toast {...toast} />
     </main>
   )

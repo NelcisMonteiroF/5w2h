@@ -12,6 +12,7 @@ export function useWeek() {
 
   const prev = () => setOffset(o => o - 1)
   const next = () => setOffset(o => o + 1)
+  const hoje = () => setOffset(0)
 
-  return { offset, dates, label, from, to, today, prev, next }
+  return { offset, dates, label, from, to, today, prev, next, hoje }
 }

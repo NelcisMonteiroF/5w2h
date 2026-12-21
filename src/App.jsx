@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
-import { AppProvider } from './context/AppContext'
+import { AppProvider, useApp } from './context/AppContext'
 import { LoginPage } from './pages/LoginPage'
 import { PlanejadorPage } from './pages/PlanejadorPage'
 import { ProjetosPage } from './pages/ProjetosPage'
@@ -9,89 +9,80 @@ import { ProjetoDetalhePage } from './pages/ProjetoDetalhePage'
 import { EquipePage } from './pages/EquipePage'
 import { ConfigPage } from './pages/ConfigPage'
 import { AtrasadasPage } from './pages/AtrasadasPage'
-import { Header } from './components/layout/Header'
-import { EmpresaBar } from './components/layout/EmpresaBar'
-import { UserFilterBar } from './components/layout/UserFilterBar'
-import { NavTabs } from './components/layout/NavTabs'
+import { Barra } from './components/layout/Barra'
 import { EmpresaModal } from './components/config/EmpresaModal'
 import { Toast } from './components/ui/Toast'
 import { useModal } from './hooks/useModal'
 import { useToast } from './hooks/useToast'
 import { useWeek } from './hooks/useWeek'
 import { createEmpresa } from './services/empresaService'
-import { useApp } from './context/AppContext'
+import { sbFetch } from './services/supabase'
+import { canManage } from './utils/calcUtils'
+import { todayStr } from './utils/dateUtils'
 
 function AppShell() {
-  const { profile, token } = useAuth()
+  const { profile, token, user } = useAuth()
   const { refreshEmpresas } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
-  // Single useWeek here — shared across all pages via props
-  const { dates, label, from, to, prev, next } = useWeek()
+  const semana = useWeek()
   const empresaModal = useModal()
   const { toast, showToast } = useToast()
   const [projetoDetalheId, setProjetoDetalheId] = useState(null)
-  const [weekStats, setWeekStats] = useState({ total: 0, pct: 0 })
+  const [atrasadas, setAtrasadas] = useState(0)
 
-  const activeTab = location.pathname.replace('/', '') || 'planejador'
+  const ativa = location.pathname.replace('/', '').split('/')[0] || 'planejador'
 
-  function handleTabChange(tab) {
+  // contador de atrasadas no menu
+  useEffect(() => {
+    if (!token || !profile) return
+    const meu = canManage(profile.role) ? '' : `&usuario_id=eq.${user?.id}`
+    sbFetch(`/rest/v1/tarefas_execucao?status=eq.pendente&data=lt.${todayStr()}${meu}&select=id`, {}, token)
+      .then(r => setAtrasadas(Array.isArray(r) ? r.length : 0))
+      .catch(() => {})
+  }, [token, profile, user, location.pathname])
+
+  function ir(aba) {
     setProjetoDetalheId(null)
-    navigate('/' + tab)
+    navigate('/' + aba)
   }
 
   async function handleSaveEmpresa({ nome, cor }) {
     await createEmpresa({ grupo_id: profile.grupo_id, nome, cor }, token)
     await refreshEmpresas()
-    showToast('Empresa criada!', true)
+    showToast('Empresa criada', true)
   }
 
   return (
-    <>
-      <Header
-        weekLabel={label}
-        onPrev={prev}
-        onNext={next}
-        totalTasks={weekStats.total}
-        donePct={weekStats.pct}
+    <div className="app">
+      <Barra
+        ativa={ativa}
+        onIr={ir}
+        onNovaEmpresa={empresaModal.open}
+        atrasadas={atrasadas}
       />
-      <EmpresaBar onAddEmpresa={empresaModal.open} />
-      {activeTab === 'planejador' && <UserFilterBar />}
-      <NavTabs active={activeTab} onChange={handleTabChange} />
 
-      <Routes>
-        <Route
-          path="/planejador"
-          element={
-            <PlanejadorPage
-              dates={dates}
-              from={from}
-              to={to}
-              onStatsChange={setWeekStats}
-            />
-          }
-        />
-        <Route
-          path="/projetos"
-          element={
-            projetoDetalheId
-              ? <ProjetoDetalhePage projetoId={projetoDetalheId} onBack={() => setProjetoDetalheId(null)} />
-              : <ProjetosPage onOpenProjeto={setProjetoDetalheId} />
-          }
-        />
-        <Route path="/atrasadas" element={<AtrasadasPage />} />
-        <Route path="/equipe" element={<EquipePage />} />
-        <Route path="/config" element={<ConfigPage />} />
-        <Route path="*" element={<Navigate to="/planejador" replace />} />
-      </Routes>
+      <div className="conteudo">
+        <Routes>
+          <Route path="/planejador" element={<PlanejadorPage semana={semana} />} />
+          <Route
+            path="/projetos"
+            element={
+              projetoDetalheId
+                ? <ProjetoDetalhePage projetoId={projetoDetalheId} onBack={() => setProjetoDetalheId(null)} />
+                : <ProjetosPage onOpenProjeto={setProjetoDetalheId} />
+            }
+          />
+          <Route path="/atrasadas" element={<AtrasadasPage />} />
+          <Route path="/equipe" element={<EquipePage />} />
+          <Route path="/config" element={<ConfigPage />} />
+          <Route path="*" element={<Navigate to="/planejador" replace />} />
+        </Routes>
+      </div>
 
-      <EmpresaModal
-        isOpen={empresaModal.isOpen}
-        onClose={empresaModal.close}
-        onSave={handleSaveEmpresa}
-      />
+      <EmpresaModal isOpen={empresaModal.isOpen} onClose={empresaModal.close} onSave={handleSaveEmpresa} />
       <Toast {...toast} />
-    </>
+    </div>
   )
 }
 
@@ -100,7 +91,7 @@ export function App() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+      <div className="loading" style={{ minHeight: '100vh' }}>
         <div className="spinner" />
       </div>
     )
@@ -112,27 +103,11 @@ export function App() {
     <Routes>
       <Route
         path="/login"
-        element={
-          isAuthenticated
-            ? <Navigate to="/planejador" replace />
-            : (
-              <AppProvider>
-                <LoginPage />
-              </AppProvider>
-            )
-        }
+        element={isAuthenticated ? <Navigate to="/planejador" replace /> : <AppProvider><LoginPage /></AppProvider>}
       />
       <Route
         path="/*"
-        element={
-          !isAuthenticated
-            ? <Navigate to="/login" replace />
-            : (
-              <AppProvider>
-                <AppShell />
-              </AppProvider>
-            )
-        }
+        element={!isAuthenticated ? <Navigate to="/login" replace /> : <AppProvider><AppShell /></AppProvider>}
       />
     </Routes>
   )

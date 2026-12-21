@@ -13,10 +13,14 @@ import {
   updateMeta, deleteMeta, getComosByProjeto, getMetas,
 } from '../services/projetoService'
 import { canManage } from '../utils/calcUtils'
+import { Cabecalho } from '../components/layout/Cabecalho'
+import { ListaSuspensa } from '../components/ui/ListaSuspensa'
+import { Icon } from '../components/ui/Icon'
 
 export function ProjetosPage({ onOpenProjeto }) {
   const { token, profile } = useAuth()
-  const { empresas } = useApp()
+  const { empresas, selectedEmpresa } = useApp()
+  const [filtroStatus, setFiltroStatus] = useState(null)
   const novoModal = useModal()
   const editModal = useModal()
   const { toast, showToast } = useToast()
@@ -83,43 +87,37 @@ export function ProjetosPage({ onOpenProjeto }) {
     editModal.open()
   }
 
-  if (loading) return <main><Spinner /></main>
+  const lista = projetos
+    .filter(p => !selectedEmpresa || p.empresa_id === selectedEmpresa)
+    .filter(p => !filtroStatus || (p.status || 'ativo') === filtroStatus)
+  const ativos = projetos.filter(p => (p.status || 'ativo') === 'ativo').length
 
   return (
-    <main>
-      <div className="section-hdr">
-        <span className="section-title">Projetos</span>
+    <main className="pagina">
+      <Cabecalho titulo="Projetos" apoio={`${ativos} ativo${ativos === 1 ? '' : 's'} · plano 5W2H de cada um`}>
+        <ListaSuspensa
+          rotulo="Status" icone="filtro" todos="Todos"
+          opcoes={[{ valor: 'ativo', rotulo: 'Ativos' }, { valor: 'pausado', rotulo: 'Pausados' }, { valor: 'concluido', rotulo: 'Concluídos' }]}
+          valor={filtroStatus} onChange={setFiltroStatus}
+        />
         {canManage(profile?.role) && (
-          <Button variant="outline" size="md" onClick={novoModal.open}>+ Novo projeto</Button>
+          <button type="button" className="btn primario" onClick={novoModal.open}><Icon name="mais" size={17} />Novo projeto</button>
         )}
-      </div>
+      </Cabecalho>
 
-      {projetos.length === 0
-        ? <div className="empty">Nenhum projeto ainda.</div>
+      {loading ? <Spinner /> : lista.length === 0
+        ? <div className="vazio"><b>Nenhum projeto aqui</b>Crie o primeiro projeto e monte o plano com por quê, o quê e como.</div>
         : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 12 }}>
-            {projetos.map(p => (
-              <div key={p.id} style={{ position: 'relative' }}>
-                <ProjetoCard
-                  projeto={p}
-                  comos={projetoData[p.id]?.comos || []}
-                  metas={projetoData[p.id]?.metas || []}
-                  onClick={() => onOpenProjeto(p.id)}
-                />
-                {canManage(profile?.role) && (
-                  <button
-                    onClick={e => { e.stopPropagation(); openEdit(p) }}
-                    style={{
-                      position: 'absolute', top: 12, right: 12,
-                      background: 'var(--surface)', border: '1px solid var(--border-md)',
-                      borderRadius: 6, padding: '3px 8px', fontSize: 11,
-                      color: 'var(--text-2)', cursor: 'pointer', fontFamily: 'Inter, sans-serif',
-                    }}
-                  >
-                    ✎ Editar
-                  </button>
-                )}
-              </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', columnGap: 36, rowGap: 40 }}>
+            {lista.map(p => (
+              <ProjetoCard
+                key={p.id}
+                projeto={p}
+                comos={projetoData[p.id]?.comos || []}
+                metas={projetoData[p.id]?.metas || []}
+                onClick={() => onOpenProjeto(p.id)}
+                onEditar={canManage(profile?.role) ? () => openEdit(p) : null}
+              />
             ))}
           </div>
         )

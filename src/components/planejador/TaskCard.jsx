@@ -1,7 +1,8 @@
-import { EmpresaBadge } from '../ui/Badge'
+import { Icon } from '../ui/Icon'
 import styles from './TaskCard.module.css'
 
-export function TaskCard({ execucao, usuarios, currentUserId, canSeeAll, onToggle, onOpen }) {
+// Linha no estilo Lembretes: círculo de concluir, título, detalhes discretos embaixo.
+export function TaskCard({ ordem = 0, execucao, usuarios, currentUserId, canSeeAll, onToggle, onOpen }) {
   const tmpl = execucao.tarefas_template || {}
   const empresa = tmpl.empresas || null
   const proj = tmpl.projetos || null
@@ -9,49 +10,39 @@ export function TaskCard({ execucao, usuarios, currentUserId, canSeeAll, onToggl
   const isDone = execucao.status === 'concluido'
   const isLate = execucao.isLate
   const isRecorrente = tmpl.recorrencia_tipo && tmpl.recorrencia_tipo !== 'nenhuma'
-
-  const respUser = canSeeAll && execucao.usuario_id !== currentUserId
-    ? usuarios.find(u => u.id === execucao.usuario_id)
-    : null
-
-  const chkClass = isDone ? styles.on : isLate ? styles.late : ''
-
-  function handleCheckClick(e) {
-    e.stopPropagation()
-    onToggle(execucao.id, execucao.status)
-  }
+  const resp = canSeeAll ? usuarios.find(u => u.id === execucao.usuario_id) : null
+  const quem = resp ? (resp.id === currentUserId ? 'Você' : resp.nome.split(' ')[0]) : null
+  const detalhe = [proj?.nome || empresa?.nome, tipo?.nome].filter(Boolean).join(' · ')
 
   return (
-    <div
+    <article
       className={`${styles.task}${isDone ? ' ' + styles.done : ''}${isLate ? ' ' + styles.late : ''}`}
       onClick={() => onOpen(execucao)}
+      style={{ '--j': ordem }}
+      tabIndex={0}
+      onKeyDown={e => { if (e.key === 'Enter') onOpen(execucao) }}
     >
-      <div className={`${styles.chk} ${chkClass}`} onClick={handleCheckClick} />
-      <div className={styles.body}>
-        <div className={`${styles.txt}${isDone ? ' ' + styles.doneTxt : ''}`}>
-          {tmpl.titulo || 'Tarefa'}
-          {isRecorrente && <span className={styles.recIcon} title="Tarefa recorrente"> &#8635;</span>}
-        </div>
-        <div className={styles.meta}>
-          {empresa && <EmpresaBadge nome={empresa.nome} cor={empresa.cor} />}
-          {proj && (
-            <span className="badge" style={{ background: 'var(--amber-bg)', color: 'var(--amber)' }}>
-              {proj.nome}
-            </span>
-          )}
-          {tipo && (
-            <span className="badge" style={{ background: 'var(--purple-bg)', color: 'var(--purple-txt)' }}>
-              {tipo.nome}
-            </span>
-          )}
-          {isLate && <span className="badge badge-late">atrasada</span>}
-          {respUser && (
-            <span className="badge" style={{ background: 'var(--surface-2)', color: 'var(--text-2)' }}>
-              {respUser.nome.split(' ')[0]}
-            </span>
-          )}
-        </div>
+      <button
+        type="button"
+        className={styles.chk}
+        onClick={e => { e.stopPropagation(); onToggle(execucao.id, execucao.status) }}
+        aria-label={isDone ? 'Reabrir tarefa' : 'Concluir tarefa'}
+        aria-pressed={isDone}
+      >
+        <Icon name="check" size={12} />
+      </button>
+      <div className={styles.corpo}>
+        <h3 className={styles.titulo}>{tmpl.titulo || 'Tarefa'}</h3>
+        {detalhe && <p className={styles.meta}>{detalhe}</p>}
+        {(isLate || quem || isRecorrente) && (
+          <p className={styles.sinais}>
+            {isLate && <span className={styles.atraso}>Atrasada</span>}
+            {quem && <span>{quem}</span>}
+            {isRecorrente && <span className={styles.rep}><Icon name="repete" size={12} />{tmpl.recorrencia_tipo === 'mensal' ? 'Mensal' : 'Semanal'}</span>}
+          </p>
+        )}
       </div>
-    </div>
+      {empresa?.cor && <span className={styles.marca} style={{ background: empresa.cor }} title={empresa.nome} />}
+    </article>
   )
 }

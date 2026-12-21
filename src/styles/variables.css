@@ -1,22 +1,50 @@
+/* Planejador · linguagem inspirada em Lembretes/Calendário: muito branco, tipografia grande, vidro, linhas finas.
+   Marca: azul #026aea + marinho #021423 (do logo). */
 :root {
-  --bg: #F7F6F3;
-  --surface: #FFFFFF;
-  --surface-2: #F0EEE9;
-  --border: rgba(0, 0, 0, 0.08);
-  --border-md: rgba(0, 0, 0, 0.14);
-  --text: #1C1B18;
-  --text-2: #6B6A65;
-  --text-3: #A5A49F;
-  --purple: #534AB7;
-  --purple-bg: #EEEDFE;
-  --purple-txt: #3C3489;
-  --green: #0B6E4F;
-  --green-bg: #E2F4ED;
-  --green-txt: #085040;
-  --red: #D94040;
-  --red-bg: #FDEAEA;
-  --amber: #B07010;
-  --amber-bg: #FEF3DC;
-  --done: #1D9E75;
-  --r: 8px;
+  --ink: #0b0b0d;
+  --ink-2: #3c3c43;
+  --mute: rgba(60, 60, 67, .62);
+  --mute-2: rgba(60, 60, 67, .36);
+  --hair: rgba(60, 60, 67, .16);
+  --fill: rgba(118, 118, 128, .12);
+  --fill-2: rgba(118, 118, 128, .08);
+  --page: #f2f2f7;
+  --card: #ffffff;
+  --brand: #026aea;
+  --brand-soft: rgba(2, 106, 234, .1);
+  --navy: #021423;
+  --late: #e5352b;
+  --late-soft: rgba(229, 53, 43, .1);
+  --ok: #1f9d55;
+  --rad: 22px;
+  --rad-s: 12px;
+  --f: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  --fd: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  --mola: cubic-bezier(.32, .72, 0, 1);
+
+  /* nomes antigos usados por partes do app */
+  --line: var(--hair);
+  --line-2: rgba(60, 60, 67, .26);
+  --soft: var(--fill-2);
+  --bg: var(--page);
+  --surface: var(--card);
+  --surface-2: var(--fill-2);
+  --border: var(--hair);
+  --border-md: var(--line-2);
+  --text: var(--ink);
+  --text-2: var(--mute);
+  --text-3: var(--mute-2);
+  --purple: var(--brand);
+  --purple-bg: var(--brand-soft);
+  --purple-txt: var(--brand);
+  --green: var(--ok);
+  --green-bg: rgba(31, 157, 85, .1);
+  --green-txt: var(--ok);
+  --red: var(--late);
+  --red-bg: var(--late-soft);
+  --amber: #b26a00;
+  --amber-bg: rgba(255, 149, 0, .12);
+  --done: var(--brand);
+  --r: 12px;
+  --mono: var(--f);
 }

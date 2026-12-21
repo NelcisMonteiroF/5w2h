@@ -22,10 +22,30 @@ import { sbFetch } from '../services/supabase'
 import { getProjetos } from '../services/projetoService'
 import { dk } from '../utils/dateUtils'
 import { canManage } from '../utils/calcUtils'
+import { Cabecalho } from '../components/layout/Cabecalho'
+import { ListaSuspensa } from '../components/ui/ListaSuspensa'
+import { Icon } from '../components/ui/Icon'
+import styles from './PlanejadorPage.module.css'
 
-export function PlanejadorPage({ dates, from, to, onStatsChange }) {
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+function mesTitulo(dates) {
+  const b = dates[2] || dates[0]
+  if (!b) return 'Semana'
+  const m = MESES[b.getMonth()]
+  return m[0].toUpperCase() + m.slice(1)
+}
+function intervalo(dates) {
+  const a = dates[0], b = dates[dates.length - 1]
+  if (!a || !b) return ''
+  return a.getMonth() === b.getMonth()
+    ? `${a.getDate()} a ${b.getDate()} de ${MESES[b.getMonth()]} de ${b.getFullYear()}`
+    : `${a.getDate()} de ${MESES[a.getMonth()]} a ${b.getDate()} de ${MESES[b.getMonth()]} de ${b.getFullYear()}`
+}
+
+export function PlanejadorPage({ semana }) {
+  const { dates, from, to, label, offset, prev, next, hoje } = semana
   const { token, user, profile } = useAuth()
-  const { usuarios, selectedEmpresa, filteredUsers } = useApp()
+  const { usuarios, empresas, selectedEmpresa, filteredUsers, toggleUserFilter, clearUserFilter } = useApp()
   const { toast, showToast } = useToast()
   const tarefaModal = useModal()
   const editModal = useModal()
@@ -47,9 +67,6 @@ export function PlanejadorPage({ dates, from, to, onStatsChange }) {
       ])
       setExecucoes(execs)
       setProjetos(projs)
-      const done = execs.filter(e => e.status === 'concluido').length
-      const pct = execs.length > 0 ? Math.round((done / execs.length) * 100) : 0
-      onStatsChange?.({ total: execs.length, pct })
     } catch (e) {
       showToast('Erro ao carregar tarefas')
     } finally {
@@ -59,11 +76,7 @@ export function PlanejadorPage({ dates, from, to, onStatsChange }) {
 
   useEffect(() => { loadBoard() }, [loadBoard])
 
-  function updateStats(updated) {
-    const done = updated.filter(e => e.status === 'concluido').length
-    const pct = updated.length > 0 ? Math.round((done / updated.length) * 100) : 0
-    onStatsChange?.({ total: updated.length, pct })
-  }
+  function updateStats() {}
 
   async function syncToComo(exec, nextStatus) {
     if (!exec.como_id) return
@@ -82,7 +95,7 @@ export function PlanejadorPage({ dates, from, to, onStatsChange }) {
       const updated = execucoes.map(e => e.id === id ? { ...e, status: next } : e)
       setExecucoes(updated)
       updateStats(updated)
-      showToast(next === 'concluido' ? 'Concluida!' : 'Reaberta', next === 'concluido')
+      showToast(next === 'concluido' ? 'Tarefa concluída' : 'Tarefa reaberta', next === 'concluido')
       const exec = execucoes.find(e => e.id === id)
       if (exec) await syncToComo(exec, next)
     } catch (e) {
@@ -146,8 +159,57 @@ export function PlanejadorPage({ dates, from, to, onStatsChange }) {
     await loadBoard()
   }
 
+  const podeVerTodos = canManage(profile?.role)
+  const filtroPessoas = Object.keys(filteredUsers).length > 0
+  const visiveis = execucoes.filter(e => {
+    if (!podeVerTodos && e.usuario_id !== user?.id) return false
+    if (selectedEmpresa && (e.empresa_id || e.tarefas_template?.empresa_id) !== selectedEmpresa) return false
+    if (filtroPessoas && !filteredUsers[e.usuario_id]) return false
+    return true
+  })
+  const hojeStr = new Date().toISOString().slice(0, 10)
+  const feitas = visiveis.filter(e => e.status === 'concluido').length
+  const atrasadas = visiveis.filter(e => e.status === 'pendente' && e.data < hojeStr).length
+  const pct = visiveis.length ? Math.round((feitas / visiveis.length) * 100) : 0
+  const empresaAtual = empresas.find(e => e.id === selectedEmpresa)
+
   return (
-    <main>
+    <main className="pagina">
+      <header className={styles.topo}>
+        <div className={styles.semana}>
+          <button type="button" className={styles.seta} onClick={prev} aria-label="Semana anterior"><Icon name="esq" size={18} /></button>
+          <h1 className={styles.titulo}>
+            <b>{mesTitulo(dates)}</b>
+            <span>{dates[0]?.getDate()}–{dates[4]?.getDate()}</span>
+          </h1>
+          <button type="button" className={styles.seta} onClick={next} aria-label="Próxima semana"><Icon name="dir" size={18} /></button>
+          {offset !== 0 && <button type="button" className={styles.hoje} onClick={hoje}>Hoje</button>}
+        </div>
+
+        <dl className={styles.kpi}>
+          <div><dt>Tarefas</dt><dd>{visiveis.length}</dd></div>
+          <div><dt>Feitas</dt><dd>{feitas}</dd></div>
+          <div><dt>Atrasadas</dt><dd className={atrasadas ? styles.r : ''}>{atrasadas}</dd></div>
+          <div><dt>{empresaAtual ? empresaAtual.nome : 'Semana'}</dt><dd>{pct}<small>%</small></dd></div>
+        </dl>
+
+        <div className={styles.direita}>
+          {podeVerTodos && usuarios.length > 0 && (
+            <ListaSuspensa
+              rotulo="Pessoas" multi todos="Toda a equipe" alinhar="dir"
+              opcoes={usuarios.map(u => ({ valor: u.id, rotulo: u.nome }))}
+              valor={filteredUsers}
+              onChange={v => { clearUserFilter(); Object.keys(v).forEach(id => toggleUserFilter(id)) }}
+            />
+          )}
+          {podeVerTodos && (
+            <button type="button" className={styles.nova} onClick={() => handleOpenAdd(offset === 0 && dates.some(d => dk(d) === hojeStr) ? hojeStr : dk(dates[0]))}>
+              <Icon name="mais" size={16} />Nova tarefa
+            </button>
+          )}
+        </div>
+      </header>
+
       {loading
         ? <Spinner />
         : (

@@ -1,2 +1,7 @@
-.board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 800px) { .board { grid-template-columns: repeat(3, 1fr); } }
+.board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 26px; }
+@media (max-width: 1180px) and (min-width: 961px) {
+  .board { grid-template-columns: repeat(5, minmax(200px, 1fr)); overflow-x: auto; padding-bottom: 10px; }
+}
+@media (max-width: 960px) {
+  .board { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+}
