@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Icon } from '../ui/Icon'
 import { Solar } from '../ui/Solar'
+import { FundoVivo, onda } from '../ui/FundoVivo'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import { Calendario, Prop, Escolha, lerData, iso, curta } from './TarefaModal'
@@ -112,8 +113,17 @@ export function TaskEditModal({ isOpen, onClose, execucao, projetos, onSaveThis,
   }
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  if (!isOpen || !execucao) return null
+  useEffect(() => {
+    if (!isOpen) return
+    if (tela === 'confirmar') onda({ cor: 'vermelho', forca: .9, largura: 50, vel: 1.1 })
+    if (tela === 'excluindo') {
+      onda({ cor: 'vermelho', forca: 1.2, largura: 80, vel: 1.4 })
+      setTimeout(() => onda({ cor: 'vermelho', forca: .9, largura: 60, vel: 1 }), 500)
+    }
+    if (tela === 'escopo' || tela === 'pausar') onda({ cor: 'azul', forca: .8, largura: 50, vel: 1.1 })
+  }, [tela]) // eslint-disable-line
 
+  if (!isOpen || !execucao) return null
   const forma = { editar: 'editar', escopo: 'escopo', pausar: 'escopo', confirmar: 'perigo', excluindo: 'excluindo' }[tela]
   const pergunta = {
     editar: 'Editar tarefa',
@@ -126,6 +136,7 @@ export function TaskEditModal({ isOpen, onClose, execucao, projetos, onSaveThis,
 
   return (
     <div className={styles.cena} onMouseDown={e => { if (e.target === e.currentTarget && tela !== 'excluindo') onClose() }}>
+      <FundoVivo />
       <div className={styles.conjunto} data-forma={forma}>
         <span className={styles.placa} aria-hidden="true" />
         <div className={styles.casca} style={{ height: altura || undefined }} role="dialog" aria-modal="true" aria-label={pergunta}>

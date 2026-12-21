@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Icon } from '../ui/Icon'
 import { Solar } from '../ui/Solar'
+import { FundoVivo, onda, festa } from '../ui/FundoVivo'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import { canManage } from '../../utils/calcUtils'
@@ -350,11 +351,18 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
     return () => document.removeEventListener('keydown', esc)
   }, [isOpen, onClose])
 
+  /* ---------- o fundo reage ao que acontece ---------- */
+  useEffect(() => { if (isOpen && titulo) onda({ cor: 'branco', forca: .35, largura: 28, vel: .8, vida: 1200 }) }, [titulo.length]) // eslint-disable-line
+  useEffect(() => { if (isOpen && passo > 0) onda({ cor: 'azul', forca: 1, largura: 64, vel: 1.25 }) }, [passo]) // eslint-disable-line
+  useEffect(() => { if (conquista) onda({ cor: 'ouro', forca: 1, largura: 54, vel: 1 }) }, [conquista])
+  useEffect(() => { if (pronto) festa() }, [pronto])
+
   if (!isOpen) return null
   const pergunta = pronto ? 'Missão criada!' : PASSOS[passo].q
 
   return (
     <div className={styles.cena} onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+      <FundoVivo />
       <div className={styles.conjunto} data-forma={forma}>
         <span className={styles.placa} aria-hidden="true" />
         <div className={styles.casca} style={{ height: altura || undefined }} role="dialog" aria-modal="true" aria-label="Nova tarefa">
