@@ -5,103 +5,134 @@ import { useToast } from '../hooks/useToast'
 import { Toast } from '../components/ui/Toast'
 import { Icon } from '../components/ui/Icon'
 import { Solar } from '../components/ui/Solar'
+import { Janela } from '../components/ui/Janela'
 import { sbFetch } from '../services/supabase'
 import { createTipo, deleteTipo, updateTipo } from '../services/tipoService'
 import { createEmpresa, updateEmpresa, deactivateEmpresa } from '../services/empresaService'
 import { canAdmin } from '../utils/calcUtils'
 import { COLORS, initials } from '../utils/stringUtils'
+import base from '../components/planejador/TarefaModal.module.css'
 import s from './ConfigPage.module.css'
 
 /*
-  Ajustes — painel de controle: seções à esquerda, editor à direita.
-  Cada item mostra quanto é usado; criar, renomear, trocar cor e remover acontecem no próprio item.
+  Ajustes no idioma Trilho (o mesmo da Semana):
+  cada tipo / empresa é uma estação no trilho, com o nome grande, quanto é usado
+  e um ramal descendo com as tarefas (ou projetos) dela. Criar e editar abrem a janela padrão.
 */
+const SEGURAR_MS = 1100
 
-function Cores({ valor, onChange }) {
+function Editor({ alvo, onClose, onSalvar, onRemover }) {
+  const ehTipo = alvo?.tipo === 'tipo'
+  const novo = !alvo?.item?.id
+  const [nome, setNome] = useState('')
+  const [cor, setCor] = useState(COLORS[0])
+  const [tela, setTela] = useState('editar')
+  const [ocupado, setOcupado] = useState(false)
+  const [erro, setErro] = useState('')
+  const [segurando, setSegurando] = useState(false)
+  const timer = useRef(null)
+  const campo = useRef(null)
+
+  useEffect(() => {
+    if (!alvo) return
+    setNome(alvo.item?.nome || ''); setCor(alvo.item?.cor || alvo.corSugerida || COLORS[0])
+    setTela('editar'); setErro(''); setOcupado(false); setSegurando(false)
+    setTimeout(() => campo.current?.focus(), 150)
+  }, [alvo])
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  async function salvar() {
+    if (!nome.trim()) { setErro(ehTipo ? 'Dê um nome ao tipo.' : 'Dê um nome à empresa.'); campo.current?.focus(); return }
+    setOcupado(true); setErro('')
+    try { await onSalvar(alvo.item?.id, { nome: nome.trim(), cor }); onClose() } catch (e) { setErro(e?.message || 'Não foi possível salvar.') } finally { setOcupado(false) }
+  }
+  function segurar() { setSegurando(true); timer.current = setTimeout(remover, SEGURAR_MS) }
+  function soltar() { setSegurando(false); clearTimeout(timer.current) }
+  async function remover() {
+    setSegurando(false); setOcupado(true)
+    try { await onRemover(alvo.item.id); onClose() } catch (e) { setErro(e?.message || 'Não foi possível remover.'); setTela('editar') } finally { setOcupado(false) }
+  }
+
+  const titulo = tela === 'remover' ? `Remover ${alvo?.item?.nome}?` : novo ? (ehTipo ? 'Novo tipo de atividade' : 'Nova empresa') : (ehTipo ? 'Editar tipo' : 'Editar empresa')
+  const acoes = tela === 'remover' ? [
+    <button key="v" type="button" onClick={() => { soltar(); setTela('editar') }}>Voltar</button>,
+    <button key="r" type="button" className={`${base.segurar}${segurando ? ' ' + base.segurando : ''}`} style={{ '--ms': SEGURAR_MS + 'ms' }}
+      onPointerDown={segurar} onPointerUp={soltar} onPointerLeave={soltar} onPointerCancel={soltar}
+      onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) segurar() }} onKeyUp={soltar}>
+      <span className={base.segurarFill} /><span className={base.segurarTx}>{segurando ? 'Continue segurando…' : 'Segure para remover'}</span>
+    </button>,
+  ] : [
+    <button key="c" type="button" onClick={onClose}>Cancelar</button>,
+    <button key="s" type="button" className={base.principal} onClick={salvar} disabled={ocupado}>{ocupado ? 'Salvando…' : novo ? 'Criar' : 'Salvar'}</button>,
+  ]
+
   return (
-    <div className={s.cores} role="radiogroup" aria-label="Cor">
-      {COLORS.map((c, i) => (
-        <button key={c} type="button" role="radio" aria-checked={valor === c} aria-label={`Cor ${i + 1}`}
-          className={valor === c ? s.corOn : ''} style={{ '--c': c, '--i': i }} onClick={() => onChange(c)}>
-          <Icon name="check" size={12} />
-        </button>
-      ))}
-    </div>
+    <Janela aberto={!!alvo} onClose={onClose} forma={tela === 'remover' ? 'perigo' : 'empresa'} placa={tela === 'remover' ? undefined : cor}
+      kicker={ehTipo ? 'Tipos de atividade' : 'Empresas'} titulo={titulo} acoes={acoes}>
+      {tela === 'remover' ? <>
+        <div className={base.alvo}><Solar nome="trash-bin-trash-bold-duotone" size={22} /><span>{alvo.item.nome}</span></div>
+        <p className={base.textoConf}>{ehTipo ? 'As tarefas que já usam este tipo continuam como estão; ele só sai das listas.' : 'Tarefas e projetos dela continuam existindo; ela só sai das listas.'}</p>
+        {erro && <p className={base.erro}>{erro}</p>}
+      </> : <>
+        <div className={base.campoTitulo}>
+          <input ref={campo} value={nome} onChange={e => { setNome(e.target.value); setErro('') }} maxLength={60} aria-label="Nome"
+            placeholder={ehTipo ? 'Ex.: Visita' : 'Ex.: Filial Norte'} className={s.campo}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); salvar() } }} />
+          <span className={base.risco} style={{ '--w': Math.min(1, nome.length / 16), background: cor }} />
+        </div>
+        <div className={s.coresBloco}>
+          <span className={s.kicker}>Cor</span>
+          <div className={s.cores} role="radiogroup" aria-label="Cor">
+            {COLORS.map((c, i) => (
+              <button key={c} type="button" role="radio" aria-checked={cor === c} aria-label={`Cor ${i + 1}`}
+                className={cor === c ? s.corOn : ''} style={{ '--c': c, '--i': i }} onClick={() => setCor(c)}><Icon name="check" size={13} /></button>
+            ))}
+          </div>
+        </div>
+        {!novo && (
+          <div className={base.zona}>
+            <button type="button" className={base.zonaPerigo} onClick={() => { setErro(''); setTela('remover') }}>
+              <Solar nome="trash-bin-trash-bold-duotone" size={17} />{ehTipo ? 'Remover tipo' : 'Remover empresa'}
+            </button>
+          </div>
+        )}
+        {erro && <p className={base.erro}>{erro}</p>}
+      </>}
+    </Janela>
   )
 }
 
-function Rotulo({ tipo, cor, nome, mono }) {
-  if (tipo === 'empresa') return <span className={s.mono} style={{ '--c': cor }}>{initials(nome) || '·'}</span>
-  return <span className={s.chip} style={{ '--c': cor }}>{nome || 'Novo tipo'}</span>
-}
-
-function Item({ item, tipo, uso, maxUso, podeEditar, onSalvar, onRemover, onCancelarNovo, aviso, ordem, onFoco }) {
-  const novo = !item.id
-  const [modo, setModo] = useState(novo ? 'editar' : 'ver')
-  const [nome, setNome] = useState(item.nome || '')
-  const [cor, setCor] = useState(item.cor || COLORS[0])
-  const [ocupado, setOcupado] = useState(false)
-  const campo = useRef(null)
-
-  useEffect(() => { if (modo === 'editar') setTimeout(() => campo.current?.focus(), 80) }, [modo])
-
-  function cancelar() { if (novo) onCancelarNovo(); else { setNome(item.nome); setCor(item.cor); setModo('ver') } }
-  async function salvar() {
-    if (!nome.trim()) { campo.current?.focus(); return }
-    setOcupado(true)
-    try { await onSalvar(item.id, { nome: nome.trim(), cor }); if (!novo) setModo('ver') } catch { /* toast já avisou */ } finally { setOcupado(false) }
-  }
-  function remover() {
-    setModo('saindo')
-    setTimeout(async () => { try { await onRemover(item.id) } catch { setModo('ver') } }, 420)
-  }
-
-  const pct = maxUso ? Math.max(4, Math.round((uso.n / maxUso) * 100)) : 0
-
+function Trilho({ rotulo, itens, uso, ramal, podeEditar, novoRotulo, onAbrir, onNovo, vazio, mono }) {
   return (
-    <li className={`${s.item} ${s['m_' + modo]}`} style={{ '--o': ordem }} onMouseEnter={() => onFoco?.(item)}>
-      <div className={s.dentro}>
-        {modo === 'editar' ? (
-          <div className={s.editar}>
-            <div className={s.editarTopo}>
-              <Rotulo tipo={tipo} cor={cor} nome={nome} />
-              <input ref={campo} value={nome} onChange={e => setNome(e.target.value)} maxLength={60} aria-label="Nome"
-                placeholder={tipo === 'empresa' ? 'Nome da empresa' : 'Nome do tipo'}
-                onKeyDown={e => { if (e.key === 'Enter') salvar(); if (e.key === 'Escape') cancelar() }} />
+    <section className={s.secao}>
+      <span className={s.kicker}>{rotulo} <em>· {itens.length}</em></span>
+      <div className={s.linhaTrilho}>
+        {itens.map((it, i) => {
+          const u = uso(it), filhos = ramal(it)
+          return (
+            <div key={it.id} className={s.col} style={{ '--i': i, '--c': it.cor || COLORS[0] }}>
+              <div className={s.trilho} aria-hidden="true"><span className={s.trecho}><i /></span><span className={s.estacao}>{mono && initials(it.nome)}</span></div>
+              <button type="button" className={s.cab} onClick={() => podeEditar && onAbrir(it)} disabled={!podeEditar} aria-label={podeEditar ? `Editar ${it.nome}` : it.nome}>
+                <b>{it.nome}</b>
+                <span className={s.conta}>{u}</span>
+                {podeEditar && <span className={s.lapis}><Solar nome="pen-2-bold-duotone" size={16} /></span>}
+              </button>
+              <ul className={s.ramal}>
+                {filhos.slice(0, 3).map((f, j) => <li key={j} style={{ '--j': j }}>{f}</li>)}
+                {filhos.length > 3 && <li className={s.mais}>e mais {filhos.length - 3}</li>}
+                {!filhos.length && <li className={s.livre}>{vazio}</li>}
+              </ul>
             </div>
-            <Cores valor={cor} onChange={setCor} />
-            <div className={s.botoes}>
-              <button type="button" onClick={cancelar}>Cancelar</button>
-              <button type="button" className={s.salvar} onClick={salvar} disabled={ocupado}>{ocupado ? 'Salvando…' : novo ? 'Criar' : 'Salvar'}</button>
-            </div>
-          </div>
-        ) : modo === 'remover' || modo === 'saindo' ? (
-          <div className={s.confirmar}>
-            <Solar nome="trash-bin-trash-bold-duotone" size={22} />
-            <span><b>Remover {item.nome}?</b><small>{aviso}</small></span>
-            <div className={s.botoes}>
-              <button type="button" onClick={() => setModo('ver')}>Manter</button>
-              <button type="button" className={s.perigo} onClick={remover}>Remover</button>
-            </div>
-          </div>
-        ) : (
-          <div className={s.ver}>
-            <Rotulo tipo={tipo} cor={item.cor || COLORS[0]} nome={item.nome} />
-            <div className={s.uso}>
-              {tipo === 'empresa' && <b className={s.nomeEmp}>{item.nome}</b>}
-              <span>{uso.txt}</span>
-              <div className={s.barra}><i style={{ width: pct + '%', background: item.cor || COLORS[0] }} /></div>
-            </div>
-            {podeEditar && (
-              <span className={s.acoes}>
-                <button type="button" onClick={() => setModo('editar')} aria-label={`Editar ${item.nome}`}><Solar nome="pen-2-bold-duotone" size={18} /></button>
-                <button type="button" className={s.lixo} onClick={() => setModo('remover')} aria-label={`Remover ${item.nome}`}><Solar nome="trash-bin-trash-bold-duotone" size={18} /></button>
-              </span>
-            )}
+          )
+        })}
+        {podeEditar && (
+          <div className={`${s.col} ${s.colNova}`} style={{ '--i': itens.length }}>
+            <div className={s.trilho} aria-hidden="true"><span className={s.trecho}><i /></span><span className={s.estacao}><Icon name="mais" size={12} /></span></div>
+            <button type="button" className={s.cabNova} onClick={onNovo}><b>{novoRotulo}</b></button>
           </div>
         )}
       </div>
-    </li>
+    </section>
   )
 }
 
@@ -110,122 +141,61 @@ export function ConfigPage() {
   const { token, profile } = useAuth()
   const { toast, showToast } = useToast()
   const isAdmin = canAdmin(profile?.role)
+  const [dados, setDados] = useState({ tarefas: [], projetos: [] })
+  const [alvo, setAlvo] = useState(null)
 
-  const [secao, setSecao] = useState('tipos')
-  const [rascunho, setRascunho] = useState(null)
-  const [contagem, setContagem] = useState({ tipo: {}, empTarefas: {}, empProjetos: {} })
-  const [foco, setFoco] = useState(null)
-
-  // quanto cada tipo e cada empresa é usado (tarefas ativas e projetos)
   useEffect(() => {
     let vivo = true
     Promise.all([
-      sbFetch('/rest/v1/tarefas_template?select=tipo_atividade_id,empresa_id&ativo=eq.true', {}, token).catch(() => []),
-      sbFetch('/rest/v1/projetos?select=empresa_id', {}, token).catch(() => []),
-    ]).then(([tarefas, projetos]) => {
-      if (!vivo) return
-      const tipo = {}, empTarefas = {}, empProjetos = {}
-      ;(Array.isArray(tarefas) ? tarefas : []).forEach(t => {
-        if (t.tipo_atividade_id) tipo[t.tipo_atividade_id] = (tipo[t.tipo_atividade_id] || 0) + 1
-        if (t.empresa_id) empTarefas[t.empresa_id] = (empTarefas[t.empresa_id] || 0) + 1
-      })
-      ;(Array.isArray(projetos) ? projetos : []).forEach(p => { if (p.empresa_id) empProjetos[p.empresa_id] = (empProjetos[p.empresa_id] || 0) + 1 })
-      setContagem({ tipo, empTarefas, empProjetos })
-    })
+      sbFetch('/rest/v1/tarefas_template?select=titulo,tipo_atividade_id,empresa_id&ativo=eq.true&order=created_at.desc', {}, token).catch(() => []),
+      sbFetch('/rest/v1/projetos?select=nome,empresa_id', {}, token).catch(() => []),
+    ]).then(([t, p]) => { if (vivo) setDados({ tarefas: Array.isArray(t) ? t : [], projetos: Array.isArray(p) ? p : [] }) })
     return () => { vivo = false }
   }, [token, tipos.length, empresas.length])
 
-  useEffect(() => { setRascunho(null); setFoco(null) }, [secao])
-
-  const falha = e => { showToast(e?.message || 'Não foi possível salvar', false); throw e }
-  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
-
-  const SECOES = [
-    { id: 'tipos', rotulo: 'Tipos de atividade', icone: 'tag-bold-duotone', n: tipos.length },
-    { id: 'empresas', rotulo: 'Empresas', icone: 'buildings-2-bold-duotone', n: empresas.length },
-  ]
-  const ehTipos = secao === 'tipos'
-  const lista = ehTipos ? tipos : empresas
-  const podeEditar = ehTipos || isAdmin
-  const usoDe = it => ehTipos
-    ? { n: contagem.tipo[it.id] || 0, txt: plural(contagem.tipo[it.id] || 0, 'tarefa', 'tarefas') }
-    : { n: contagem.empTarefas[it.id] || 0, txt: `${plural(contagem.empProjetos[it.id] || 0, 'projeto', 'projetos')} · ${plural(contagem.empTarefas[it.id] || 0, 'tarefa', 'tarefas')}` }
-  const maxUso = Math.max(1, ...lista.map(it => usoDe(it).n))
+  const n = (x, um, v) => `${x} ${x === 1 ? um : v}`
+  const tarefasDoTipo = id => dados.tarefas.filter(t => t.tipo_atividade_id === id)
+  const tarefasDaEmp = id => dados.tarefas.filter(t => t.empresa_id === id)
+  const projetosDaEmp = id => dados.projetos.filter(p => p.empresa_id === id)
 
   async function salvar(id, b) {
+    const ehTipo = alvo.tipo === 'tipo'
     try {
-      if (ehTipos) {
-        if (id) await updateTipo(id, b, token); else await createTipo({ grupo_id: profile.grupo_id, ...b }, token)
-        await refreshTipos()
-      } else {
-        if (id) await updateEmpresa(id, b, token); else await createEmpresa({ grupo_id: profile.grupo_id, ...b }, token)
-        await refreshEmpresas()
-      }
-      if (!id) setRascunho(null)
-      showToast(id ? 'Alteração salva' : ehTipos ? 'Tipo criado' : 'Empresa criada', true)
-    } catch (e) { falha(e) }
+      if (ehTipo) { if (id) await updateTipo(id, b, token); else await createTipo({ grupo_id: profile.grupo_id, ...b }, token); await refreshTipos() }
+      else { if (id) await updateEmpresa(id, b, token); else await createEmpresa({ grupo_id: profile.grupo_id, ...b }, token); await refreshEmpresas() }
+      showToast(id ? 'Alteração salva' : ehTipo ? 'Tipo criado' : 'Empresa criada', true)
+    } catch (e) { showToast(e?.message || 'Não foi possível salvar', false); throw e }
   }
   async function remover(id) {
+    const ehTipo = alvo.tipo === 'tipo'
     try {
-      if (ehTipos) { await deleteTipo(id, token); await refreshTipos() } else { await deactivateEmpresa(id, token); await refreshEmpresas() }
-      showToast(ehTipos ? 'Tipo removido' : 'Empresa removida', true)
-    } catch (e) { falha(e) }
+      if (ehTipo) { await deleteTipo(id, token); await refreshTipos() } else { await deactivateEmpresa(id, token); await refreshEmpresas() }
+      showToast(ehTipo ? 'Tipo removido' : 'Empresa removida', true)
+    } catch (e) { showToast(e?.message || 'Não foi possível remover', false); throw e }
   }
 
-  const exemplo = foco && ehTipos ? foco : tipos[0]
-
   return (
-    <main className={s.pagina}>
-      <div className={s.painel}>
-        <nav className={s.lado} aria-label="Seções dos ajustes">
-          <h1>Ajustes</h1>
-          {SECOES.map(x => (
-            <button key={x.id} type="button" className={secao === x.id ? s.secOn : ''} onClick={() => setSecao(x.id)} aria-current={secao === x.id ? 'page' : undefined}>
-              <Solar nome={x.icone} size={22} /><span>{x.rotulo}</span><small>{x.n}</small>
-            </button>
-          ))}
-        </nav>
+    <main>
+      <header className="topo-p">
+        <h1 className="titulo-p"><b>Ajustes</b><span>tipos e empresas</span></h1>
+        <div className="acoes-p">
+          <button type="button" className={s.nova} onClick={() => setAlvo({ tipo: 'tipo', corSugerida: COLORS[tipos.length % COLORS.length] })}>
+            <Icon name="mais" size={16} />Novo tipo
+          </button>
+        </div>
+      </header>
 
-        <section className={s.principal} key={secao}>
-          <header className={s.topo}>
-            <h2>{ehTipos ? 'Tipos de atividade' : 'Empresas'}</h2>
-            <p>{ehTipos ? 'Classificam as tarefas' : isAdmin ? 'Onde tarefas e projetos acontecem' : 'Só administradores alteram'}</p>
-            {podeEditar && (
-              <button type="button" className={s.novo} onClick={() => setRascunho({ cor: COLORS[lista.length % COLORS.length] })} disabled={!!rascunho}>
-                <Icon name="mais" size={16} />{ehTipos ? 'Novo tipo' : 'Nova empresa'}
-              </button>
-            )}
-          </header>
+      <Trilho rotulo="Tipos de atividade" itens={tipos} podeEditar novoRotulo="Novo tipo"
+        uso={it => n(tarefasDoTipo(it.id).length, 'tarefa', 'tarefas')}
+        ramal={it => tarefasDoTipo(it.id).map(t => t.titulo)} vazio="Nenhuma tarefa ainda"
+        onAbrir={it => setAlvo({ tipo: 'tipo', item: it })} onNovo={() => setAlvo({ tipo: 'tipo', corSugerida: COLORS[tipos.length % COLORS.length] })} />
 
-          <ul className={s.grade}>
-            {rascunho && <Item key="novo" item={rascunho} tipo={ehTipos ? 'tipo' : 'empresa'} uso={{ n: 0, txt: '' }} maxUso={1} podeEditar ordem={0}
-              onSalvar={salvar} onRemover={() => {}} onCancelarNovo={() => setRascunho(null)} />}
-            {lista.map((it, i) => (
-              <Item key={it.id} item={it} tipo={ehTipos ? 'tipo' : 'empresa'} uso={usoDe(it)} maxUso={maxUso} podeEditar={podeEditar} ordem={i + 1}
-                onSalvar={salvar} onRemover={remover} onFoco={setFoco}
-                aviso={ehTipos ? 'As tarefas que já usam este tipo continuam como estão.' : 'Tarefas e projetos dela continuam; ela só some das listas.'} />
-            ))}
-          </ul>
-          {!lista.length && !rascunho && (
-            <div className={s.vazio}>
-              <Solar nome={ehTipos ? 'tag-bold-duotone' : 'buildings-2-bold-duotone'} size={54} />
-              <b>{ehTipos ? 'Nenhum tipo ainda' : 'Nenhuma empresa ainda'}</b>
-              <span>Clique em “{ehTipos ? 'Novo tipo' : 'Nova empresa'}” para criar o primeiro.</span>
-            </div>
-          )}
+      <Trilho rotulo="Empresas" itens={empresas} podeEditar={isAdmin} novoRotulo="Nova empresa" mono
+        uso={it => n(projetosDaEmp(it.id).length, 'projeto', 'projetos')}
+        ramal={it => [...projetosDaEmp(it.id).map(p => p.nome), ...tarefasDaEmp(it.id).map(t => t.titulo)]} vazio="Nada ainda"
+        onAbrir={it => setAlvo({ tipo: 'empresa', item: it })} onNovo={() => setAlvo({ tipo: 'empresa', corSugerida: COLORS[empresas.length % COLORS.length] })} />
 
-          {ehTipos && exemplo && (
-            <div className={s.previa}>
-              <small>Prévia numa tarefa</small>
-              <div className={s.tarefa} key={exemplo.id}>
-                <span className={s.caixa} />
-                <b>Reunião com a empreiteira</b>
-                <span className={s.chip} style={{ '--c': exemplo.cor || COLORS[0] }}>{exemplo.nome}</span>
-              </div>
-            </div>
-          )}
-        </section>
-      </div>
+      <Editor alvo={alvo} onClose={() => setAlvo(null)} onSalvar={salvar} onRemover={remover} />
       <Toast {...toast} />
     </main>
   )
