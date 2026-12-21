@@ -12,10 +12,10 @@ export function ListaSuspensa({ rotulo, icone, opcoes, valor, onChange, multi = 
   useEffect(() => {
     if (!aberta) return
     const fora = e => { if (caixa.current && !caixa.current.contains(e.target)) setAberta(false) }
-    const esc = e => { if (e.key === 'Escape') setAberta(false) }
+    const esc = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); setAberta(false) } }
     document.addEventListener('mousedown', fora)
-    document.addEventListener('keydown', esc)
-    return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc) }
+    document.addEventListener('keydown', esc, true)
+    return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc, true) }
   }, [aberta])
 
   const marcados = multi ? Object.keys(valor || {}) : []

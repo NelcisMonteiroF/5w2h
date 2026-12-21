@@ -30,3 +30,6 @@
   .fechar { top: 14px; right: 12px; }
 }
 @media (max-width: 960px) { .actions { margin: 22px -18px calc(-18px - env(safe-area-inset-bottom)); } }
+.actions > button:global(.primario) { background: var(--brand); color: #fff; }
+.actions > button:global(.primario):hover { background: #0558c4; color: #fff; }
+.actions > button:global(.primario):disabled { opacity: .6; }

@@ -114,16 +114,20 @@ export function PlanejadorPage({ semana }) {
     editModal.open()
   }
 
-  async function handleSaveTarefa(payload) {
-    await createTarefaComExecucao({
-      ...payload,
-      grupo_id: profile.grupo_id,
-      criado_por: user.id,
-    }, token)
-    showToast('Tarefa criada!', true)
-    await loadBoard()
+  async function handleSaveTarefa(lista) {
+    const itens = Array.isArray(lista) ? lista : [lista]
+    let feitas = 0
+    try {
+      for (const payload of itens) {
+        await createTarefaComExecucao({ ...payload, grupo_id: profile.grupo_id, criado_por: user.id }, token)
+        feitas++
+      }
+    } finally {
+      if (feitas) await loadBoard()
+    }
+    if (feitas < itens.length) throw new Error(`Só ${feitas} de ${itens.length} foram criadas. Tente de novo.`)
+    showToast(feitas > 1 ? `${feitas} tarefas criadas` : 'Tarefa criada', true)
   }
-
   async function handleSaveThis(execId, templateId, changes) {
     await updateExecucao(execId, {
       status: changes.status,
@@ -202,11 +206,9 @@ export function PlanejadorPage({ semana }) {
               onChange={v => { clearUserFilter(); Object.keys(v).forEach(id => toggleUserFilter(id)) }}
             />
           )}
-          {podeVerTodos && (
-            <button type="button" className={styles.nova} onClick={() => handleOpenAdd(offset === 0 && dates.some(d => dk(d) === hojeStr) ? hojeStr : dk(dates[0]))}>
+          <button type="button" className={styles.nova} onClick={() => handleOpenAdd(offset === 0 && dates.some(d => dk(d) === hojeStr) ? hojeStr : dk(dates[0]))}>
               <Icon name="mais" size={16} />Nova tarefa
             </button>
-          )}
         </div>
       </header>
 
@@ -221,7 +223,7 @@ export function PlanejadorPage({ semana }) {
             usuarios={usuarios}
             currentUserId={user?.id}
             canSeeAll={canManage(profile?.role)}
-            canAdd={canManage(profile?.role)}
+            canAdd
             selectedEmpresa={selectedEmpresa}
             filteredUsers={filteredUsers}
             onToggle={handleToggle}
