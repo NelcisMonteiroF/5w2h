@@ -20,60 +20,27 @@
 .barra i { display: block; height: 100%; background: var(--brand); border-radius: 0 3px 0 0; transform-origin: left; animation: crescer 1.1s var(--mola) both; animation-delay: .35s; transition: width .8s var(--mola); }
 @keyframes crescer { from { transform: scaleX(0); } }
 
-/* ---------- ícones: traço que se desenha ---------- */
-.ic { width: 34px; height: 34px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.ic path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: tracar .9s var(--mola) forwards; animation-delay: calc(var(--o, 0) * 90ms + 200ms); }
-.cel .ic path { animation-delay: calc(var(--o) * 90ms + 200ms); }
-@keyframes tracar { to { stroke-dashoffset: 0; } }
-
-/* ramal: galhos crescem em sequência; no hover, os nós deslizam */
-.ramal .r1 { animation-delay: calc(var(--o) * 90ms + 380ms) !important; }
-.ramal .r2 { animation-delay: calc(var(--o) * 90ms + 460ms) !important; }
-.ramal .r3 { animation-delay: calc(var(--o) * 90ms + 540ms) !important; }
-.ramal .no { animation-delay: calc(var(--o) * 90ms + 640ms) !important; transition: transform .45s var(--mola); }
-.cel:hover .ramal .no:nth-of-type(5) { transform: translateX(2px); }
-.cel:hover .ramal .no:nth-of-type(6) { transform: translateX(-3px); transition-delay: .05s; }
-.cel:hover .ramal .no:nth-of-type(7) { transform: translateX(3px); transition-delay: .1s; }
-
-/* estação feita: o check se redesenha no hover */
-.feita .check { animation-delay: calc(var(--o) * 90ms + 650ms) !important; stroke-width: 2.1; }
-.cel:hover .feita .check { animation: retracar .7s var(--mola) both; }
-.feita { transition: transform .5s var(--mola); }
-.cel:hover .feita { transform: rotate(-6deg); }
-@keyframes retracar { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
-
-/* trilho partido: as pontas se desalinham, o raio pisca */
-.partido .esq, .partido .dir { transition: transform .5s var(--mola); }
-.cel:hover .partido .esq { transform: translate(-1.5px, 2px) rotate(4deg); }
-.cel:hover .partido .dir { transform: translate(1.5px, -2px) rotate(-4deg); }
-.partido .raio { animation-delay: calc(var(--o) * 90ms + 700ms) !important; }
-.vermelho .partido .raio { animation: tracar .6s var(--mola) forwards, piscar 2.6s ease-in-out 1.6s infinite; }
-.calmo .partido .esq { transform: translateY(-2.5px); }
-.calmo .partido .dir { transform: translateY(2.5px); }
-.calmo .partido .raio { display: none; }
-@keyframes piscar { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-
-/* mini trilho: estações acendem uma a uma */
-.mini { width: 38px; }
-.mini rect { stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: acender .5s var(--mola) both; animation-delay: calc(var(--k) * 110ms + 500ms); }
-.mini .acesa { fill: currentColor; }
-.mini .apagada { fill: var(--page); stroke: var(--mute-2); }
-.cel:hover .mini rect { animation: saltar .55s var(--mola) both; animation-delay: calc(var(--k) * 60ms); }
-@keyframes acender { from { opacity: 0; transform: scale(.2); } }
-@keyframes saltar { 40% { transform: translateY(-3.5px); } }
-
-/* equipe: colunas crescem do chão; no hover sobem em onda */
-.equipe g { transition: transform .45s var(--mola); }
-.equipe .c2 path { animation-delay: .12s; }
-.equipe .c3 path { animation-delay: .24s; }
-
+/* ---------- ícones Solar: entrada com mola + movimento próprio no hover ---------- */
+.ic { display: block; width: 40px; height: 40px; transform-origin: 50% 60%; animation: surgir .8s var(--mola) both; animation-delay: calc(var(--o, 0) * 90ms + 180ms); transition: transform .55s var(--mola); }
+@keyframes surgir { 0% { opacity: 0; transform: scale(.3) rotate(-14deg); } 70% { opacity: 1; transform: scale(1.08) rotate(2deg); } 100% { transform: none; } }
+.cel:hover .lista { transform: translateY(-3px) rotate(-4deg); }
+.cel:hover .feita { animation: estalo .55s var(--mola); }
+@keyframes estalo { 40% { transform: scale(1.18) rotate(-6deg); } }
+.ampulheta { transition: transform .8s var(--mola); }
+.cel:hover .ampulheta { transform: rotate(180deg); }
+.vermelho .ampulheta { animation: surgir .8s var(--mola) both, virar 4s var(--mola) 2s infinite; }
+@keyframes virar { 0%, 70% { transform: rotate(0); } 85%, 100% { transform: rotate(180deg); } }
+.cel:hover .calendario { animation: folhear .6s var(--mola); }
+@keyframes folhear { 35% { transform: translateY(-4px) rotateX(35deg); } }
+.equipe { transition: transform .5s var(--mola); }
+:global(button):hover .equipe { transform: translateY(-2px) scale(1.06); }
 @media (max-width: 960px) {
   .faixa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cel { padding: 14px 10px; gap: 10px; }
   .cel:nth-child(3)::before { display: none; }
   .cel:nth-child(n+3) { border-top: 1px solid rgba(11,11,13,.09); border-radius: 0; }
   .icone { width: 36px; height: 36px; }
-  .ic { width: 28px; height: 28px; }
+  .ic { width: 32px; height: 32px; }
   .texto b { font-size: 28px; }
   .texto em { font-size: 10px; letter-spacing: .1em; }
   .barra { left: 10px; right: 10px; }
