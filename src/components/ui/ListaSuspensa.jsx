@@ -5,7 +5,7 @@ import { Icon } from './Icon'
  * Filtro em lista suspensa (fechada por padrão).
  * opcoes: [{ valor, rotulo, cor? }] ; multi: várias marcadas (valor = objeto {id:true})
  */
-export function ListaSuspensa({ rotulo, icone, opcoes, valor, onChange, multi = false, todos = 'Todos', alinhar }) {
+export function ListaSuspensa({ rotulo, icone, opcoes, valor, onChange, multi = false, todos = 'Todos', alinhar, gatilho, classe }) {
   const [aberta, setAberta] = useState(false)
   const caixa = useRef(null)
 
@@ -35,11 +35,13 @@ export function ListaSuspensa({ rotulo, icone, opcoes, valor, onChange, multi = 
 
   return (
     <div className="lista-susp" ref={caixa}>
-      <button type="button" className="btn" onClick={() => setAberta(a => !a)} aria-expanded={aberta} aria-haspopup="listbox">
-        {icone && <Icon name={icone} size={16} />}
-        <span className="rot">{rotulo}</span>
-        <span className="valor">{resumo}</span>
-        <Icon name="baixo" size={15} />
+      <button type="button" className={classe || 'btn'} onClick={() => setAberta(a => !a)} aria-expanded={aberta} aria-haspopup="listbox" aria-label={`${rotulo}: ${resumo}`}>
+        {gatilho ? gatilho({ resumo, aberta, marcados }) : <>
+          {icone && <Icon name={icone} size={16} />}
+          <span className="rot">{rotulo}</span>
+          <span className="valor">{resumo}</span>
+          <Icon name="baixo" size={15} />
+        </>}
       </button>
       {aberta && (
         <div className={`lista-caixa${alinhar === 'dir' ? ' dir' : ''}`} role="listbox" aria-multiselectable={multi || undefined}>

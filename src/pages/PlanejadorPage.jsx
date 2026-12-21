@@ -25,6 +25,8 @@ import { canManage } from '../utils/calcUtils'
 import { Cabecalho } from '../components/layout/Cabecalho'
 import { ListaSuspensa } from '../components/ui/ListaSuspensa'
 import { Icon } from '../components/ui/Icon'
+import { Indicadores, IconeEquipe } from '../components/planejador/Indicadores'
+import { initials } from '../utils/stringUtils'
 import styles from './PlanejadorPage.module.css'
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
@@ -185,18 +187,19 @@ export function PlanejadorPage({ semana }) {
           <button type="button" className={styles.seta} onClick={next} aria-label="Próxima semana"><Icon name="dir" size={18} /></button>
           {offset !== 0 && <button type="button" className={styles.hoje} onClick={hoje}>Hoje</button>}
         </div>
-
-        <dl className={styles.kpi}>
-          <div><dt>Tarefas</dt><dd>{visiveis.length}</dd></div>
-          <div><dt>Feitas</dt><dd>{feitas}</dd></div>
-          <div><dt>Atrasadas</dt><dd className={atrasadas ? styles.r : ''}>{atrasadas}</dd></div>
-          <div><dt>{empresaAtual ? empresaAtual.nome : 'Semana'}</dt><dd>{pct}<small>%</small></dd></div>
-        </dl>
-
         <div className={styles.direita}>
           {podeVerTodos && usuarios.length > 0 && (
             <ListaSuspensa
-              rotulo="Pessoas" multi todos="Toda a equipe" alinhar="dir"
+              rotulo="Pessoas" multi todos="Toda a equipe" alinhar="dir" classe={styles.pessoas}
+              gatilho={({ resumo, aberta, marcados }) => {
+                const lista = (marcados.length ? usuarios.filter(u => marcados.includes(u.id)) : usuarios).slice(0, 4)
+                return <>
+                  <span className={styles.pIcone}><IconeEquipe /></span>
+                  <span className={styles.pTexto}><em>Pessoas</em><b>{resumo}</b></span>
+                  <span className={styles.pRostos}>{lista.map((u, k) => <i key={u.id} style={{ '--k': k }}>{initials(u.nome)}</i>)}</span>
+                  <span className={`${styles.pSeta}${aberta ? ' ' + styles.pAberta : ''}`}><Icon name="baixo" size={14} /></span>
+                </>
+              }}
               opcoes={usuarios.map(u => ({ valor: u.id, rotulo: u.nome }))}
               valor={filteredUsers}
               onChange={v => { clearUserFilter(); Object.keys(v).forEach(id => toggleUserFilter(id)) }}
@@ -209,6 +212,8 @@ export function PlanejadorPage({ semana }) {
           )}
         </div>
       </header>
+
+      <Indicadores total={visiveis.length} feitas={feitas} atrasadas={atrasadas} pct={pct} rotuloSemana={empresaAtual ? empresaAtual.nome : 'da semana'} />
 
       {loading
         ? <Spinner />
