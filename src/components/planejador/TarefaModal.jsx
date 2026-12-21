@@ -3,7 +3,6 @@ import { Modal, ModalActions } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { Solar } from '../ui/Solar'
-import { FaixaGL } from '../ui/FaixaGL'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import { canManage } from '../../utils/calcUtils'
@@ -238,7 +237,7 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
       })
       await onSave(lista)
       setPronto(true)
-      setTimeout(onClose, 1700)
+      setTimeout(onClose, 2400)
     } catch (e) { setErro(e.message || 'Erro ao salvar'); setTremer(t => t + 1) } finally { setSalvando(false) }
   }
 
@@ -247,30 +246,78 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
   const botao = salvando ? 'Criando…' : !ultimo ? 'Continuar' : plano.total > 1 ? `Criar ${plano.total} ${unidade(2)}` : repete ? 'Criar repetição' : 'Criar tarefa'
   const tipo = tipos.find(t => t.id === tipoId)
 
-  /* ---------- faixa WebGL: fios que se organizam a cada etapa ---------- */
-  const faixa = (
-    <FaixaGL className={styles.faixaGL} linha={46}
-      ordem={pronto ? 1 : passo / PASSOS.length}
-      energia={`${titulo.length}|${plano.total}|${passo}|${modo}|${projetoId}|${tipoId}|${empresaId}|${pronto}`}>
-      <div className={styles.faixaTopo}>
-        <span className={styles.faixaKicker}>Nova tarefa{!pronto && <> · {passo + 1} de {PASSOS.length}</>}</span>
-        {plano.total > 0 && !pronto && passo > 0 && (
-          <span className={styles.faixaNum} aria-hidden="true"><b key={plano.total}>{plano.total}</b>{unidade(plano.total)}</span>
-        )}
-      </div>
-      <h2 className={styles.pergunta} key={pronto ? 'ok' : passo}>{pronto ? 'Tudo no lugar.' : PASSOS[passo].q}</h2>
-      <ol className={styles.trilho} style={{ '--n': PASSOS.length }}>
-        {PASSOS.map((p, i) => (
-          <li key={p.id} className={[i < passo || pronto ? styles.feito : '', i === passo && !pronto ? styles.agora : ''].join(' ')}>
-            <button type="button" onClick={() => !pronto && irPara(i)} disabled={pronto} aria-current={i === passo ? 'step' : undefined}>
-              <i><Icon name="check" size={10} /></i>{p.r}
-            </button>
-          </li>
-        ))}
-      </ol>
-    </FaixaGL>
-  )
+  /* ---------- gamificação: pontos, conquistas, barra de progresso ---------- */
+  const pontos = (titulo.trim() ? 10 : 0) + (detalhes.trim() ? 5 : 0) + Math.min(plano.ocorr.length, 10) * 5
+    + Math.min(plano.quem.length, 10) * 5 + (projetoId ? 10 : 0) + (tipoId ? 5 : 0) + (pronto ? 25 : 0)
+  const [mostrado, setMostrado] = useState(0)
+  const [ganho, setGanho] = useState(null)
+  const [conquista, setConquista] = useState(null)
+  const antes = useRef({ pontos: 0, feitas: new Set() })
 
+  useEffect(() => {
+    if (!isOpen) { antes.current = { pontos: 0, feitas: new Set() }; setMostrado(0); setGanho(null); setConquista(null); return }
+    const de = antes.current.pontos, ate = pontos
+    if (ate > de) setGanho({ v: ate - de, k: Date.now() })
+    antes.current.pontos = ate
+    const t0 = performance.now(); let raf
+    const passo_ = agora => { const p = Math.min(1, (agora - t0) / 600); setMostrado(Math.round(de + (ate - de) * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(passo_) }
+    raf = requestAnimationFrame(passo_)
+    return () => cancelAnimationFrame(raf)
+  }, [pontos, isOpen])
+
+  const CONQUISTAS = [
+    ['missao', titulo.trim().length >= 3, 'Missão definida'],
+    ['detalhe', !!detalhes.trim(), 'Caprichou nos detalhes'],
+    ['agenda', plano.ocorr.length >= 3, 'Agenda cheia'],
+    ['rotina', repete && plano.ocorr.length > 0, 'Rotina no automático'],
+    ['time', plano.quem.length >= 2, 'Trabalho em equipe'],
+    ['projeto', !!projetoId, 'Ligada a um projeto'],
+  ]
+  const feitasAgora = CONQUISTAS.filter(c => c[1]).map(c => c[0]).join(',')
+  useEffect(() => {
+    if (!isOpen) return
+    const ja = antes.current.feitas
+    const nova = CONQUISTAS.find(c => c[1] && !ja.has(c[0]))
+    CONQUISTAS.forEach(c => { if (c[1]) ja.add(c[0]) })
+    if (!nova) return
+    setConquista({ t: nova[2], k: Date.now() })
+    const tm = setTimeout(() => setConquista(null), 2400)
+    return () => clearTimeout(tm)
+  }, [feitasAgora, isOpen]) // eslint-disable-line
+
+  const parcial = !validar(atual) ? .55 : 0
+  const pct = pronto ? 100 : Math.min(96, ((passo + parcial) / PASSOS.length) * 100)
+
+  const faixa = (
+    <div className={styles.hud}>
+      <div className={styles.hudTopo}>
+        <span className={styles.kicker}>Nova tarefa{!pronto && <> · etapa {passo + 1} de {PASSOS.length}</>}</span>
+        <div className={styles.placar} aria-label={`${pontos} pontos`}>
+          <b>{mostrado}</b><span>pts</span>
+          {ganho && <em key={ganho.k} className={styles.ganho}>+{ganho.v}</em>}
+        </div>
+      </div>
+      <h2 className={styles.pergunta} key={pronto ? 'ok' : passo}>{pronto ? 'Missão criada!' : PASSOS[passo].q}</h2>
+      {conquista && (
+        <div className={styles.conquista} key={conquista.k} role="status">
+          <Solar nome="medal-ribbons-star-bold-duotone" size={20} /><span><small>Conquista</small>{conquista.t}</span>
+        </div>
+      )}
+      <div className={styles.pista}>
+        <div className={styles.trilhoBg}><span className={styles.trilhoFill} style={{ width: pct + '%' }} /></div>
+        <ol className={styles.trilho} style={{ '--n': PASSOS.length }}>
+          {PASSOS.map((p, i) => (
+            <li key={p.id} className={[i < passo || pronto ? styles.feito : '', i === passo && !pronto ? styles.agora : ''].join(' ')}>
+              <button type="button" onClick={() => !pronto && irPara(i)} disabled={pronto} aria-current={i === passo ? 'step' : undefined}>
+                <i><Icon name="check" size={11} /></i><span>{p.r}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <span className={`${styles.trofeu}${pronto ? ' ' + styles.trofeuOn : ''}`} aria-hidden="true"><Solar nome="cup-star-bold-duotone" size={24} /></span>
+      </div>
+    </div>
+  )
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Nova tarefa" maxWidth={660} cabecalho={faixa}>
       <div className={styles.palco} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) avancar() }}>
@@ -280,6 +327,8 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
               <path d="M8 18 Q8 8 18 8 H52 Q56 8 56 12 V46 Q56 56 46 56 H12 Q8 56 8 52 Z" className={styles.checkCaixa} />
               <path d="M20 33 l8 8 l16 -18" className={styles.checkRisco} />
             </svg>
+            <div className={styles.explosao} aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ '--a': `${i * 22.5}deg`, '--d': `${(i % 4) * 40}ms` }} />)}</div>
+            <strong className={styles.totalPts}>+{mostrado} pts</strong>
             <b>{plano.total} {unidade(plano.total)} {plano.total > 1 ? 'criadas' : 'criada'}</b>
             <span>“{titulo}” para {quemTxt}</span>
           </div>

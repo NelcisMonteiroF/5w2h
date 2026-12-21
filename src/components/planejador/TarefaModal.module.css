@@ -1,24 +1,41 @@
-/* ===== faixa WebGL (fios que se organizam) com o trilho de etapas ===== */
-.faixaGL { margin: -28px -28px 0; height: 196px; display: flex; flex-direction: column; padding: 22px 28px 0; color: var(--ink); border-radius: 30px 6px 0 0; border-bottom: 1px solid rgba(11,11,13,.1); }
-.faixaTopo { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; padding-right: 44px; min-height: 18px; }
-.faixaKicker { font-size: 11px; font-weight: 650; letter-spacing: .18em; text-transform: uppercase; color: var(--mute); }
-.faixaNum { display: flex; align-items: baseline; gap: 6px; font-size: 11px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
-.faixaNum b { font: 300 26px/1 var(--fd); letter-spacing: -.04em; color: var(--brand); animation: numSobe .5s var(--mola); }
-@keyframes numSobe { from { opacity: 0; transform: translateY(10px) scale(.8); } }
-.pergunta { position: relative; z-index: 1; margin-top: 8px; font: 700 29px/1.1 var(--fd); letter-spacing: -.035em; text-shadow: 0 0 18px #fff, 0 0 6px #fff; animation: perg .6s var(--mola); }
+/* ===== HUD gamificado: placar, conquista e pista de etapas ===== */
+.hud { position: relative; margin: -28px -28px 0; padding: 22px 28px 16px; border-bottom: 1px solid rgba(11,11,13,.1); border-radius: 30px 6px 0 0; background: #fff; }
+.hudTopo { display: flex; align-items: center; justify-content: space-between; padding-right: 44px; }
+.kicker { font-size: 11px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+.placar { position: relative; display: flex; align-items: baseline; gap: 5px; padding: 3px 12px 4px; border: 1.5px solid var(--ink); border-radius: 12px 3px 12px 3px; }
+.placar b { font: 700 18px/1 var(--fd); letter-spacing: -.03em; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+.placar span { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.ganho { position: absolute; right: 6px; top: -4px; font: 800 13px var(--fd); font-style: normal; color: var(--brand); pointer-events: none; animation: ganho 1.1s var(--mola) forwards; }
+@keyframes ganho { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 25% { opacity: 1; transform: translateY(-10px) scale(1.15); } 100% { opacity: 0; transform: translateY(-26px) scale(1); } }
+
+.pergunta { margin-top: 10px; font: 700 28px/1.15 var(--fd); letter-spacing: -.035em; color: var(--ink); animation: perg .6s var(--mola); }
 @keyframes perg { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
 
-.trilho { position: absolute; z-index: 1; left: 22px; right: 22px; bottom: 14px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
-.trilho button { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; border: 0; background: none; padding: 0 6px; color: var(--mute); font-size: 12.5px; font-weight: 600; text-shadow: 0 0 8px #fff; transition: color .3s; }
-.trilho button:hover:not(:disabled) { color: var(--ink); }
-.trilho i { position: relative; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 7px 2px 7px 2px; background: #fff; color: transparent; box-shadow: inset 0 0 0 1.5px rgba(11,11,13,.35); transition: background .4s, box-shadow .4s, color .3s, transform .6s var(--mola); }
-.feito button { color: var(--ink); }
-.feito i { background: var(--ink); color: #fff; box-shadow: none; }
-.agora button { color: var(--brand); }
-.agora i { background: var(--brand); box-shadow: 0 0 0 4px rgba(2,106,234,.18); transform: rotate(90deg) scale(1.15); }
-.agora i::after { content: ''; position: absolute; inset: -6px; border-radius: 10px 3px 10px 3px; border: 1.5px solid rgba(2,106,234,.5); animation: radar 1.8s ease-out infinite; }
-@keyframes radar { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.6); } }
+.conquista { position: absolute; right: 28px; top: 62px; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; background: var(--ink); color: #fff; border-radius: 14px 3px 14px 3px; box-shadow: 0 12px 30px -12px rgba(11,11,13,.5); animation: conquista 2.4s var(--mola) forwards; }
+.conquista svg { color: #ffc531; flex: none; animation: medalha .7s var(--mola) .15s both; }
+.conquista span { display: flex; flex-direction: column; font-size: 13.5px; font-weight: 650; line-height: 1.2; }
+.conquista small { font-size: 9.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+@keyframes conquista { 0% { opacity: 0; transform: translateX(30px) scale(.9); } 12%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes medalha { 0% { transform: scale(0) rotate(-40deg); } 60% { transform: scale(1.3) rotate(10deg); } 100% { transform: none; } }
 
+.pista { position: relative; margin-top: 18px; padding-right: 34px; }
+.trilhoBg { position: absolute; left: 9px; right: 34px; top: 8px; height: 4px; background: rgba(11,11,13,.08); border-radius: 0 3px 0 3px; overflow: hidden; }
+.trilhoFill { position: absolute; inset: 0 auto 0 0; background: var(--brand); border-radius: 0 3px 0 3px; transition: width .9s var(--mola); }
+.trilhoFill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); background-size: 60px 100%; background-repeat: no-repeat; animation: brilho 1.6s linear infinite; }
+@keyframes brilho { from { background-position: -60px 0; } to { background-position: calc(100% + 60px) 0; } }
+.trilho { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+.trilho button { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; border: 0; background: none; padding: 0; color: var(--mute); font-size: 12.5px; font-weight: 600; transition: color .3s; }
+.trilho button:hover:not(:disabled) { color: var(--ink); }
+.trilho i { position: relative; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 8px 2px 8px 2px; background: #fff; color: transparent; box-shadow: inset 0 0 0 1.5px rgba(11,11,13,.3); transition: background .4s, box-shadow .4s, color .3s, transform .6s var(--mola); }
+.feito button { color: var(--ink); }
+.feito i { background: var(--brand); color: #fff; box-shadow: none; animation: estalo .5s var(--mola); }
+.agora button { color: var(--ink); }
+.agora i { background: #fff; box-shadow: inset 0 0 0 2.5px var(--brand); transform: scale(1.12); }
+.agora i::after { content: ''; position: absolute; inset: -6px; border-radius: 11px 3px 11px 3px; border: 1.5px solid rgba(2,106,234,.5); animation: radar 1.8s ease-out infinite; }
+@keyframes radar { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.6); } }
+.trofeu { position: absolute; right: 0; top: -2px; color: rgba(11,11,13,.2); transition: color .4s; }
+.trofeuOn { color: #f5a400; animation: trofeu .9s var(--mola); }
+@keyframes trofeu { 0% { transform: scale(.6); } 50% { transform: scale(1.5) rotate(-12deg); } 100% { transform: none; } }
 /* ===== palco ===== */
 .palco { position: relative; margin: 0 -28px; padding: 26px 28px 22px; min-height: 360px; overflow: hidden; }
 .passo { display: flex; flex-direction: column; gap: 14px; }
@@ -136,7 +153,7 @@
 .erro { padding-left: 12px; border-left: 3px solid var(--late); color: var(--late); font-size: 13.5px; line-height: 1.4; animation: tremer .45s !important; }
 
 /* pronto */
-.pronto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 300px; text-align: center; }
+.pronto { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 300px; text-align: center; }
 .check { width: 84px; height: 84px; margin-bottom: 10px; animation: estalo .7s var(--mola) .55s both; }
 .check path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .checkCaixa { stroke: var(--brand); stroke-width: 3; stroke-dasharray: 200; stroke-dashoffset: 200; animation: tracar .7s var(--mola) forwards; }
@@ -146,8 +163,6 @@
 .pronto span { font-size: 15px; color: var(--mute); animation: sobe .6s var(--mola) .7s both; }
 
 @media (max-width: 700px) {
-  .faixaGL { margin: -22px -18px 0; height: 176px; padding: 18px 18px 0; }
-  .trilho { left: 12px; right: 12px; }
   .pergunta { font-size: 23px; }
   .trilho button { font-size: 11.5px; }
   .palco { margin: 0 -18px; padding: 20px 18px 16px; min-height: 320px; }
@@ -158,4 +173,16 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .palco *, .faixaGL * { animation-duration: .01ms !important; animation-delay: 0s !important; }
+}
+
+/* explosão de traços na conclusão */
+.explosao { position: absolute; left: 50%; top: 92px; width: 0; height: 0; }
+.explosao i { position: absolute; left: -2px; top: -9px; width: 4px; height: 18px; border-radius: 3px 1px 3px 1px; background: var(--brand); opacity: 0; transform: rotate(var(--a)) translateY(0); animation: estilhaco .9s var(--mola) forwards; animation-delay: calc(.55s + var(--d)); }
+.explosao i:nth-child(3n) { background: var(--ink); height: 12px; }
+.explosao i:nth-child(4n) { background: #f5a400; }
+@keyframes estilhaco { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-20px) scaleY(.4); } 60% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-86px) scaleY(1); } }
+.totalPts { font: 800 15px var(--fd); letter-spacing: .02em; color: var(--brand); padding: 4px 12px; border: 1.5px solid var(--brand); border-radius: 12px 3px 12px 3px; animation: sobe .6s var(--mola) .5s both; }
+@media (max-width: 700px) {
+  .hud { margin: -22px -18px 0; padding: 18px 18px 14px; }
+  .conquista { right: 18px; top: 54px; }
 }
