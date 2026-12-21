@@ -1,7 +1,7 @@
 /* faixa de indicadores: 4 células iguais, separadas por fio, cantos assimétricos no hover */
-.faixa { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(11,11,13,.09); border-bottom: 1px solid rgba(11,11,13,.09); }
+.faixa { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1.5px solid var(--ink); border-bottom: 1px solid rgba(11,11,13,.28); }
 .cel { position: relative; display: flex; align-items: center; gap: 16px; padding: 18px 22px; min-width: 0; border-radius: 18px 4px 18px 4px; transition: background .35s, border-radius .5s var(--mola); animation: entrar .7s var(--mola) both; animation-delay: calc(var(--o) * 90ms); }
-.cel + .cel::before { content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 1px; background: rgba(11,11,13,.09); }
+.cel + .cel::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: rgba(11,11,13,.28); }
 .cel:hover { background: rgba(11,11,13,.035); border-radius: 4px 18px 4px 18px; }
 .cel:hover::before, .cel:hover + .cel::before { opacity: 0; }
 @keyframes entrar { from { opacity: 0; transform: translateY(10px); } }
@@ -38,7 +38,7 @@
   .faixa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cel { padding: 14px 10px; gap: 10px; }
   .cel:nth-child(3)::before { display: none; }
-  .cel:nth-child(n+3) { border-top: 1px solid rgba(11,11,13,.09); border-radius: 0; }
+  .cel:nth-child(n+3) { border-top: 1px solid rgba(11,11,13,.28); border-radius: 0; }
   .icone { width: 36px; height: 36px; }
   .ic { width: 32px; height: 32px; }
   .texto b { font-size: 28px; }
