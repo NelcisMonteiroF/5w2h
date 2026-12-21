@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Icon } from './Icon'
 import styles from './Modal.module.css'
 
-export function Modal({ isOpen, onClose, title, children, maxWidth = 520 }) {
+export function Modal({ isOpen, onClose, title, children, maxWidth = 520, cabecalho = null }) {
   useEffect(() => {
     if (!isOpen) return
     const esc = e => { if (e.key === 'Escape') onClose?.() }
@@ -15,9 +15,9 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 520 }) {
   return (
     <div className={styles.overlay} onMouseDown={e => { if (e.target === e.currentTarget) onClose?.() }}>
       <div className={styles.modal} style={{ maxWidth }} role="dialog" aria-modal="true" aria-label={title}>
-        <h2 className={styles.title}>{title}</h2>
+        {cabecalho || <h2 className={styles.title}>{title}</h2>}
         {onClose && (
-          <button type="button" className={styles.fechar} onClick={onClose} aria-label="Fechar">
+          <button type="button" className={`${styles.fechar}${cabecalho ? ' ' + styles.fecharClaro : ''}`} onClick={onClose} aria-label="Fechar">
             <Icon name="fechar" size={20} />
           </button>
         )}
