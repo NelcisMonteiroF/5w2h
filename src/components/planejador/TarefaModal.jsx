@@ -1,6 +1,4 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { Modal, ModalActions } from '../ui/Modal'
-import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { Solar } from '../ui/Solar'
 import { useApp } from '../../context/AppContext'
@@ -288,38 +286,58 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
   const parcial = !validar(atual) ? .55 : 0
   const pct = pronto ? 100 : Math.min(96, ((passo + parcial) / PASSOS.length) * 100)
 
-  const faixa = (
-    <div className={styles.hud}>
-      <div className={styles.hudTopo}>
-        <span className={styles.kicker}>Nova tarefa{!pronto && <> · etapa {passo + 1} de {PASSOS.length}</>}</span>
-        <div className={styles.placar} aria-label={`${pontos} pontos`}>
-          <b>{mostrado}</b><span>pts</span>
-          {ganho && <em key={ganho.k} className={styles.ganho}>+{ganho.v}</em>}
-        </div>
-      </div>
-      <h2 className={styles.pergunta} key={pronto ? 'ok' : passo}>{pronto ? 'Missão criada!' : PASSOS[passo].q}</h2>
-      {conquista && (
-        <div className={styles.conquista} key={conquista.k} role="status">
-          <Solar nome="medal-ribbons-star-bold-duotone" size={16} /><span>{conquista.t}</span>
-        </div>
-      )}
-      <div className={styles.pista}>
-        <div className={styles.trilhoBg}><span className={styles.trilhoFill} style={{ width: pct + '%' }} /></div>
-        <ol className={styles.trilho} style={{ '--n': PASSOS.length }}>
-          {PASSOS.map((p, i) => (
-            <li key={p.id} className={[i < passo || pronto ? styles.feito : '', i === passo && !pronto ? styles.agora : ''].join(' ')}>
-              <button type="button" onClick={() => !pronto && irPara(i)} disabled={pronto} aria-current={i === passo ? 'step' : undefined}>
-                <i><Icon name="check" size={11} /></i><span>{p.r}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <span className={`${styles.trofeu}${pronto ? ' ' + styles.trofeuOn : ''}`} aria-hidden="true"><Solar nome="cup-star-bold-duotone" size={24} /></span>
-      </div>
-    </div>
-  )
+  /* ---------- a janela muda de forma a cada etapa ---------- */
+  const forma = pronto ? 'pronto' : atual
+  const miolo = useRef(null)
+  const [altura, setAltura] = useState(0)
+  useEffect(() => {
+    if (!isOpen || !miolo.current) return
+    const ro = new ResizeObserver(() => setAltura(miolo.current?.offsetHeight || 0))
+    ro.observe(miolo.current)
+    return () => ro.disconnect()
+  }, [isOpen])
+  useEffect(() => {
+    if (!isOpen) return
+    const esc = e => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+  }, [isOpen, onClose])
+
+  if (!isOpen) return null
+  const pergunta = pronto ? 'Missão criada!' : PASSOS[passo].q
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Nova tarefa" maxWidth={660} cabecalho={faixa}>
+    <div className={styles.cena} onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className={styles.conjunto} data-forma={forma}>
+        <span className={styles.placa} aria-hidden="true" />
+        <div className={styles.casca} style={{ height: altura || undefined }} role="dialog" aria-modal="true" aria-label="Nova tarefa">
+          <div ref={miolo} className={styles.miolo}>
+            <div className={styles.topo}>
+              <ol className={styles.trilho}>
+                {PASSOS.map((p, i) => (
+                  <li key={p.id} className={[i < passo || pronto ? styles.feito : '', i === passo && !pronto ? styles.agora : ''].join(' ')}>
+                    <button type="button" onClick={() => !pronto && irPara(i)} disabled={pronto} aria-current={i === passo ? 'step' : undefined}>
+                      <i><Icon name="check" size={10} /></i><span>{p.r}</span>
+                    </button>
+                  </li>
+                ))}
+                <li className={`${styles.trofeu}${pronto ? ' ' + styles.trofeuOn : ''}`} aria-hidden="true"><Solar nome="cup-star-bold-duotone" size={20} /></li>
+              </ol>
+              <div className={styles.placar} aria-label={`${pontos} pontos`}>
+                {ganho && <em key={ganho.k} className={styles.ganho}>+{ganho.v}</em>}
+                <b>{mostrado}</b><span>pts</span>
+              </div>
+              <button type="button" className={styles.fechar} onClick={onClose} aria-label="Fechar"><Icon name="fechar" size={18} /></button>
+            </div>
+
+            <h2 className={styles.pergunta} key={pergunta}>
+              {pergunta.split(' ').map((w, i) => <span key={i} className={styles.palavra}><span style={{ '--i': i }}>{w}</span></span>)}
+            </h2>
+            {conquista && (
+              <div className={styles.conquista} key={conquista.k} role="status">
+                <Solar nome="medal-ribbons-star-bold-duotone" size={16} /><span>{conquista.t}</span>
+              </div>
+            )}
       <div className={styles.palco} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) avancar() }}>
         {pronto ? (
           <div className={styles.pronto}>
@@ -343,7 +361,6 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
               </div>
               <textarea className={styles.detalhes} value={detalhes} onChange={e => setDetalhes(e.target.value)}
                 placeholder="Quer acrescentar detalhes, links ou observações? (opcional)" rows={3} aria-label="Detalhes" />
-              <p className={styles.dicaTecla}><kbd>Enter</kbd> para continuar</p>
             </>}
 
             {atual === 'quando' && <>
@@ -454,12 +471,15 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
         )}
       </div>
 
-      {!pronto && (
-        <ModalActions>
-          <Button variant="outline" onClick={() => passo === 0 ? onClose() : irPara(passo - 1)}>{passo === 0 ? 'Cancelar' : 'Voltar'}</Button>
-          <Button variant="primary" onClick={avancar} disabled={salvando}>{botao}</Button>
-        </ModalActions>
-      )}
-    </Modal>
+            {!pronto && (
+              <div className={styles.acoes}>
+                <button type="button" onClick={() => passo === 0 ? onClose() : irPara(passo - 1)}>{passo === 0 ? 'Cancelar' : 'Voltar'}</button>
+                <button type="button" className={styles.principal} onClick={avancar} disabled={salvando}>{botao}</button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }

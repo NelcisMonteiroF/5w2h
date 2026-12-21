@@ -4,45 +4,72 @@
   - 180–300 ms, sempre a mesma curva
   - uma coisa se mexe por vez
 */
-.hud, .palco { --curva: cubic-bezier(.2, .7, .2, 1); }
+.cena, .palco { --curva: cubic-bezier(.2, .7, .2, 1); --mola: cubic-bezier(.32, .72, 0, 1); }
 
-/* ===== topo: placar, conquista e pista de etapas ===== */
-.hud { position: relative; margin: -28px -28px 0; padding: 22px 28px 18px; border-bottom: 1px solid rgba(11,11,13,.1); border-radius: 30px 6px 0 0; background: #fff; }
-.hudTopo { display: flex; align-items: center; justify-content: space-between; padding-right: 44px; }
-.kicker { font-size: 11px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
-.placar { position: relative; display: flex; align-items: baseline; gap: 5px; }
-.placar b { font: 700 17px/1 var(--fd); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.placar span { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+/* ===== cena: a janela se remodela a cada etapa ===== */
+.cena { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px 12px; background: rgba(11,11,13,.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: cena .25s var(--curva); overflow-y: auto; }
+@keyframes cena { from { opacity: 0; } }
+.conjunto { position: relative; width: min(var(--lg), calc(100vw - 24px)); transition: width .65s var(--mola); animation: chega .6s var(--mola); }
+@keyframes chega { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+.casca { position: relative; z-index: 1; background: #fff; border-radius: var(--r); overflow: hidden; box-shadow: 0 30px 80px -30px rgba(11,11,13,.45); transition: height .65s var(--mola), border-radius .65s var(--mola); }
+.miolo { display: flex; flex-direction: column; }
+.placa { position: absolute; inset: 0; background: var(--brand); border-radius: var(--r); transform: var(--p); transition: transform .9s var(--mola) .07s, border-radius .8s var(--mola) .07s; }
+
+/* uma forma por etapa: largura, cantos e para onde a placa azul escapa */
+.conjunto[data-forma="oque"]    { --lg: 720px; --r: 44px 10px 44px 10px; --p: translate(16px, 16px); }
+.conjunto[data-forma="quando"]  { --lg: 680px; --r: 10px 44px 10px 44px; --p: translate(-16px, 16px); }
+.conjunto[data-forma="quem"]    { --lg: 500px; --r: 44px 44px 10px 44px; --p: translate(16px, -16px); }
+.conjunto[data-forma="onde"]    { --lg: 580px; --r: 10px 44px 44px 44px; --p: translate(-16px, -16px); }
+.conjunto[data-forma="pronto"]  { --lg: 380px; --r: 52px 14px 52px 14px; --p: scale(1.06) rotate(-3deg); }
+
+/* topo: etapas + placar + fechar */
+.topo { display: flex; align-items: center; gap: 14px; padding: 20px 22px 0 28px; }
+.trilho { flex: 1; display: flex; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; min-width: 0; }
+.trilho li { display: flex; align-items: center; gap: 6px; }
+.trilho li + li::before { content: ''; width: 16px; height: 2px; background: rgba(11,11,13,.14); transition: background .4s; }
+.trilho li.feito + li::before, .trilho li.feito::before { background: var(--brand); }
+.trilho button { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; color: var(--mute); font-size: 12px; font-weight: 600; white-space: nowrap; transition: color .2s; }
+.trilho button:hover:not(:disabled) { color: var(--ink); }
+.trilho button span { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .5s var(--mola), opacity .3s; }
+.agora button span, .trilho button:hover span { max-width: 80px; opacity: 1; }
+.trilho i { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 7px 2px 7px 2px; color: transparent; box-shadow: inset 0 0 0 1.5px rgba(11,11,13,.28); transition: background .3s, box-shadow .3s, color .3s; }
+.feito button { color: var(--ink); }
+.feito i { background: var(--brand); color: #fff; box-shadow: none; }
+.agora button { color: var(--ink); }
+.agora i { box-shadow: inset 0 0 0 2.5px var(--brand); }
+.trofeu { color: rgba(11,11,13,.18); transition: color .4s; }
+.trofeuOn { color: #e09a00; }
+.placar { position: relative; display: flex; align-items: baseline; gap: 4px; }
+.placar b { font: 700 16px/1 var(--fd); font-variant-numeric: tabular-nums; color: var(--ink); }
+.placar span { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
 .ganho { position: absolute; right: 100%; margin-right: 8px; top: 0; font: 700 12.5px var(--fd); font-style: normal; color: var(--brand); white-space: nowrap; pointer-events: none; animation: ganho .9s var(--curva) forwards; }
 @keyframes ganho { 0% { opacity: 0; transform: translateY(4px); } 25%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+.fechar { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 11px 3px 11px 3px; background: none; color: var(--ink); transition: background .2s; }
+.fechar:hover { background: rgba(11,11,13,.07); }
 
-.pergunta { margin-top: 10px; font: 700 28px/1.15 var(--fd); letter-spacing: -.035em; color: var(--ink); animation: aparece .28s var(--curva); }
-
-.conquista { position: absolute; right: 72px; top: 22px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; animation: conquista 2.2s var(--curva) forwards; }
+/* pergunta: as palavras sobem uma a uma, por trás de uma máscara */
+.pergunta { margin: 18px 0 0; padding: 0 28px; font: 700 30px/1.15 var(--fd); letter-spacing: -.035em; color: var(--ink); }
+.palavra { display: inline-block; overflow: hidden; vertical-align: top; margin-right: .24em; padding-bottom: .06em; }
+.palavra > span { display: inline-block; animation: palavra .6s var(--mola) both; animation-delay: calc(.12s + var(--i) * 55ms); }
+@keyframes palavra { from { transform: translateY(105%); } }
+.conquista { display: flex; align-items: center; gap: 6px; margin: 8px 28px 0; font-size: 12.5px; font-weight: 600; color: var(--ink); animation: conquista 2.2s var(--curva) forwards; }
 .conquista svg { color: #e09a00; flex: none; }
-.conquista small { display: none; }
-@keyframes conquista { 0% { opacity: 0; transform: translateX(6px); } 12%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes conquista { 0% { opacity: 0; transform: translateY(4px); } 12%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
-.pista { position: relative; margin-top: 18px; padding-right: 34px; }
-.trilhoBg { position: absolute; left: 9px; right: 34px; top: 8px; height: 3px; background: rgba(11,11,13,.08); border-radius: 0 3px 0 3px; overflow: hidden; }
-.trilhoFill { position: absolute; inset: 0 auto 0 0; background: var(--brand); border-radius: 0 3px 0 3px; transition: width .45s var(--curva); }
-.trilho { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
-.trilho button { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; border: 0; background: none; padding: 0; color: var(--mute); font-size: 12.5px; font-weight: 600; transition: color .2s; }
-.trilho button:hover:not(:disabled) { color: var(--ink); }
-.trilho i { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 8px 2px 8px 2px; background: #fff; color: transparent; box-shadow: inset 0 0 0 1.5px rgba(11,11,13,.28); transition: background .25s, box-shadow .25s, color .25s; }
-.feito button, .agora button { color: var(--ink); }
-.feito i { background: var(--brand); color: #fff; box-shadow: none; }
-.agora i { box-shadow: inset 0 0 0 2.5px var(--brand); }
-.trofeu { position: absolute; right: 0; top: -2px; color: rgba(11,11,13,.18); transition: color .3s; }
-.trofeuOn { color: #e09a00; }
-
+/* rodapé: dois botões do mesmo tamanho, largura toda */
+.acoes { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(11,11,13,.1); }
+.acoes button { height: 58px; border: 0; background: none; font-size: 15px; font-weight: 650; color: var(--ink); transition: background .2s, color .2s; }
+.acoes button:hover { background: rgba(11,11,13,.04); }
+.acoes .principal { background: var(--brand); color: #fff; }
+.acoes .principal:hover { background: #0558c4; }
+.acoes .principal:disabled { opacity: .6; }
 /* ===== palco ===== */
-.palco { position: relative; margin: 0 -28px; padding: 26px 28px 22px; min-height: 360px; overflow: hidden; }
+.palco { position: relative; padding: 22px 28px 24px; }
 .passo { display: flex; flex-direction: column; gap: 14px; }
-.daDireita { animation: entraD .3s var(--curva); }
-.daEsquerda { animation: entraE .3s var(--curva); }
-@keyframes entraD { from { opacity: 0; transform: translateX(16px); } }
-@keyframes entraE { from { opacity: 0; transform: translateX(-16px); } }
+.daDireita { animation: entraD .5s var(--mola) .1s both; }
+.daEsquerda { animation: entraE .5s var(--mola) .1s both; }
+@keyframes entraD { from { opacity: 0; transform: translateX(28px); } }
+@keyframes entraE { from { opacity: 0; transform: translateX(-28px); } }
 @keyframes aparece { from { opacity: 0; transform: translateY(4px); } }
 
 /* o quê */
@@ -139,7 +166,7 @@
 .erro { padding-left: 12px; border-left: 3px solid var(--late); color: var(--late); font-size: 13.5px; line-height: 1.4; animation: aparece .2s var(--curva); }
 
 /* pronto: o visto se desenha, depois o texto aparece */
-.pronto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 300px; text-align: center; }
+.pronto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 220px; text-align: center; }
 .explosao { display: none; }
 .check { width: 72px; height: 72px; margin-bottom: 8px; }
 .check path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -151,17 +178,19 @@
 .pronto span { font-size: 15px; color: var(--mute); animation: aparece .3s var(--curva) .65s both; }
 
 @media (max-width: 700px) {
-  .hud { margin: -22px -18px 0; padding: 18px 18px 14px; }
-  .conquista { right: auto; left: 18px; top: auto; bottom: -26px; }
+  .topo { padding: 16px 14px 0 18px; }
+  .pergunta { padding: 0 18px; }
+  .conquista { margin: 8px 18px 0; }
+  .conjunto { --p: translate(0, 10px) !important; }
   .pergunta { font-size: 23px; }
   .trilho button { font-size: 11.5px; }
-  .palco { margin: 0 -18px; padding: 20px 18px 16px; min-height: 320px; }
+  .palco { padding: 18px 18px 20px; }
   .campoTitulo input, .exemplo { font-size: 24px; }
   .quandoCorpo { grid-template-columns: 1fr; gap: 14px; }
   .dica { padding-top: 0; }
   .dia { height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hud *, .palco * { animation: none !important; transition: none !important; }
+  .cena *, .palco * { animation: none !important; transition: none !important; }
   .checkCaixa, .checkRisco { stroke-dashoffset: 0; }
 }
