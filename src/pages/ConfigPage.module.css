@@ -29,13 +29,13 @@
 /* nome grande + uso, como a data e a contagem da Semana */
 .cab { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 14px 0 14px; padding: 0; border: 0; background: none; text-align: left; color: var(--ink); cursor: pointer; }
 .cab:disabled { cursor: default; }
-.cab b { max-width: 100%; font: 300 34px/1 var(--fd); letter-spacing: -.045em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; }
+.cab b { max-width: 100%; font: 300 34px/1.2 var(--fd); padding-bottom: 4px; margin-bottom: -4px; letter-spacing: -.045em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; }
 .cab:not(:disabled):hover b { color: var(--c); }
 .conta { color: var(--mute); font-size: 12.5px; font-weight: 500; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
 .lapis { position: absolute; right: -4px; top: 6px; color: var(--mute); opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .35s var(--mola), color .2s; }
 .cab:hover .lapis { opacity: 1; transform: none; color: var(--c); }
 .cabNova { display: flex; margin: 14px 0; padding: 0; border: 0; background: none; text-align: left; }
-.cabNova b { font: 300 34px/1 var(--fd); letter-spacing: -.045em; color: var(--brand); transition: transform .35s var(--mola); }
+.cabNova b { font: 300 34px/1.2 var(--fd); letter-spacing: -.045em; color: var(--brand); transition: transform .35s var(--mola); }
 .cabNova:hover b { transform: translateX(4px); }
 
 /* ramal: o que está ligado a este item */
