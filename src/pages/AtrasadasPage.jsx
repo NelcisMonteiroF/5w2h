@@ -9,7 +9,9 @@ import { initials } from '../utils/stringUtils'
 import { Cabecalho } from '../components/layout/Cabecalho'
 import { ListaSuspensa } from '../components/ui/ListaSuspensa'
 import { Icon } from '../components/ui/Icon'
-import { toggleExecucao } from '../services/tarefaService'
+import { toggleExecucao, anotarConclusao } from '../services/tarefaService'
+import { ConcluirJanela } from '../components/ui/ConcluirJanela'
+import s from './AtrasadasPage.module.css'
 import { updateComo } from '../services/projetoService'
 import { canManage } from '../utils/calcUtils'
 
@@ -56,25 +58,37 @@ export function AtrasadasPage() {
 
   useEffect(() => { load() }, [load])
 
-  async function handleToggleTarefa(id, status) {
-    try {
-      await toggleExecucao(id, status, token)
-      await load()
-      showToast('Tarefa concluída', true)
-    } catch (e) {
-      showToast('Erro ao atualizar')
+  // concluir passa pela janela; o item vai para "Resolvidas agora", de onde dá para desfazer
+  const [concluir, setConcluir] = useState(null)
+  const [resolvidas, setResolvidas] = useState([])
+  const [voltando, setVoltando] = useState(null)
+
+  async function confirmarConcluir(obs) {
+    const { tipo, item } = concluir
+    if (tipo === 'tarefa') {
+      await toggleExecucao(item.id, item.status, token)
+      try { await anotarConclusao(item.template_id, obs, token) } catch {}
+      setTarefasAtrasadas(prev => prev.filter(x => x.id !== item.id))
+    } else {
+      await updateComo(item.id, { status: 'concluido' }, token)
+      setComosAtrasados(prev => prev.filter(x => x.id !== item.id))
     }
+    setResolvidas(prev => [{ tipo, item, obs }, ...prev])
   }
 
-  async function handleToggleComo(id, status) {
-    const next = status === 'concluido' ? 'pendente' : 'concluido'
+  async function desfazer(r) {
+    setVoltando(r.item.id)
     try {
-      await updateComo(id, { status: next }, token)
-      await load()
-      showToast(next === 'concluido' ? 'Atividade concluída' : 'Reaberta', next === 'concluido')
-    } catch (e) {
-      showToast('Erro ao atualizar')
-    }
+      if (r.tipo === 'tarefa') {
+        await toggleExecucao(r.item.id, 'concluido', token)
+        setTarefasAtrasadas(prev => [...prev, r.item].sort((a, b) => a.data.localeCompare(b.data)))
+      } else {
+        await updateComo(r.item.id, { status: r.item.status || 'pendente' }, token)
+        setComosAtrasados(prev => [...prev, r.item].sort((a, b) => a.data_prazo.localeCompare(b.data_prazo)))
+      }
+      setResolvidas(prev => prev.filter(x => x.item.id !== r.item.id))
+      showToast('Voltou para as atrasadas', true)
+    } catch { showToast('Erro ao desfazer') } finally { setVoltando(null) }
   }
 
   // Group items by user_id
@@ -112,6 +126,26 @@ export function AtrasadasPage() {
         )}
       </Cabecalho>
 
+      {resolvidas.length > 0 && (
+        <section className={s.resolvidas} aria-label="Resolvidas agora">
+          <span className={s.kicker}>Resolvidas agora <em>· {resolvidas.length}</em></span>
+          <ul>
+            {resolvidas.map((r, i) => (
+              <li key={r.item.id} className={voltando === r.item.id ? s.saindo : ''} style={{ '--i': i }}>
+                <span className={s.feita}><Icon name="check" size={12} /></span>
+                <div className={s.corpo}>
+                  <b>{r.tipo === 'tarefa' ? (r.item.tarefas_template?.titulo || 'Tarefa') : r.item.texto}</b>
+                  {r.obs && <span>“{r.obs}”</span>}
+                </div>
+                <button type="button" className={s.desfazer} onClick={() => desfazer(r)} disabled={voltando === r.item.id}>
+                  <Icon name="repete" size={14} />{voltando === r.item.id ? 'Voltando…' : 'Desfazer'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {loading ? <Spinner /> : total === 0 ? (
         <div className="vazio"><b>Nada atrasado</b>Todas as tarefas e atividades estão dentro do prazo.</div>
       ) : (
@@ -134,7 +168,7 @@ export function AtrasadasPage() {
                   const tmpl = ex.tarefas_template || {}
                   return (
                     <div key={ex.id} className="linha-l">
-                      <button type="button" className="como-chk clate" onClick={() => handleToggleTarefa(ex.id, ex.status)} aria-label="Concluir tarefa"><Icon name="check" size={12} /></button>
+                      <button type="button" className="como-chk clate" onClick={() => setConcluir({ tipo: 'tarefa', item: ex, titulo: tmpl.titulo || 'Tarefa' })} aria-label="Concluir tarefa"><Icon name="check" size={12} /></button>
                       <div className="linha-corpo">
                         <b>{tmpl.titulo || 'Tarefa'}</b>
                         <span>{['Planejador', tmpl.projetos?.nome, tmpl.empresas?.nome].filter(Boolean).join(' · ')}</span>
@@ -145,7 +179,7 @@ export function AtrasadasPage() {
                 })}
                 {comos.map(como => (
                   <div key={como.id} className="linha-l">
-                    <button type="button" className="como-chk clate" onClick={() => handleToggleComo(como.id, como.status)} aria-label="Concluir atividade"><Icon name="check" size={12} /></button>
+                    <button type="button" className="como-chk clate" onClick={() => setConcluir({ tipo: 'como', item: como, titulo: como.texto, semObs: true })} aria-label="Concluir atividade"><Icon name="check" size={12} /></button>
                     <div className="linha-corpo">
                       <b>{como.texto}</b>
                       <span>{['Projeto', como.projetos?.nome].filter(Boolean).join(' · ')}</span>
@@ -159,6 +193,7 @@ export function AtrasadasPage() {
         })
       )}
 
+      <ConcluirJanela alvo={concluir} onClose={() => setConcluir(null)} onConfirmar={confirmarConcluir} />
       <Toast {...toast} />
     </main>
   )

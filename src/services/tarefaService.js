@@ -19,6 +19,15 @@ export async function getTemplatesRecorrentes(grupoId, token) {
   return Array.isArray(data) ? data : []
 }
 
+// Guarda a observação de conclusão na tarefa, com a data, sem apagar o que já estava escrito
+export async function anotarConclusao(templateId, obs, token) {
+  if (!obs || !templateId) return
+  const quando = new Date().toLocaleDateString('pt-BR')
+  const atual = await sbFetch(`/rest/v1/tarefas_template?id=eq.${templateId}&select=observacao`, {}, token)
+  const antes = (Array.isArray(atual) && atual[0]?.observacao) || ''
+  await sbFetch(`/rest/v1/tarefas_template?id=eq.${templateId}`, { method: 'PATCH', body: JSON.stringify({ observacao: `${antes ? antes + '\n' : ''}${quando} · concluída: ${obs}` }) }, token)
+}
+
 export async function toggleExecucao(id, currentStatus, token) {
   const next = currentStatus === 'concluido' ? 'pendente' : 'concluido'
   await sbFetch(

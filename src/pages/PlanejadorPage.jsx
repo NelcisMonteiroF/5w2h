@@ -12,6 +12,7 @@ import { Spinner } from '../components/ui/Spinner'
 import {
   getExecucoesByWeek,
   toggleExecucao,
+  anotarConclusao,
   createTarefaComExecucao,
   gerarExecucoesRecorrentes,
   desativarRecorrencia,
@@ -105,14 +106,7 @@ export function PlanejadorPage({ semana }) {
     const updated = execucoes.map(e => e.id === id ? { ...e, status: next } : e)
     setExecucoes(updated)
     updateStats(updated)
-    if (obs && ex?.template_id) {
-      const quando = new Date().toLocaleDateString('pt-BR')
-      try {
-        const atual = await sbFetch(`/rest/v1/tarefas_template?id=eq.${ex.template_id}&select=observacao`, {}, token)
-        const antes = (Array.isArray(atual) && atual[0]?.observacao) || ''
-        const nova = `${antes ? antes + '\n' : ''}${quando} · concluída: ${obs}`
-        await sbFetch(`/rest/v1/tarefas_template?id=eq.${ex.template_id}`, { method: 'PATCH', body: JSON.stringify({ observacao: nova }) }, token) } catch {}
-    }
+    try { await anotarConclusao(ex?.template_id, obs, token) } catch {}
     if (ex) await syncToComo(ex, next)
   }
 
