@@ -334,3 +334,8 @@
 /* notificações */
 .conjunto[data-forma="avisos"]      { --lg: 560px; --r: 10px 44px 10px 44px; --p: translate(-16px, 16px); }
 .conjunto[data-forma="avisosVazio"] { --lg: 420px; --r: 52px 14px 52px 14px; --p: translate(14px, 14px) rotate(-2deg); }
+
+/* nova empresa */
+.conjunto[data-forma="empresa"]       { --lg: 520px; --r: 44px 10px 44px 10px; --p: translate(16px, 16px); }
+.conjunto[data-forma="empresaPronta"] { --lg: 420px; --r: 52px 14px 52px 14px; --p: scale(1.05) rotate(-3deg); }
+.placa { transition: transform .9s var(--mola) .07s, border-radius .8s var(--mola) .07s, background .5s; }
