@@ -11,9 +11,11 @@
 @keyframes aparecer { from { opacity: 0; transform: translateX(-6px); } }
 
 .direita { display: flex; align-items: center; gap: 28px; }
-.nova { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 0; color: var(--brand); font-size: 14px; font-weight: 650; white-space: nowrap; }
-.nova::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--brand); border-radius: 0 2px 0 2px; transform: scaleX(.35); transform-origin: left; transition: transform .35s var(--mola); }
-.nova:hover::after { transform: none; }
+.nova { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px 0 7px; border: 0; border-radius: 16px 4px 16px 4px; background: var(--brand); color: #fff; font-size: 15px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; box-shadow: 0 10px 24px -10px rgba(2,106,234,.75); transition: transform .35s var(--mola), box-shadow .35s var(--mola), background .2s, border-radius .45s var(--mola); }
+.nova:hover { background: #0558c4; transform: translateY(-2px); border-radius: 4px 16px 4px 16px; box-shadow: 0 16px 30px -12px rgba(2,106,234,.85); }
+.nova:active { transform: translateY(0) scale(.97); }
+.nova svg { box-sizing: content-box; padding: 7px; border-radius: 11px 3px 11px 3px; background: #fff; color: var(--brand); transition: transform .45s var(--mola), border-radius .45s var(--mola); }
+.nova:hover svg { transform: rotate(90deg); border-radius: 3px 11px 3px 11px; }
 
 /* seletor de pessoas: mesmo desenho das células de indicador */
 .pessoas { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 4px 0 0; border: 0; background: none; color: var(--ink); text-align: left; }
