@@ -8,6 +8,7 @@ import { Spinner } from '../components/ui/Spinner'
 import { Icon } from '../components/ui/Icon'
 import { Solar } from '../components/ui/Solar'
 import { Janela } from '../components/ui/Janela'
+import { ConcluirJanela } from '../components/ui/ConcluirJanela'
 import base from '../components/planejador/TarefaModal.module.css'
 import { lerData } from '../components/planejador/TarefaModal'
 import {
@@ -145,6 +146,7 @@ export function ProjetoDetalhePage({ projetoId, onBack }) {
   const [selectedComo, setSelectedComo] = useState(null)
   const [novoPq, setNovoPq] = useState(false)
   const [remover, setRemover] = useState(null)
+  const [concluir, setConcluir] = useState(null)
   const [segurando, setSegurando] = useState(false)
   const timer = useRef(null)
 
@@ -183,7 +185,10 @@ export function ProjetoDetalhePage({ projetoId, onBack }) {
 
   const h = {
     onOpenComo: id => setSelectedComo(comos.find(c => c.id === id)),
-    onToggleComo: toggleComo,
+    onToggleComo: (id, atual) => {
+      if (atual === 'concluido') return toggleComo(id, atual)
+      setConcluir({ id, titulo: comos.find(c => c.id === id)?.texto || 'Atividade', semObs: true })
+    },
     onAddComo: async (oqId, texto) => { await createComo({ oq_id: oqId, projeto_id: projetoId, grupo_id: profile.grupo_id, texto, status: 'pendente' }, token); await load() },
     onAddOq: async (pqId, texto) => { await createOq({ pq_id: pqId, projeto_id: projetoId, grupo_id: profile.grupo_id, texto }, token); await load() },
     onEditPq: async (id, t) => { await updatePq(id, t, token); await load() },
@@ -294,6 +299,12 @@ export function ProjetoDetalhePage({ projetoId, onBack }) {
           <p className={base.textoConf}>{remover.tipo === 'pq' ? 'Tudo o que está dentro dele (os “o que” e as atividades) sai junto.' : 'As atividades dentro dele saem junto.'}</p>
         </>}
       </Janela>
+
+      <ConcluirJanela alvo={concluir} onClose={() => setConcluir(null)} onConfirmar={async () => {
+        await updateComo(concluir.id, { status: 'concluido' }, token)
+        await syncComoStatusToCalendar(concluir.id, 'concluido', token)
+        setComos(prev => prev.map(c => c.id === concluir.id ? { ...c, status: 'concluido' } : c))
+      }} />
 
       <Toast {...toast} />
     </main>

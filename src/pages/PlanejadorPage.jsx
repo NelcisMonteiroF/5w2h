@@ -7,6 +7,7 @@ import { WeekBoard } from '../components/planejador/WeekBoard'
 import { TarefaModal } from '../components/planejador/TarefaModal'
 import { TaskEditModal } from '../components/planejador/TaskEditModal'
 import { Toast } from '../components/ui/Toast'
+import { ConcluirJanela } from '../components/ui/ConcluirJanela'
 import { Spinner } from '../components/ui/Spinner'
 import {
   getExecucoesByWeek,
@@ -88,6 +89,31 @@ export function PlanejadorPage({ semana }) {
         token
       )
     } catch (e) {}
+  }
+
+  const [concluir, setConcluir] = useState(null)
+
+  // concluir passa pelo momento de confirmação; reabrir é direto
+  function pedirToggle(id, status) {
+    if (status === 'concluido') return handleToggle(id, status)
+    const ex = execucoes.find(e => e.id === id)
+    setConcluir({ id, status, titulo: ex?.tarefas_template?.titulo || 'Tarefa', ex })
+  }
+  async function confirmarConcluir(obs) {
+    const { id, status, ex } = concluir
+    const next = await toggleExecucao(id, status, token)
+    const updated = execucoes.map(e => e.id === id ? { ...e, status: next } : e)
+    setExecucoes(updated)
+    updateStats(updated)
+    if (obs && ex?.template_id) {
+      const quando = new Date().toLocaleDateString('pt-BR')
+      try {
+        const atual = await sbFetch(`/rest/v1/tarefas_template?id=eq.${ex.template_id}&select=observacao`, {}, token)
+        const antes = (Array.isArray(atual) && atual[0]?.observacao) || ''
+        const nova = `${antes ? antes + '\n' : ''}${quando} · concluída: ${obs}`
+        await sbFetch(`/rest/v1/tarefas_template?id=eq.${ex.template_id}`, { method: 'PATCH', body: JSON.stringify({ observacao: nova }) }, token) } catch {}
+    }
+    if (ex) await syncToComo(ex, next)
   }
 
   async function handleToggle(id, status) {
@@ -226,7 +252,7 @@ export function PlanejadorPage({ semana }) {
             canAdd
             selectedEmpresa={selectedEmpresa}
             filteredUsers={filteredUsers}
-            onToggle={handleToggle}
+            onToggle={pedirToggle}
             onOpenTask={handleOpenTask}
             onAdd={handleOpenAdd}
           />
@@ -252,6 +278,7 @@ export function PlanejadorPage({ semana }) {
         onDelete={handleDelete}
       />
 
+      <ConcluirJanela alvo={concluir} onClose={() => setConcluir(null)} onConfirmar={confirmarConcluir} />
       <Toast {...toast} />
     </main>
   )

@@ -1,0 +1,43 @@
+/* pergunta */
+.pergunta { display: flex; flex-direction: column; gap: 22px; }
+.tarefa { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border-left: 3px solid var(--brand); background: rgba(2,106,234,.05); border-radius: 0 16px 4px 0; }
+.tarefa b { font: 600 18px/1.35 var(--fd); letter-spacing: -.02em; color: var(--ink); }
+.caixinha { flex: none; width: 22px; height: 22px; margin-top: 2px; border: 1.5px solid var(--brand); border-radius: 8px 2px 8px 2px; animation: piscar 1.6s ease-in-out .4s infinite; }
+@keyframes piscar { 50% { background: rgba(2,106,234,.18); border-radius: 2px 8px 2px 8px; } }
+.obs { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.obs > span { font-size: 11.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+.obs em { font-style: normal; color: var(--mute-2, var(--mute)); letter-spacing: .06em; text-transform: none; font-weight: 500; }
+.obs textarea { width: 100%; resize: none; border: 0; border-bottom: 1.5px solid rgba(11,11,13,.18); background: none; padding: 4px 0 10px; font: 500 16px/1.5 var(--f); color: var(--ink); outline: none; }
+.obs textarea::placeholder { color: var(--mute); }
+.obs i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--brand); transform-origin: left; transform: scaleX(var(--w)); transition: transform .4s var(--mola); }
+.obs:focus-within i { transform: scaleX(max(var(--w), .12)); }
+
+/* conclusão */
+.feito { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 6px 0 14px; text-align: center; }
+.selo { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+.selo svg { width: 120px; height: 120px; overflow: visible; animation: carimbo .7s var(--mola) .9s both; }
+.moldura { fill: transparent; stroke: var(--brand); stroke-width: 6; stroke-linejoin: round; stroke-dasharray: 420; stroke-dashoffset: 420; animation: tracar .75s cubic-bezier(.65,0,.35,1) .15s forwards, encher .35s ease .85s forwards; }
+.check { fill: none; stroke: #fff; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 90; stroke-dashoffset: 90; animation: tracar .45s cubic-bezier(.65,0,.35,1) 1s forwards; }
+@keyframes tracar { to { stroke-dashoffset: 0; } }
+@keyframes encher { to { fill: var(--brand); } }
+@keyframes carimbo { 0% { transform: scale(1); } 40% { transform: scale(.86) rotate(-4deg); } 75% { transform: scale(1.08) rotate(2deg); } 100% { transform: none; } }
+
+/* raios: traços finos que saem do selo */
+.selo i { position: absolute; left: 50%; top: 50%; width: 3px; height: 18px; margin: -9px 0 0 -1.5px; border-radius: 2px 0 2px 0; background: var(--brand); opacity: 0; transform: rotate(var(--r)) translateY(-58px) scaleY(.2); animation: raio .75s var(--mola) 1.12s forwards; }
+.selo i:nth-child(even) { background: var(--ink); height: 11px; }
+@keyframes raio {
+  0% { opacity: 0; transform: rotate(var(--r)) translateY(-52px) scaleY(.2); }
+  35% { opacity: 1; transform: rotate(var(--r)) translateY(-74px) scaleY(1); }
+  100% { opacity: 0; transform: rotate(var(--r)) translateY(-92px) scaleY(.3); }
+}
+
+.riscado { max-width: 100%; margin: 0; font: 600 18px/1.35 var(--fd); letter-spacing: -.02em; color: var(--ink); animation: aparece .5s var(--mola) .3s both; }
+.riscado span { background: linear-gradient(var(--brand), var(--brand)) no-repeat 0 58% / 0 2px; animation: riscar .6s cubic-bezier(.65,0,.35,1) 1.35s forwards, apagar .5s ease 1.6s forwards; }
+@keyframes riscar { to { background-size: 100% 2px; } }
+@keyframes apagar { to { color: var(--mute); } }
+@keyframes aparece { from { opacity: 0; transform: translateY(8px); } }
+.obsSalva { margin: -6px 0 0; font-size: 13px; font-weight: 600; color: var(--brand); animation: aparece .5s var(--mola) 1.7s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .selo svg, .moldura, .check, .selo i, .riscado span, .caixinha { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
