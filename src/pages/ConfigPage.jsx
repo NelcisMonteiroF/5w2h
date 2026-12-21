@@ -136,6 +136,84 @@ function Trilho({ rotulo, itens, uso, ramal, podeEditar, novoRotulo, onAbrir, on
   )
 }
 
+// Plano da conta (Planejador da Ozy): os três planos no trilho, assinatura e portal do Stripe
+const DESC = { essencial: '1 empresa, semana e tarefas', equipe: '3 empresas e projetos 5W2H', grupo: 'Empresas sem limite e metas' }
+function Plano({ token, isAdmin, showToast }) {
+  const [p, setP] = useState(null)
+  const [ocupado, setOcupado] = useState('')
+  const ler = () => sbFetch('/api/plano', {}, token).then(setP).catch(() => {})
+
+  useEffect(() => {
+    ler()
+    const qs = new URLSearchParams(location.search)
+    const volta = qs.get('assinatura')
+    if (!volta) return
+    history.replaceState(null, '', location.pathname)
+    if (volta === 'cancelada') { showToast('Pagamento não concluído. Seu plano continua o mesmo.'); return }
+    // o Stripe confirma em segundos: confere algumas vezes até o plano novo aparecer
+    showToast('Pagamento recebido. Ativando seu plano…', true)
+    let n = 0
+    const t = setInterval(async () => {
+      n++
+      const r = await sbFetch('/api/plano', {}, token).catch(() => null)
+      if (r) setP(r)
+      if ((r && r.plano !== 'essencial') || n > 10) { clearInterval(t); if (r && r.plano !== 'essencial') showToast(`Plano ${r.planos.find(x => x.id === r.plano)?.nome} ativo`, true) }
+    }, 2000)
+    return () => clearInterval(t)
+  }, []) // eslint-disable-line
+
+  useEffect(() => { const a = sessionStorage.getItem('planejador_aviso'); if (a) { sessionStorage.removeItem('planejador_aviso'); showToast(a) } }, []) // eslint-disable-line
+
+  async function ir(caminho, corpo, chave) {
+    setOcupado(chave)
+    try {
+      const r = await sbFetch(caminho, { method: 'POST', body: JSON.stringify(corpo || {}) }, token)
+      if (r?.url) { location.href = r.url; return }
+    } catch (e) { showToast(e?.message || 'Não foi possível abrir o pagamento agora.') }
+    setOcupado('')
+  }
+
+  if (!p) return null
+  const atual = p.plano
+  const dataFim = p.ate ? new Date(p.ate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) : null
+  const lim = x => x == null ? 'sem limite' : x
+  const planoAtual = p.planos.find(x => x.id === atual)
+
+  return (
+    <section className={`${s.secao} ${s.planoSec}`}>
+      <span className={s.kicker}>Plano <em>· {planoAtual?.nome}</em></span>
+      <p className={s.planoUso}>
+        {p.uso.pessoas} de {lim(planoAtual?.pessoas)} pessoas · {p.uso.empresas} de {lim(planoAtual?.empresas)} {planoAtual?.empresas === 1 ? 'empresa' : 'empresas'}
+        {atual !== 'essencial' && dataFim && <> · {p.status === 'canceling' ? `termina em ${dataFim}` : `renova em ${dataFim}`}</>}
+      </p>
+      <div className={s.linhaTrilho}>
+        {p.planos.map((x, i) => {
+          const meu = x.id === atual
+          return (
+            <div key={x.id} className={`${s.col}${meu ? ' ' + s.colAtual : ''}`} style={{ '--i': i, '--c': meu ? 'var(--brand)' : '#c9c8c2' }}>
+              <div className={s.trilho} aria-hidden="true"><span className={s.trecho}><i /></span><span className={s.estacao}>{meu && <Icon name="check" size={11} />}</span></div>
+              <div className={s.planoCab}>
+                <b>{x.nome}</b>
+                <span className={s.preco}>{x.preco ? <>R$ {x.preco}<small>/mês</small></> : 'Grátis'}</span>
+                <span className={s.conta}>{x.pessoas ? `até ${x.pessoas} pessoas` : 'pessoas sem limite'}</span>
+                <span className={s.planoDesc}>{DESC[x.id]}</span>
+                {isAdmin && (meu ? (
+                  p.portal ? <button type="button" className={s.planoBtn} onClick={() => ir('/api/portal', null, 'portal')} disabled={!!ocupado}>{ocupado === 'portal' ? 'Abrindo…' : 'Gerenciar assinatura'}</button>
+                    : <span className={s.planoSeu}>Seu plano</span>
+                ) : x.id !== 'essencial' ? (
+                  <button type="button" className={s.planoBtn} onClick={() => ir('/api/assinar', { plano: x.id }, x.id)} disabled={!!ocupado}>{ocupado === x.id ? 'Abrindo…' : p.assinatura ? `Mudar para ${x.nome}` : `Assinar ${x.nome}`}</button>
+                ) : p.assinatura ? (
+                  <button type="button" className={s.planoBtn} onClick={() => ir('/api/portal', null, 'portal')} disabled={!!ocupado}>Cancelar assinatura</button>
+                ) : null)}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 export function ConfigPage() {
   const { tipos, refreshTipos, empresas, refreshEmpresas } = useApp()
   const { token, profile } = useAuth()
@@ -194,6 +272,8 @@ export function ConfigPage() {
         uso={it => n(projetosDaEmp(it.id).length, 'projeto', 'projetos')}
         ramal={it => [...projetosDaEmp(it.id).map(p => p.nome), ...tarefasDaEmp(it.id).map(t => t.titulo)]} vazio="Nada ainda"
         onAbrir={it => setAlvo({ tipo: 'empresa', item: it })} onNovo={() => setAlvo({ tipo: 'empresa', corSugerida: COLORS[empresas.length % COLORS.length] })} />
+
+      {import.meta.env.VITE_OZY && <Plano token={token} isAdmin={isAdmin} showToast={showToast} />}
 
       <Editor alvo={alvo} onClose={() => setAlvo(null)} onSalvar={salvar} onRemover={remover} />
       <Toast {...toast} />

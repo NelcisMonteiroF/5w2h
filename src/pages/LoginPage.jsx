@@ -4,32 +4,32 @@ import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import { EntrarGoogle } from '../components/auth/EntrarGoogle'
 import { ligarFundoLogin } from '../components/auth/fundoLogin'
-import { SB_URL, SB_KEY } from '../services/supabase'
 import './login.css'
 
 // Planos do Planejador: pensados por tamanho de equipe e quantidade de empresas do grupo
 const PLANOS = [
   { id: 'essencial', nome: 'Essencial', preco: 0, lim: 'Até 3 pessoas', info: '1 empresa, semana e tarefas', curta: 'Grátis para sempre', cta: 'Criar conta grátis' },
   { id: 'equipe', nome: 'Equipe', preco: 59, lim: 'Até 15 pessoas', info: '3 empresas e projetos 5W2H', curta: 'R$ 59/mês, cancele quando quiser', cta: 'Assinar Equipe' },
-  { id: 'grupo', nome: 'Grupo', preco: 149, lim: 'Sem limite', info: 'Empresas sem limite, metas e indicadores', curta: 'R$ 149/mês, cancele quando quiser', cta: 'Assinar Grupo' },
+  { id: 'grupo', nome: 'Grupo', preco: 149, lim: 'Sem limite', info: 'Empresas sem limite e metas nos projetos', curta: 'R$ 149/mês, cancele quando quiser', cta: 'Assinar Grupo' },
 ]
 
 // Tela de entrada no mesmo padrão dos outros sistemas (Vinci, Ozy Assina, Cine Studio).
 export function LoginPage() {
-  const { login, loginComGoogle } = useAuth()
+  const { login, loginComGoogle, entrarComSessao } = useAuth()
   const { refreshEmpresas, refreshUsuarios, refreshTipos } = useApp()
   const navigate = useNavigate()
   const arte = useRef(null)
-  const [aba, setAba] = useState('criar')
+  const OZY = !!import.meta.env.VITE_OZY
+  const [aba, setAba] = useState(OZY ? 'criar' : 'entrar')
   const [plano, setPlano] = useState('essencial')
   const [empresa, setEmpresa] = useState('')
+  const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [verSenha, setVerSenha] = useState(false)
   const [loading, setLoading] = useState(false)
   const [loadingGoogle, setLoadingGoogle] = useState(false)
   const [error, setError] = useState('')
-  const [criada, setCriada] = useState('')
 
   useEffect(() => ligarFundoLogin(arte.current), [])
   useEffect(() => { setError('') }, [aba])
@@ -55,23 +55,25 @@ export function LoginPage() {
 
   async function handleCriar(e) {
     e.preventDefault()
+    if (nome.trim().length < 2) { setError('Digite seu nome.'); return }
     if (empresa.trim().length < 2) { setError('Informe o nome da empresa.'); return }
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError('Informe um e-mail válido.'); return }
-    if (password.length < 6) { setError('A senha precisa de 6 caracteres ou mais.'); return }
+    if (password.length < 8) { setError('A senha precisa de pelo menos 8 caracteres.'); return }
     setLoading(true); setError('')
     try {
-      const r = await fetch(`${SB_URL}/auth/v1/signup`, {
+      // cria a conta no servidor da Ozy e já entra; plano pago segue para o pagamento no Stripe
+      const r = await fetch('/api/conta', {
         method: 'POST',
-        headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password, data: { empresa: empresa.trim(), plano } }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome: nome.trim(), empresa: empresa.trim(), email: email.trim(), senha: password, plano }),
       })
       const j = await r.json().catch(() => ({}))
-      if (!r.ok) {
-        const m = j.msg || j.error_description || j.message || ''
-        throw new Error(/registered|exists/i.test(m) ? 'Este e-mail já tem conta. Use a aba Entrar.' : /password/i.test(m) ? 'Escolha uma senha mais forte.' : 'Não foi possível criar a conta.')
-      }
-      setCriada(email.trim())
-    } catch (e) { setError(e.message) } finally { setLoading(false) }
+      if (!r.ok || !j.access_token) throw new Error(j.error || 'Não foi possível criar a conta. Tente de novo.')
+      await entrarComSessao(j)
+      if (j.pagamento) { location.href = j.pagamento; return }
+      if (j.aviso) sessionStorage.setItem('planejador_aviso', j.aviso)
+      await entrou()
+    } catch (e) { setError(e.message); setLoading(false) }
   }
 
   async function handleGoogle(idToken) {
@@ -85,7 +87,7 @@ export function LoginPage() {
     <div className="gate-field gate-password">
       <label htmlFor="senha"><span>Senha</span></label>
       <input id="senha" type={verSenha ? 'text' : 'password'} autoComplete={aba === 'criar' ? 'new-password' : 'current-password'}
-        placeholder={aba === 'criar' ? 'Crie uma senha' : 'Sua senha'} value={password} onChange={e => setPassword(e.target.value)} />
+        placeholder={aba === 'criar' ? 'Crie uma senha (8 ou mais)' : 'Sua senha'} value={password} onChange={e => setPassword(e.target.value)} />
       <button type="button" onClick={() => setVerSenha(v => !v)}>{verSenha ? 'Ocultar' : 'Mostrar'}</button>
     </div>
   )
@@ -117,24 +119,16 @@ export function LoginPage() {
           <div className="gate-box">
             <div className="gate-seal" aria-hidden="true"><img src="/marca/planejador-simbolo.svg" alt="" /></div>
 
-            <div className={`gate-tabs${aba === 'criar' ? ' on-criar' : ''}`} role="tablist">
-              <button type="button" role="tab" aria-selected={aba === 'entrar'} onClick={() => setAba('entrar')}>Entrar</button>
-              <button type="button" role="tab" aria-selected={aba === 'criar'} onClick={() => setAba('criar')}>Criar conta</button>
-              <i aria-hidden="true" />
-            </div>
-
+            {OZY && (
+              <div className={`gate-tabs${aba === 'criar' ? ' on-criar' : ''}`} role="tablist">
+                <button type="button" role="tab" aria-selected={aba === 'entrar'} onClick={() => setAba('entrar')}>Entrar</button>
+                <button type="button" role="tab" aria-selected={aba === 'criar'} onClick={() => setAba('criar')}>Criar conta</button>
+                <i aria-hidden="true" />
+              </div>
+            )}
             {error && <p className="alert" role="status" aria-live="polite">{error}</p>}
 
-            {aba === 'criar' ? (
-              criada ? (
-                <div className="gate-panel gate-pronto">
-                  <h2>Confira seu e-mail</h2>
-                  <p className="gate-lead">Enviamos um link para <b>{criada}</b>. Confirme o endereço e entre com a senha que você criou.</p>
-                  <button className="gate-btn" type="button" onClick={() => { setCriada(''); setAba('entrar') }}>
-                    <span>Ir para Entrar</span><span className="gate-arrow" aria-hidden="true">→</span>
-                  </button>
-                </div>
-              ) : (
+            {OZY && aba === 'criar' ? (
                 <form className="gate-panel" onSubmit={handleCriar} noValidate key="criar">
                   <h2 className="gate-h-criar">Crie sua conta</h2>
                   <div className="plans" role="radiogroup" aria-label="Plano">
@@ -152,10 +146,16 @@ export function LoginPage() {
                     <span className="sh">{p.curta}</span>
                   </p>
                   <div className="gate-fields">
-                    <label className="gate-field">
-                      <span>Nome da empresa</span>
-                      <input autoComplete="organization" placeholder="Nome da empresa" maxLength={120} value={empresa} onChange={e => setEmpresa(e.target.value)} />
-                    </label>
+                    <div className="gate-duo">
+                      <label className="gate-field">
+                        <span>Seu nome</span>
+                        <input autoComplete="name" placeholder="Seu nome" maxLength={120} value={nome} onChange={e => setNome(e.target.value)} />
+                      </label>
+                      <label className="gate-field">
+                        <span>Empresa</span>
+                        <input autoComplete="organization" placeholder="Empresa" maxLength={120} value={empresa} onChange={e => setEmpresa(e.target.value)} />
+                      </label>
+                    </div>
                     <label className="gate-field">
                       <span>E-mail</span>
                       <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" placeholder="voce@empresa.com.br" value={email} onChange={e => setEmail(e.target.value)} />
@@ -166,7 +166,6 @@ export function LoginPage() {
                     </button>
                   </div>
                 </form>
-              )
             ) : (
               <form className="gate-panel" onSubmit={handleLogin} noValidate key="entrar">
                 <h2>Entrar</h2>
@@ -182,6 +181,7 @@ export function LoginPage() {
                 </div>
                 <div className="gate-or">ou</div>
                 <EntrarGoogle onToken={handleGoogle} onErro={setError} ocupado={loadingGoogle} />
+                {!OZY && <p className="gate-legal">Sem acesso? Peça ao administrador para cadastrar o seu <span style={{ whiteSpace: 'nowrap' }}>e-mail</span>.</p>}
               </form>
             )}
           </div>

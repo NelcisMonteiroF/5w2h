@@ -47,6 +47,22 @@
 .ramal .mais::before, .ramal .livre::before { border-top-style: dashed; }
 @keyframes brotar { from { opacity: 0; transform: translateX(-8px); } }
 
+/* plano da conta */
+.planoSec .linhaTrilho { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.planoUso { margin: 2px 0 12px; font-size: 13.5px; color: var(--ink-2); }
+.colAtual .estacao { background: var(--brand); color: #fff; font-size: 11px; }
+.planoCab { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 14px 0 0; }
+.planoCab b { font: 300 34px/1.2 var(--fd); letter-spacing: -.045em; color: var(--ink); }
+.colAtual .planoCab b { color: var(--brand); }
+.preco { font: 600 17px var(--fd); letter-spacing: -.02em; color: var(--ink); }
+.preco small { margin-left: 2px; font: 500 12.5px var(--f); color: var(--mute); }
+.planoDesc { font-size: 13.5px; color: var(--ink-2); }
+.planoBtn { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 0; border: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 700; transition: gap .35s var(--mola), color .2s; }
+.planoBtn::after { content: '→'; transition: transform .35s var(--mola); }
+.planoBtn:hover::after { transform: translateX(4px); }
+.planoBtn:disabled { opacity: .5; }
+.planoSeu { margin-top: 6px; padding: 4px 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); }
+
 /* dentro da janela de edição */
 .campo { font-size: 28px !important; }
 .coresBloco { display: flex; flex-direction: column; gap: 10px; }

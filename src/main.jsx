@@ -8,6 +8,15 @@ import './styles/variables.css'
 import './styles/global.css'
 
 async function iniciar() {
+  // Entrada vinda do Ozy Forge: a sessão chega no endereço (#sessao=...) e é guardada aqui
+  if (location.hash.startsWith('#sessao=')) {
+    try {
+      const b = location.hash.slice(8).replace(/-/g, '+').replace(/_/g, '/')
+      const d = JSON.parse(decodeURIComponent(escape(atob(b))))
+      if (d.a && d.r) { localStorage.setItem('sb_token', d.a); localStorage.setItem('sb_refresh', d.r) }
+    } catch { /* passe inválido: segue para o login */ }
+    history.replaceState(null, '', location.pathname)
+  }
   // Modo demonstração: só no localhost (npm run dev); some do build de produção.
   if (import.meta.env.DEV) {
     const demo = await import('./demo/demo.js')

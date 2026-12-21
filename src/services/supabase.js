@@ -1,4 +1,5 @@
-export const SB_URL = import.meta.env.VITE_SUPABASE_URL
+// Planejador da Ozy (VITE_OZY): o mesmo endereço do site, que repassa para o servidor da Ozy
+export const SB_URL = import.meta.env.VITE_OZY ? '' : import.meta.env.VITE_SUPABASE_URL
 export const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export function getHeaders(token) {
@@ -47,7 +48,7 @@ export async function sbFetch(path, options = {}, token = null) {
 
   if (!res.ok && res.status !== 204) {
     const err = await res.json().catch(() => ({}))
-    throw new Error(err.message || `HTTP ${res.status}`)
+    throw new Error(err.message || err.error || err.msg || `HTTP ${res.status}`)
   }
   if (res.status === 204) return null
   return res.json()

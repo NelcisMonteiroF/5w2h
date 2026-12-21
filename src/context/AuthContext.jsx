@@ -1,8 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { login as loginService, loginGoogle as loginGoogleService, logout as logoutService, getAuthUser, getProfile } from '../services/authService'
 
-const SB_URL = import.meta.env.VITE_SUPABASE_URL
-const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+import { SB_URL, SB_KEY } from '../services/supabase'
 
 const AuthContext = createContext(null)
 
@@ -109,7 +108,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ token, user, profile, loading, login, loginComGoogle, logout, tryRefresh }}>
+    <AuthContext.Provider value={{ token, user, profile, loading, login, loginComGoogle, logout, tryRefresh, entrarComSessao: abrirSessao }}>
       {children}
     </AuthContext.Provider>
   )
