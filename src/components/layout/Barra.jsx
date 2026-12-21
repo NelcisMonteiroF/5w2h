@@ -30,7 +30,7 @@ function useFora(aberto, fechar) {
 // Barra de cima em vidro fosco (desktop) + barra de abas embaixo (celular)
 export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
   const { profile, logout } = useAuth()
-  const { empresas, selectedEmpresa, setSelectedEmpresa, notificacoes, refreshNotificacoes, marcarTodasLidas } = useApp()
+  const { empresas, selectedEmpresa, setSelectedEmpresa, notificacoes, refreshNotificacoes, marcarTodasLidas, excluirNotificacao, limparNotificacoes } = useApp()
   const [menu, setMenu] = useState(null)
   const fechar = () => setMenu(null)
   const refEmp = useFora(menu === 'emp', fechar)
@@ -87,11 +87,20 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
               </button>
               {menu === 'not' && (
                 <div className="vidro-menu largo">
-                  <div className="vm-cab"><b>Notificações</b>{naoLidas > 0 && <button type="button" className="texto-azul" onClick={marcarTodasLidas}>Marcar lidas</button>}</div>
+                  <div className="vm-cab">
+                    <b>Notificações</b>
+                    <span className="vm-acoes">
+                      {naoLidas > 0 && <button type="button" className="texto-azul" onClick={marcarTodasLidas}>Marcar lidas</button>}
+                      {(notificacoes || []).length > 0 && <button type="button" className="texto-azul vm-limpar" onClick={limparNotificacoes}>Limpar tudo</button>}
+                    </span>
+                  </div>
                   {(notificacoes || []).length === 0 && <p className="vm-vazio">Nada por aqui.</p>}
                   {(notificacoes || []).map(n => (
                     <div key={n.id} className={`vm-notif${n.lida ? ' lida' : ''}`}>
                       <b>{n.titulo}</b><span>{n.mensagem}</span><small>{formatDateBR(n.created_at)}</small>
+                      <button type="button" className="vm-excluir" onClick={() => excluirNotificacao(n.id)} aria-label={`Excluir notificação: ${n.titulo}`} title="Excluir">
+                        <Icon name="fechar" size={15} />
+                      </button>
                     </div>
                   ))}
                 </div>

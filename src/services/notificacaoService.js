@@ -16,3 +16,11 @@ export async function marcarTodasLidas(userId, token) {
     token
   )
 }
+
+export async function excluirNotificacao(id, token) {
+  await sbFetch(`/rest/v1/notificacoes?id=eq.${id}`, { method: 'DELETE' }, token)
+}
+
+export async function excluirTodasNotificacoes(userId, token) {
+  await sbFetch(`/rest/v1/notificacoes?usuario_id=eq.${userId}`, { method: 'DELETE' }, token)
+}
