@@ -13,7 +13,7 @@ import {
   updateMeta, deleteMeta, getComosByProjeto, getMetas,
 } from '../services/projetoService'
 import { canManage } from '../utils/calcUtils'
-import { Cabecalho } from '../components/layout/Cabecalho'
+import { Solar } from '../components/ui/Solar'
 import { ListaSuspensa } from '../components/ui/ListaSuspensa'
 import { Icon } from '../components/ui/Icon'
 
@@ -94,24 +94,33 @@ export function ProjetosPage({ onOpenProjeto }) {
 
   return (
     <main className="pagina">
-      <Cabecalho titulo="Projetos" apoio={`${ativos} ativo${ativos === 1 ? '' : 's'} · plano 5W2H de cada um`}>
-        <ListaSuspensa
-          rotulo="Status" icone="filtro" todos="Todos"
-          opcoes={[{ valor: 'ativo', rotulo: 'Ativos' }, { valor: 'pausado', rotulo: 'Pausados' }, { valor: 'concluido', rotulo: 'Concluídos' }]}
-          valor={filtroStatus} onChange={setFiltroStatus}
-        />
-        {canManage(profile?.role) && (
-          <button type="button" className="btn primario" onClick={novoModal.open}><Icon name="mais" size={17} />Novo projeto</button>
-        )}
-      </Cabecalho>
+      <header className="topo-p">
+        <h1 className="titulo-p"><b>Projetos</b><span>{ativos} ativo{ativos === 1 ? '' : 's'}</span></h1>
+        <div className="acoes-p">
+          <ListaSuspensa
+            rotulo="Status" todos="Todos" alinhar="dir" classe="seletor"
+            opcoes={[{ valor: 'ativo', rotulo: 'Ativos' }, { valor: 'pausado', rotulo: 'Pausados' }, { valor: 'concluido', rotulo: 'Concluídos' }]}
+            valor={filtroStatus} onChange={setFiltroStatus}
+            gatilho={({ resumo, aberta }) => <>
+              <span className="sel-ic"><Solar nome="filter-bold-duotone" size={32} /></span>
+              <span className="sel-tx"><b>{resumo}</b><em>Status</em></span>
+              <span className={`sel-seta${aberta ? ' on' : ''}`}><Icon name="baixo" size={14} /></span>
+            </>}
+          />
+          {canManage(profile?.role) && (
+            <button type="button" className="nova-link" onClick={novoModal.open}><Icon name="mais" size={16} />Novo projeto</button>
+          )}
+        </div>
+      </header>
 
       {loading ? <Spinner /> : lista.length === 0
         ? <div className="vazio"><b>Nenhum projeto aqui</b>Crie o primeiro projeto e monte o plano com por quê, o quê e como.</div>
         : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', columnGap: 36, rowGap: 40 }}>
-            {lista.map(p => (
+          <div className="lista-projetos">
+            {lista.map((p, i) => (
               <ProjetoCard
                 key={p.id}
+                ordem={i}
                 projeto={p}
                 comos={projetoData[p.id]?.comos || []}
                 metas={projetoData[p.id]?.metas || []}
