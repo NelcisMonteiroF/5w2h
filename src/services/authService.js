@@ -23,7 +23,7 @@ export async function loginGoogle(idToken) {
   const data = await res.json().catch(() => ({}))
   if (!data.access_token) {
     const msg = String(data.msg || data.error_description || data.message || '')
-    if (/provider is not enabled|unsupported provider/i.test(msg)) {
+    if (data.error_code === 'provider_disabled' || /not enabled|unsupported provider/i.test(msg)) {
       throw new Error('O login com Google ainda não foi ativado neste sistema. Entre com e-mail e senha.')
     }
     throw new Error('Não foi possível entrar com o Google. Tente de novo.')
