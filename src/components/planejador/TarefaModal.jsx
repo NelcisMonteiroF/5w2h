@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Modal, ModalActions } from '../ui/Modal'
 import { Button } from '../ui/Button'
-import { ListaSuspensa } from '../ui/ListaSuspensa'
 import { Icon } from '../ui/Icon'
 import { Solar } from '../ui/Solar'
 import { FaixaGL } from '../ui/FaixaGL'
@@ -23,6 +22,13 @@ const SEMANA = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 const DIAS = [{ n: 1, c: 'Seg', l: 'segunda' }, { n: 2, c: 'Ter', l: 'terça' }, { n: 3, c: 'Qua', l: 'quarta' }, { n: 4, c: 'Qui', l: 'quinta' }, { n: 5, c: 'Sex', l: 'sexta' }]
 const LIMITE = 200
 const MODOS = [{ id: 'datas', r: 'Datas' }, { id: 'periodo', r: 'Período' }, { id: 'repetir', r: 'Repetir' }]
+const EXEMPLOS = ['Ligar para o fornecedor', 'Visitar a obra', 'Enviar o relatório da semana', 'Reunião com o cliente', 'Conferir o estoque']
+const TODOS_PASSOS = [
+  { id: 'oque', r: 'O quê', q: 'O que precisa ser feito?' },
+  { id: 'quando', r: 'Quando', q: 'Quando vai acontecer?' },
+  { id: 'quem', r: 'Quem', q: 'Quem vai fazer?' },
+  { id: 'onde', r: 'Onde', q: 'Onde essa tarefa entra?' },
+]
 
 /* ---------- calendário mensal ---------- */
 function Calendario({ mes, setMes, estado, onDia }) {
@@ -43,10 +49,9 @@ function Calendario({ mes, setMes, estado, onDia }) {
         {SEMANA.map((s, i) => <span key={i} className={styles.calSem}>{s}</span>)}
         {celulas.map((d, i) => {
           const s = iso(d)
-          const fora = d.getMonth() !== mes.getMonth()
           const e = estado(s, d)
-          const cls = [styles.dia, fora && styles.fora, !util(d) && styles.fds, s === hoje && styles.hoje,
-            e === 'sel' && styles.sel, e === 'faixa' && styles.faixa, e === 'ponta' && styles.ponta, e === 'eco' && styles.eco].filter(Boolean).join(' ')
+          const cls = [styles.dia, d.getMonth() !== mes.getMonth() && styles.fora, !util(d) && styles.fds, s === hoje && styles.hoje,
+            e === 'sel' && styles.marcado, e === 'faixa' && styles.faixa, e === 'ponta' && styles.ponta, e === 'eco' && styles.eco].filter(Boolean).join(' ')
           return (
             <button key={s} type="button" className={cls} style={{ '--i': i }} disabled={!util(d)}
               aria-pressed={e === 'sel' || e === 'ponta'} aria-label={curta(s)} onClick={() => onDia(s)}>
@@ -59,7 +64,6 @@ function Calendario({ mes, setMes, estado, onDia }) {
   )
 }
 
-/* ---------- linha de propriedade (lado direito) ---------- */
 function Prop({ icone, rotulo, children }) {
   return (
     <div className={styles.prop}>
@@ -82,7 +86,14 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
   const { empresas, usuarios, tipos, refreshTipos, selectedEmpresa } = useApp()
   const { user, profile, token } = useAuth()
   const gestor = canManage(profile?.role)
+  const PASSOS = gestor ? TODOS_PASSOS : TODOS_PASSOS.filter(p => p.id !== 'quem')
   const tituloRef = useRef(null)
+
+  const [passo, setPasso] = useState(0)
+  const [dir, setDir] = useState(1)
+  const [tremer, setTremer] = useState(0)
+  const [pronto, setPronto] = useState(false)
+  const [exemplo, setExemplo] = useState(0)
 
   const [titulo, setTitulo] = useState('')
   const [detalhes, setDetalhes] = useState('')
@@ -106,6 +117,7 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
     let base = lerData(dateStr || hojeIso())
     while (!util(base)) base = somar(base, 1)
     const b = iso(base)
+    setPasso(0); setDir(1); setPronto(false)
     setTitulo(''); setDetalhes(''); setModo('datas')
     setMes(new Date(base.getFullYear(), base.getMonth(), 1))
     setDatas({ [b]: true }); setIni(b); setFim('')
@@ -113,8 +125,16 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
     setPessoas(user?.id ? { [user.id]: true } : {})
     setEmpresaId(selectedEmpresa || empresas[0]?.id || '')
     setProjetoId(''); setTipoId(''); setNovoTipo(null); setErro('')
-    setTimeout(() => tituloRef.current?.focus(), 80)
   }, [isOpen]) // eslint-disable-line
+
+  // exemplos que se revezam no campo vazio
+  useEffect(() => {
+    if (!isOpen || titulo) return
+    const t = setInterval(() => setExemplo(x => (x + 1) % EXEMPLOS.length), 2600)
+    return () => clearInterval(t)
+  }, [isOpen, titulo])
+
+  useEffect(() => { if (isOpen && PASSOS[passo]?.id === 'oque') setTimeout(() => tituloRef.current?.focus(), 120) }, [isOpen, passo]) // eslint-disable-line
 
   function clicarDia(s) {
     setErro('')
@@ -143,7 +163,6 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
     return d.getDate() === lerData(ini).getDate() ? 'eco' : null
   }
 
-  /* ---------- o que será criado ---------- */
   const plano = useMemo(() => {
     const quem = Object.keys(pessoas)
     let ocorr = [], texto = ''
@@ -169,6 +188,25 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
   const quemTxt = nomes.length <= 1 ? (nomes[0] || '') : `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`
   const Maiusc = s => s ? s[0].toUpperCase() + s.slice(1) : s
   const repete = modo === 'repetir'
+  const unidade = n => repete ? (n === 1 ? 'repetição' : 'repetições') : (n === 1 ? 'tarefa' : 'tarefas')
+
+  /* ---------- navegação entre etapas ---------- */
+  function validar(id) {
+    if (id === 'oque' && !titulo.trim()) return 'Escreva o que precisa ser feito.'
+    if (id === 'quando' && !plano.ocorr.length) return modo === 'periodo' ? 'Clique no dia de início e no dia de fim.' : modo === 'repetir' ? 'Escolha os dias da semana.' : 'Escolha pelo menos um dia.'
+    if (id === 'quem' && !plano.quem.length) return 'Escolha pelo menos uma pessoa.'
+    if (id === 'onde' && !empresaId) return 'Escolha a empresa.'
+    return ''
+  }
+  function irPara(i) {
+    if (i === passo || i < 0) return
+    if (i > passo) for (let k = passo; k < i; k++) {
+      const e = validar(PASSOS[k].id)
+      if (e) { setErro(e); setTremer(t => t + 1); if (k !== passo) { setDir(1); setPasso(k) } return }
+    }
+    setErro(''); setDir(i > passo ? 1 : -1); setPasso(i)
+  }
+  const avancar = () => passo < PASSOS.length - 1 ? irPara(passo + 1) : salvar()
 
   function escolherProjeto(id) {
     setProjetoId(id)
@@ -188,11 +226,8 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
   }
 
   async function salvar() {
-    if (!titulo.trim()) { setErro('Escreva o que precisa ser feito.'); tituloRef.current?.focus(); return }
-    if (!plano.quem.length) { setErro('Escolha quem faz.'); return }
-    if (!plano.ocorr.length) { setErro(modo === 'periodo' ? 'Clique no dia de início e no dia de fim.' : modo === 'repetir' ? 'Escolha os dias da semana.' : 'Escolha pelo menos um dia no calendário.'); return }
-    if (!empresaId) { setErro('Escolha a empresa.'); return }
-    if (plano.total > LIMITE) { setErro(`São ${plano.total} tarefas. O máximo de uma vez é ${LIMITE}.`); return }
+    for (const p of PASSOS) { const e = validar(p.id); if (e) { setErro(e); setTremer(t => t + 1); return } }
+    if (plano.total > LIMITE) { setErro(`São ${plano.total}. O máximo de uma vez é ${LIMITE}.`); setTremer(t => t + 1); return }
     setSalvando(true); setErro('')
     try {
       const lista = []
@@ -202,134 +237,181 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
         data_pontual: o.data, recorrencia_tipo: o.rec,
       })
       await onSave(lista)
-      onClose()
-    } catch (e) { setErro(e.message || 'Erro ao salvar') } finally { setSalvando(false) }
+      setPronto(true)
+      setTimeout(onClose, 1700)
+    } catch (e) { setErro(e.message || 'Erro ao salvar'); setTremer(t => t + 1) } finally { setSalvando(false) }
   }
 
-  const botao = salvando ? 'Criando…' : plano.total > 1 ? `Criar ${plano.total} ${repete ? 'repetições' : 'tarefas'}` : repete ? 'Criar repetição' : 'Criar tarefa'
-  const empresa = empresas.find(e => e.id === empresaId)
-  const projeto = projetos.find(p => p.id === projetoId)
+  const atual = PASSOS[passo]?.id
+  const ultimo = passo === PASSOS.length - 1
+  const botao = salvando ? 'Criando…' : !ultimo ? 'Continuar' : plano.total > 1 ? `Criar ${plano.total} ${unidade(2)}` : repete ? 'Criar repetição' : 'Criar tarefa'
   const tipo = tipos.find(t => t.id === tipoId)
 
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Nova tarefa" maxWidth={940} cabecalho={
-      <FaixaGL className={styles.faixaGL} pulso={`${plano.total}-${modo}`}>
-        <div className={styles.faixaTx}>
-          <span>Planejador</span>
-          <h2>Nova tarefa</h2>
-        </div>
-        <div className={styles.faixaNum} aria-hidden="true">
-          <b key={plano.total}>{plano.total}</b>
-          <span>{repete ? (plano.total === 1 ? 'repetição' : 'repetições') : (plano.total === 1 ? 'tarefa' : 'tarefas')}</span>
-        </div>
-      </FaixaGL>
-    }>
-      <div className={styles.corpo} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) salvar() }}>
-        {/* ======== esquerda: conteúdo ======== */}
-        <div className={styles.esq}>
-          <input ref={tituloRef} className={styles.titulo} value={titulo} onChange={e => { setTitulo(e.target.value); setErro('') }}
-            placeholder="O que precisa ser feito?" aria-label="Título" maxLength={200}
-            onKeyDown={e => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); salvar() } }} />
-          <textarea className={styles.detalhes} value={detalhes} onChange={e => setDetalhes(e.target.value)}
-            placeholder="Adicione detalhes, links ou observações" rows={1} aria-label="Detalhes" />
+  /* ---------- faixa WebGL: fios que se organizam a cada etapa ---------- */
+  const faixa = (
+    <FaixaGL className={styles.faixaGL} linha={46}
+      ordem={pronto ? 1 : passo / PASSOS.length}
+      energia={`${titulo.length}|${plano.total}|${passo}|${modo}|${projetoId}|${tipoId}|${empresaId}|${pronto}`}>
+      <div className={styles.faixaTopo}>
+        <span className={styles.faixaKicker}>Nova tarefa{!pronto && <> · {passo + 1} de {PASSOS.length}</>}</span>
+        {plano.total > 0 && !pronto && passo > 0 && (
+          <span className={styles.faixaNum} aria-hidden="true"><b key={plano.total}>{plano.total}</b>{unidade(plano.total)}</span>
+        )}
+      </div>
+      <h2 className={styles.pergunta} key={pronto ? 'ok' : passo}>{pronto ? 'Tudo no lugar.' : PASSOS[passo].q}</h2>
+      <ol className={styles.trilho} style={{ '--n': PASSOS.length }}>
+        {PASSOS.map((p, i) => (
+          <li key={p.id} className={[i < passo || pronto ? styles.feito : '', i === passo && !pronto ? styles.agora : ''].join(' ')}>
+            <button type="button" onClick={() => !pronto && irPara(i)} disabled={pronto} aria-current={i === passo ? 'step' : undefined}>
+              <i><Icon name="check" size={10} /></i>{p.r}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </FaixaGL>
+  )
 
-          <div className={styles.quando}>
-            <div className={styles.quandoTopo}>
-              <span className={styles.kicker}><Solar nome="calendar-bold-duotone" size={18} />Quando</span>
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Nova tarefa" maxWidth={660} cabecalho={faixa}>
+      <div className={styles.palco} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) avancar() }}>
+        {pronto ? (
+          <div className={styles.pronto}>
+            <svg viewBox="0 0 64 64" className={styles.check} aria-hidden="true">
+              <path d="M8 18 Q8 8 18 8 H52 Q56 8 56 12 V46 Q56 56 46 56 H12 Q8 56 8 52 Z" className={styles.checkCaixa} />
+              <path d="M20 33 l8 8 l16 -18" className={styles.checkRisco} />
+            </svg>
+            <b>{plano.total} {unidade(plano.total)} {plano.total > 1 ? 'criadas' : 'criada'}</b>
+            <span>“{titulo}” para {quemTxt}</span>
+          </div>
+        ) : (
+          <div key={passo} className={`${styles.passo} ${dir > 0 ? styles.daDireita : styles.daEsquerda}`}>
+            {atual === 'oque' && <>
+              <div className={styles.campoTitulo} key={'t' + tremer} data-tremer={!!erro}>
+                <input ref={tituloRef} value={titulo} onChange={e => { setTitulo(e.target.value); setErro('') }}
+                  aria-label="O que precisa ser feito" maxLength={200}
+                  onKeyDown={e => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); avancar() } }} />
+                {!titulo && <span className={styles.exemplo} key={exemplo} aria-hidden="true">{EXEMPLOS[exemplo]}</span>}
+                <span className={styles.risco} style={{ '--w': Math.min(1, titulo.length / 28) }} />
+              </div>
+              <textarea className={styles.detalhes} value={detalhes} onChange={e => setDetalhes(e.target.value)}
+                placeholder="Quer acrescentar detalhes, links ou observações? (opcional)" rows={3} aria-label="Detalhes" />
+              <p className={styles.dicaTecla}><kbd>Enter</kbd> para continuar</p>
+            </>}
+
+            {atual === 'quando' && <>
               <div className={styles.modos} role="tablist">
                 {MODOS.map(m => (
                   <button key={m.id} type="button" role="tab" aria-selected={modo === m.id} className={modo === m.id ? styles.modoOn : ''}
                     onClick={() => { setModo(m.id); setErro(''); if (m.id === 'periodo') setFim('') }}>{m.r}</button>
                 ))}
               </div>
-            </div>
-
-            <div className={styles.quandoCorpo}>
-              <Calendario mes={mes} setMes={setMes} estado={estadoDia} onDia={clicarDia} />
-              <div className={styles.dica} key={modo}>
-                {modo === 'datas' && <>
-                  <p><b>Clique nos dias.</b> Pode escolher quantos quiser, em semanas diferentes.</p>
-                  <div className={styles.atalhos}>
-                    <button type="button" onClick={() => { const d = hojeIso(); setDatas({ [d]: true }); setMes(new Date()) }}>Só hoje</button>
-                    <button type="button" onClick={() => { let d = somar(new Date(), 1); while (!util(d)) d = somar(d, 1); setDatas({ [iso(d)]: true }) }}>Próximo dia útil</button>
-                    <button type="button" onClick={() => setDatas({})}>Limpar</button>
-                  </div>
-                </>}
-                {modo === 'periodo' && <p>{!ini || fim ? <><b>Clique no primeiro dia</b> e depois no último. Fins de semana ficam de fora.</> : <><b>Agora clique no último dia.</b> Início: {curta(ini)}.</>}</p>}
-                {modo === 'repetir' && <>
-                  <div className={styles.freq} role="radiogroup">
-                    {[['uteis', 'Todo dia útil'], ['semanal', 'Toda semana'], ['mensal', 'Todo mês']].map(([v, r]) => (
-                      <button key={v} type="button" role="radio" aria-checked={freq === v} className={freq === v ? styles.freqOn : ''} onClick={() => setFreq(v)}>
-                        <i />{r}
-                      </button>
-                    ))}
-                  </div>
-                  {freq === 'semanal' && (
-                    <div className={styles.semDias}>
-                      {DIAS.map(d => (
-                        <button key={d.n} type="button" aria-pressed={!!diasRep[d.n]} className={diasRep[d.n] ? styles.semOn : ''}
-                          onClick={() => setDiasRep(s => { const x = { ...s }; if (x[d.n]) delete x[d.n]; else x[d.n] = true; return x })}>{d.c}</button>
+              <div className={styles.quandoCorpo}>
+                <Calendario mes={mes} setMes={setMes} estado={estadoDia} onDia={clicarDia} />
+                <div className={styles.dica} key={modo}>
+                  {modo === 'datas' && <>
+                    <p><b>Clique nos dias.</b> Quantos quiser, em semanas diferentes.</p>
+                    <div className={styles.atalhos}>
+                      <button type="button" onClick={() => { setDatas({ [hojeIso()]: true }); setMes(new Date()) }}>Só hoje</button>
+                      <button type="button" onClick={() => { let d = somar(new Date(), 1); while (!util(d)) d = somar(d, 1); setDatas({ [iso(d)]: true }); setMes(new Date(d.getFullYear(), d.getMonth(), 1)) }}>Próximo dia útil</button>
+                      <button type="button" onClick={() => setDatas({})}>Limpar</button>
+                    </div>
+                  </>}
+                  {modo === 'periodo' && <p>{!ini || fim ? <><b>Clique no primeiro dia</b> e depois no último. Fins de semana ficam de fora.</> : <><b>Agora o último dia.</b> Começa {curta(ini)}.</>}</p>}
+                  {modo === 'repetir' && <>
+                    <div className={styles.freq} role="radiogroup">
+                      {[['uteis', 'Todo dia útil'], ['semanal', 'Toda semana'], ['mensal', 'Todo mês']].map(([v, r]) => (
+                        <button key={v} type="button" role="radio" aria-checked={freq === v} className={freq === v ? styles.freqOn : ''} onClick={() => setFreq(v)}><i />{r}</button>
                       ))}
                     </div>
-                  )}
-                  <p className={styles.mudo}>Clique no calendário para escolher o início. Continua até alguém pausar.</p>
-                </>}
+                    {freq === 'semanal' && (
+                      <div className={styles.semDias}>
+                        {DIAS.map(d => (
+                          <button key={d.n} type="button" aria-pressed={!!diasRep[d.n]} className={diasRep[d.n] ? styles.semOn : ''}
+                            onClick={() => setDiasRep(s => { const x = { ...s }; if (x[d.n]) delete x[d.n]; else x[d.n] = true; return x })}>{d.c}</button>
+                        ))}
+                      </div>
+                    )}
+                    <p className={styles.mudo}>O dia clicado no calendário é o início. Continua até alguém pausar.</p>
+                  </>}
+                  {plano.texto && <p className={styles.eco2} key={plano.texto}>{Maiusc(plano.texto)}</p>}
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
+            </>}
 
-        {/* ======== direita: propriedades ======== */}
-        <aside className={styles.dir}>
-          <Prop icone="users-group-two-rounded-bold-duotone" rotulo="Quem faz">
-            {gestor ? (
-              <ListaSuspensa rotulo="Quem faz" multi todos="Ninguém" alinhar="dir" classe={styles.campoSel}
-                opcoes={usuarios.map(u => ({ valor: u.id, rotulo: u.id === user?.id ? `${u.nome} (você)` : u.nome }))}
-                valor={pessoas} onChange={setPessoas}
-                gatilho={() => <><span>{nomes.length ? Maiusc(quemTxt) : 'Escolher'}</span><Icon name="baixo" size={14} /></>} />
-            ) : <span className={styles.fixo}>Você</span>}
-          </Prop>
-          <Prop icone="buildings-2-bold-duotone" rotulo="Empresa">
-            <Seletor valor={empresaId} rotulo={empresa?.nome || 'Escolher'} onChange={setEmpresaId}>
-              {!empresaId && <option value="">Escolher</option>}
-              {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
-            </Seletor>
-          </Prop>
-          <Prop icone="folder-with-files-bold-duotone" rotulo="Projeto">
-            <Seletor valor={projetoId} rotulo={projeto?.nome || 'Nenhum'} onChange={escolherProjeto}>
-              <option value="">Nenhum</option>
-              {projetos.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
-            </Seletor>
-          </Prop>
-          <Prop icone="tag-bold-duotone" rotulo="Tipo">
-            {novoTipo === null ? (
-              <Seletor valor={tipoId} rotulo={tipo?.nome || 'Nenhum'} onChange={v => { if (v === '__novo') setNovoTipo(''); else setTipoId(v) }}>
-                <option value="">Nenhum</option>
-                {tipos.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
-                {gestor && <option value="__novo">+ Criar novo tipo…</option>}
-              </Seletor>
-            ) : (
-              <span className={styles.novoTipo}>
-                <input autoFocus value={novoTipo} onChange={e => setNovoTipo(e.target.value)} placeholder="Nome do tipo"
-                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); criarTipo() } if (e.key === 'Escape') { e.stopPropagation(); setNovoTipo(null) } }} />
-                <button type="button" onClick={criarTipo} aria-label="Criar tipo"><Icon name="check" size={15} /></button>
-              </span>
-            )}
-          </Prop>
+            {atual === 'quem' && <>
+              <div className={styles.atalhosQuem}>
+                <button type="button" onClick={() => setPessoas(user?.id ? { [user.id]: true } : {})}>Só eu</button>
+                <button type="button" onClick={() => setPessoas(Object.fromEntries(usuarios.map(u => [u.id, true])))}>Toda a equipe</button>
+              </div>
+              <ul className={styles.pessoas}>
+                {usuarios.map((u, i) => {
+                  const on = !!pessoas[u.id]
+                  return (
+                    <li key={u.id} style={{ '--i': i }}>
+                      <button type="button" aria-pressed={on} className={on ? styles.pessoaOn : ''}
+                        onClick={() => { setErro(''); setPessoas(s => { const x = { ...s }; if (x[u.id]) delete x[u.id]; else x[u.id] = true; return x }) }}>
+                        <i className={styles.estacao}><Icon name="check" size={12} /></i>
+                        <span>{u.nome}{u.id === user?.id && <em>você</em>}</span>
+                        {on && plano.ocorr.length > 0 && <small>{plano.ocorr.length} {unidade(plano.ocorr.length)}</small>}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </>}
 
-          <div className={`${styles.resumo}${plano.total > LIMITE ? ' ' + styles.resumoErro : ''}`} aria-live="polite">
-            <b>{plano.total}</b>
-            <span>{repete ? (plano.total === 1 ? 'repetição' : 'repetições') : (plano.total === 1 ? 'tarefa' : 'tarefas')}</span>
-            {plano.total > 0 && <p>{Maiusc(quemTxt)} · {plano.texto}</p>}
+            {atual === 'onde' && <>
+              <div className={styles.props}>
+                <Prop icone="buildings-2-bold-duotone" rotulo="Empresa">
+                  <Seletor valor={empresaId} rotulo={empresas.find(e => e.id === empresaId)?.nome || 'Escolher'} onChange={setEmpresaId}>
+                    {!empresaId && <option value="">Escolher</option>}
+                    {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
+                  </Seletor>
+                </Prop>
+                <Prop icone="folder-with-files-bold-duotone" rotulo="Projeto · opcional">
+                  <Seletor valor={projetoId} rotulo={projetos.find(p => p.id === projetoId)?.nome || 'Nenhum'} onChange={escolherProjeto}>
+                    <option value="">Nenhum</option>
+                    {projetos.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
+                  </Seletor>
+                </Prop>
+                <Prop icone="tag-bold-duotone" rotulo="Tipo · opcional">
+                  {novoTipo === null ? (
+                    <Seletor valor={tipoId} rotulo={tipo?.nome || 'Nenhum'} onChange={v => { if (v === '__novo') setNovoTipo(''); else setTipoId(v) }}>
+                      <option value="">Nenhum</option>
+                      {tipos.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
+                      {gestor && <option value="__novo">+ Criar novo tipo…</option>}
+                    </Seletor>
+                  ) : (
+                    <span className={styles.novoTipo}>
+                      <input autoFocus value={novoTipo} onChange={e => setNovoTipo(e.target.value)} placeholder="Nome do tipo"
+                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); criarTipo() } if (e.key === 'Escape') { e.stopPropagation(); setNovoTipo(null) } }} />
+                      <button type="button" onClick={criarTipo} aria-label="Criar tipo"><Icon name="check" size={15} /></button>
+                    </span>
+                  )}
+                </Prop>
+              </div>
+              <div className={styles.recap}>
+                <span className={styles.recapRot}>Vai ficar assim</span>
+                <p className={styles.recapTit}>{titulo}</p>
+                <p className={styles.recapTx}>
+                  <button type="button" onClick={() => irPara(1)}>{Maiusc(plano.texto)}</button>
+                  {' · '}
+                  {gestor ? <button type="button" onClick={() => irPara(PASSOS.findIndex(p => p.id === 'quem'))}>{Maiusc(quemTxt)}</button> : 'Você'}
+                </p>
+              </div>
+            </>}
+
+            {erro && <p className={styles.erro} key={'e' + tremer}>{erro}</p>}
           </div>
-          {erro && <p className={styles.erro}>{erro}</p>}
-        </aside>
+        )}
       </div>
 
-      <ModalActions>
-        <Button variant="outline" onClick={onClose}>Cancelar</Button>
-        <Button variant="primary" onClick={salvar} disabled={salvando}>{botao}</Button>
-      </ModalActions>
+      {!pronto && (
+        <ModalActions>
+          <Button variant="outline" onClick={() => passo === 0 ? onClose() : irPara(passo - 1)}>{passo === 0 ? 'Cancelar' : 'Voltar'}</Button>
+          <Button variant="primary" onClick={avancar} disabled={salvando}>{botao}</Button>
+        </ModalActions>
+      )}
     </Modal>
   )
 }
