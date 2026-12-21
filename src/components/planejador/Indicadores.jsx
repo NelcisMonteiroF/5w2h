@@ -42,8 +42,8 @@ function Celula({ icone, valor, sufixo, rotulo, tom, ordem, children }) {
 export function Indicadores({ total, feitas, atrasadas, pct, rotuloSemana }) {
   return (
     <div className={styles.faixa} role="group" aria-label="Indicadores da semana">
-      <Celula ordem={0} icone={ic('checklist-minimalistic-bold-duotone', styles.lista)} valor={total} rotulo="Tarefas" />
-      <Celula ordem={1} icone={ic('check-square-bold-duotone', styles.feita)} valor={feitas} rotulo="Feitas" tom="azul" />
+      <Celula ordem={0} icone={ic('clipboard-list-bold-duotone', styles.lista)} valor={total} rotulo="Tarefas" tom="azul" />
+      <Celula ordem={1} icone={ic('verified-check-bold-duotone', styles.feita)} valor={feitas} rotulo="Feitas" tom="azul" />
       <Celula ordem={2} icone={ic('hourglass-bold-duotone', styles.ampulheta)} valor={atrasadas} rotulo="Atrasadas" tom={atrasadas ? 'vermelho' : 'calmo'} />
       <Celula ordem={3} icone={ic('calendar-mark-bold-duotone', styles.calendario)} valor={pct} sufixo="%" rotulo={rotuloSemana || 'da semana'} tom="azul">
         <span className={styles.barra}><i style={{ width: `${pct}%` }} /></span>
