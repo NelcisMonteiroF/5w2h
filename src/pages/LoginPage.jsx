@@ -1,52 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import { EntrarGoogle } from '../components/auth/EntrarGoogle'
-import styles from './LoginPage.module.css'
+import { ligarFundoLogin } from '../components/auth/fundoLogin'
+import './login.css'
 
-const METODO = [
-  ['O quê', 'a ação a ser feita'],
-  ['Por quê', 'o motivo e o resultado esperado'],
-  ['Onde', 'o local ou a área'],
-  ['Quando', 'o prazo de cada etapa'],
-  ['Quem', 'o responsável'],
-  ['Como', 'o passo a passo'],
-  ['Quanto', 'o custo envolvido'],
-]
-
-function Marca({ claro }) {
-  return (
-    <div className={`${styles.marca} ${claro ? styles.marcaClara : ''}`}>
-      <span className={styles.dots} aria-hidden="true">
-        <span className={`${styles.dot} ${styles.d1}`} />
-        <span className={`${styles.dot} ${styles.d2}`} />
-      </span>
-      <strong>Planejador</strong>
-    </div>
-  )
-}
-
-function Olho({ aberto }) {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-      {!aberto && <path d="M3 3l18 18" />}
-    </svg>
-  )
-}
-
+// Tela de entrada no mesmo padrão dos outros sistemas (Vinci, Ozy Assina, Cine Studio).
 export function LoginPage() {
   const { login, loginComGoogle } = useAuth()
   const { refreshEmpresas, refreshUsuarios, refreshTipos } = useApp()
   const navigate = useNavigate()
+  const arte = useRef(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [verSenha, setVerSenha] = useState(false)
   const [loading, setLoading] = useState(false)
   const [loadingGoogle, setLoadingGoogle] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => ligarFundoLogin(arte.current), [])
 
   async function entrou() {
     await Promise.all([refreshEmpresas(), refreshUsuarios(), refreshTipos()])
@@ -82,68 +55,61 @@ export function LoginPage() {
   }
 
   return (
-    <main className={styles.page}>
-      <section className={styles.lado} aria-label="Sobre o Planejador">
-        <Marca claro />
-        <div className={styles.ladoTexto}>
-          <h2>Cada tarefa com as 7 perguntas respondidas.</h2>
-          <ol className={styles.metodo}>
-            {METODO.map(([t, d], i) => (
-              <li key={t}>
-                <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
-                <strong>{t}</strong>
-                <span className={styles.desc}>{d}</span>
-              </li>
-            ))}
-          </ol>
+    <main className="gate">
+      <section className="gate-art" ref={arte} aria-label="Planejador, gestão de tarefas e projetos">
+        <header className="gate-top">
+          <a href="/login" className="gate-brand">
+            <img src="/marca/planejador-logo-branco.svg" alt="Planejador" />
+            <span>5W2H</span>
+          </a>
+        </header>
+        <div className="gate-copy">
+          <p className="gate-kicker">Gestão de tarefas e projetos</p>
+          <h1><span>Planeje.</span> <span>Delegue.</span> <span className="last">Conclua.</span></h1>
+          <p className="gate-description">Cada tarefa com o quê, por quê, onde, quando, quem, como e quanto, organizada na semana da equipe.</p>
         </div>
-        <p className={styles.ladoRodape}>Método 5W2H · semana, projetos e equipe num só lugar</p>
+        <dl className="gate-spec">
+          <div><dt>Semana</dt><dd>Tarefas por dia</dd></div>
+          <div><dt>Projetos</dt><dd>Plano 5W2H completo</dd></div>
+          <div><dt>Equipe</dt><dd>Responsável por tarefa</dd></div>
+          <div><dt>Atrasadas</dt><dd>Nada fica para trás</dd></div>
+        </dl>
       </section>
 
-      <section className={styles.painel}>
-        <div className={styles.form}>
-          <div className={styles.marcaMobile}><Marca /></div>
+      <section className="gate-side" aria-label="Entrar no Planejador">
+        <div className="gate-fit">
+          <div className="gate-box">
+            <div className="gate-seal" aria-hidden="true"><img src="/marca/planejador-simbolo.svg" alt="" /></div>
+            <h2>Entrar</h2>
 
-          <div className={styles.titulo}>
-            <h1>Entrar</h1>
-            <span>com a conta Google ou e-mail e senha</span>
-          </div>
+            {error && <p className="alert" role="status" aria-live="polite">{error}</p>}
 
-          <EntrarGoogle onToken={handleGoogle} onErro={setError} ocupado={loadingGoogle} />
-
-          <div className={styles.ou}><span>ou entre com e-mail</span></div>
-
-          <form onSubmit={handleLogin} noValidate>
-            <label className={styles.rotulo} htmlFor="email">E-mail</label>
-            <input
-              id="email" className={styles.campo} type="email" inputMode="email"
-              value={email} onChange={e => setEmail(e.target.value)}
-              placeholder="seu@email.com" autoComplete="username" autoCapitalize="none"
-            />
-
-            <label className={styles.rotulo} htmlFor="senha">Senha</label>
-            <div className={styles.senha}>
-              <input
-                id="senha" className={styles.campo} type={verSenha ? 'text' : 'password'}
-                value={password} onChange={e => setPassword(e.target.value)}
-                placeholder="Sua senha" autoComplete="current-password"
-              />
-              <button
-                type="button" className={styles.olho} onClick={() => setVerSenha(v => !v)}
-                aria-label={verSenha ? 'Ocultar senha' : 'Mostrar senha'}
-              >
-                <Olho aberto={verSenha} />
+            <form className="gate-fields" onSubmit={handleLogin} noValidate>
+              <label className="gate-field">
+                <span>E-mail</span>
+                <input
+                  type="email" inputMode="email" autoComplete="username" autoCapitalize="none"
+                  placeholder="voce@exemplo.com" value={email} onChange={e => setEmail(e.target.value)}
+                />
+              </label>
+              <div className="gate-field gate-password">
+                <label htmlFor="senha"><span>Senha</span></label>
+                <input
+                  id="senha" type={verSenha ? 'text' : 'password'} autoComplete="current-password"
+                  placeholder="Sua senha" value={password} onChange={e => setPassword(e.target.value)}
+                />
+                <button type="button" onClick={() => setVerSenha(v => !v)}>{verSenha ? 'Ocultar' : 'Mostrar'}</button>
+              </div>
+              <button className="gate-btn" type="submit" disabled={loading || loadingGoogle}>
+                <span>{loading ? 'Entrando…' : 'Entrar'}</span><span className="gate-arrow" aria-hidden="true">→</span>
               </button>
-            </div>
+            </form>
 
-            {error && <div className={styles.error} role="alert">{error}</div>}
+            <div className="gate-or">ou</div>
+            <EntrarGoogle onToken={handleGoogle} onErro={setError} ocupado={loadingGoogle} />
 
-            <button className={styles.btn} type="submit" disabled={loading || loadingGoogle}>
-              {loading ? 'Entrando…' : 'Entrar'}
-            </button>
-          </form>
-
-          <p className={styles.ajuda}>Sem acesso? Peça ao administrador da sua empresa para cadastrar o seu e-mail.</p>
+            <p className="gate-legal">Sem acesso? Peça ao administrador para cadastrar o seu <span style={{ whiteSpace: 'nowrap' }}>e-mail</span>.</p>
+          </div>
         </div>
       </section>
     </main>

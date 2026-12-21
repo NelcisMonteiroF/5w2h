@@ -2,11 +2,9 @@
 .progFill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--green)); transition: width 0.5s; }
 .header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
 .inner { display: flex; align-items: center; justify-content: space-between; padding: 11px 24px; gap: 12px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 8px; }
-.dots { display: flex; }
-.dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--surface); }
-.d1 { background: var(--purple); }
-.d2 { background: var(--green); margin-left: -3px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { height: 20px; width: auto; display: block; }
+.brand .sub { padding-left: 10px; border-left: 1px solid var(--border-md); font-size: 11px; line-height: 1.2; }
 .name { font-size: 14px; font-weight: 600; letter-spacing: -0.3px; }
 .sub { font-size: 10px; color: var(--text-3); }
 .center { display: flex; align-items: center; gap: 8px; }

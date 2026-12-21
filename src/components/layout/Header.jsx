@@ -33,14 +33,8 @@ export function Header({ weekLabel, onPrev, onNext, totalTasks, donePct }) {
       <header className={styles.header}>
         <div className={styles.inner}>
           <div className={styles.brand}>
-            <div className={styles.dots}>
-              <div className={`${styles.dot} ${styles.d1}`} />
-              <div className={`${styles.dot} ${styles.d2}`} />
-            </div>
-            <div>
-              <div className={styles.name}>Planejador</div>
-              <div className={styles.sub}>{profile?.grupos?.nome || ''}</div>
-            </div>
+            <img className={styles.logo} src="/marca/planejador-logo.svg" alt="Planejador" />
+            {profile?.grupos?.nome && <div className={styles.sub}>{profile.grupos.nome}</div>}
           </div>
 
           <div className={styles.center}>
