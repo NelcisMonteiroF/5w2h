@@ -19,7 +19,7 @@
 .pessoas { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 4px 0 0; border: 0; background: none; color: var(--ink); text-align: left; }
 .pessoas::after { content: ''; position: absolute; left: 50px; right: 4px; bottom: 4px; height: 2px; background: var(--brand); border-radius: 0 2px 0 2px; transform: scaleX(0); transform-origin: left; transition: transform .45s var(--mola); }
 .pessoas:hover::after, .pessoas[aria-expanded="true"]::after { transform: none; }
-.pIcone { display: grid; place-items: center; width: 40px; height: 40px; color: var(--brand); }
+.pIcone { display: grid; place-items: center; width: 40px; height: 40px; color: var(--ink); }
 .pIcone svg { width: 36px; height: 36px; }
 .pTexto { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pTexto em { order: 2; font-style: normal; color: var(--mute); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
