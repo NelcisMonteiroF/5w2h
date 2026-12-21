@@ -24,7 +24,7 @@ function useContagem(alvo, dur = 900) {
 }
 
 const ic = (nome, cls) => <Solar nome={nome} size={40} className={`${styles.ic} ${cls || ''}`} />
-export const IconeEquipe = () => ic('users-group-two-rounded-bold-duotone', styles.equipe)
+export const IconeEquipe = () => ic('user-id-bold-duotone', styles.equipe)
 function Celula({ icone, valor, sufixo, rotulo, tom, ordem, children }) {
   const n = useContagem(valor)
   return (
