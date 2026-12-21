@@ -8,12 +8,12 @@ import { createTipo } from '../../services/tipoService'
 import styles from './TarefaModal.module.css'
 
 /* ---------- datas locais AAAA-MM-DD ---------- */
-const lerData = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d) }
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const lerData = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d) }
+export const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const somar = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
 const hojeIso = () => iso(new Date())
 const util = d => d.getDay() !== 0 && d.getDay() !== 6
-const curta = s => lerData(s).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')
+export const curta = s => lerData(s).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 const SEMANA = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 const DIAS = [{ n: 1, c: 'Seg', l: 'segunda' }, { n: 2, c: 'Ter', l: 'terça' }, { n: 3, c: 'Qua', l: 'quarta' }, { n: 4, c: 'Qui', l: 'quinta' }, { n: 5, c: 'Sex', l: 'sexta' }]
@@ -28,7 +28,7 @@ const TODOS_PASSOS = [
 ]
 
 /* ---------- calendário mensal ---------- */
-function Calendario({ mes, setMes, estado, onDia }) {
+export function Calendario({ mes, setMes, estado, onDia }) {
   const primeiro = new Date(mes.getFullYear(), mes.getMonth(), 1)
   const inicio = somar(primeiro, -((primeiro.getDay() + 6) % 7))
   const celulas = Array.from({ length: 42 }, (_, i) => somar(inicio, i))
@@ -61,7 +61,7 @@ function Calendario({ mes, setMes, estado, onDia }) {
   )
 }
 
-function Prop({ icone, rotulo, children }) {
+export function Prop({ icone, rotulo, children }) {
   return (
     <div className={styles.prop}>
       <span className={styles.propIc}><Solar nome={icone} size={22} /></span>
@@ -80,7 +80,7 @@ function Seletor({ valor, rotulo, onChange, children }) {
 }
 
 /* lista própria: abre dentro da linha, com busca, marcador e entrada em cascata */
-function Escolha({ id, aberto, setAberto, valor, opcoes, onChange, vazio, placeholder = 'Escolher', rodape }) {
+export function Escolha({ id, aberto, setAberto, valor, opcoes, onChange, vazio, placeholder = 'Escolher', rodape }) {
   const on = aberto === id
   const [busca, setBusca] = useState('')
   const atual = opcoes.find(o => o.valor === valor)

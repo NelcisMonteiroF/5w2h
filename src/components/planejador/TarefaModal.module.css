@@ -272,3 +272,62 @@
 .escNovo { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 6px; padding: 12px 10px 2px; border: 0; border-top: 1px solid rgba(11,11,13,.1); background: none; font-size: 14px; font-weight: 600; color: var(--brand); text-align: left; transition: color .2s; }
 .escNovo:hover { color: var(--ink); }
 .prop:has(.escOn) .propRot { color: var(--brand); }
+/* ===== cabeçalho e rodapé fixos: só o meio rola ===== */
+.miolo { max-height: calc(100dvh - 48px); }
+.topo, .pergunta, .conquista, .acoes { flex: none; }
+.palco { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.cena { overflow: hidden; }
+
+/* ===== editar tarefa ===== */
+.conjunto[data-forma="editar"]    { --lg: 600px; --r: 44px 10px 44px 10px; --p: translate(16px, 16px); }
+.conjunto[data-forma="escopo"]    { --lg: 480px; --r: 10px 44px 10px 44px; --p: translate(-16px, 16px); }
+.conjunto[data-forma="perigo"]    { --lg: 460px; --r: 44px 44px 10px 44px; --p: translate(14px, -14px) rotate(1.5deg); }
+.conjunto[data-forma="excluindo"] { --lg: 400px; --r: 52px 14px 52px 14px; --p: scale(1.05) rotate(-3deg); }
+.conjunto[data-forma="perigo"] .placa, .conjunto[data-forma="excluindo"] .placa { background: var(--late); }
+.conjunto[data-forma="perigo"] .pergunta { color: var(--late); }
+
+.kickerEd { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+.kickerEd svg { color: var(--brand); }
+.tituloEd { font-size: 24px !important; }
+.segAtraso { background: var(--late) !important; }
+.segFeito { background: var(--brand) !important; }
+.calInline { padding: 14px 0 4px; max-width: 320px; }
+
+/* ações secundárias: texto com ícone, separadas por um fio */
+.zona { display: flex; align-items: center; gap: 22px; padding-top: 4px; }
+.zona button { display: flex; align-items: center; gap: 7px; border: 0; background: none; padding: 4px 0; font-size: 14px; font-weight: 600; color: var(--mute); transition: color .2s; }
+.zona button:hover { color: var(--ink); }
+.zona .zonaPerigo { margin-left: auto; }
+.zona .zonaPerigo:hover { color: var(--late); }
+
+/* escolher alcance: duas linhas grandes */
+.opcoesGrandes { display: flex; flex-direction: column; border-top: 1.5px solid var(--ink); }
+.opcoesGrandes button { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 16px 6px; border: 0; border-bottom: 1px solid rgba(11,11,13,.12); background: none; text-align: left; transition: background .2s, padding .35s var(--mola); }
+.opcoesGrandes button:hover { background: rgba(2,106,234,.05); padding-left: 14px; }
+.opcoesGrandes b { font: 650 17px var(--fd); letter-spacing: -.02em; color: var(--ink); }
+.opcoesGrandes span { grid-row: 2; font-size: 13.5px; color: var(--mute); }
+.opcoesGrandes svg { grid-row: 1 / 3; grid-column: 2; color: var(--brand); }
+.textoConf { font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+
+/* confirmar exclusão */
+.alvo { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-left: 3px solid var(--late); background: rgba(229,53,43,.05); border-radius: 0 12px 3px 0; }
+.alvo svg { color: var(--late); flex: none; }
+.alvo span { font: 650 17px/1.3 var(--fd); letter-spacing: -.02em; color: var(--ink); overflow-wrap: anywhere; }
+
+/* segurar para excluir: a barra vermelha enche enquanto segura */
+.segurar { position: relative; overflow: hidden; background: rgba(229,53,43,.08) !important; color: var(--late) !important; user-select: none; touch-action: none; }
+.segurarFill { position: absolute; inset: 0; background: var(--late); transform: scaleX(0); transform-origin: left; transition: transform .25s var(--curva); }
+.segurando .segurarFill { transform: scaleX(1); transition: transform var(--ms) linear; }
+.segurarTx { position: relative; transition: color .2s; }
+.segurando .segurarTx { color: #fff; }
+
+/* excluindo: risco vermelho corta o título e as letras caem */
+.desfaz { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 28px; padding-bottom: 34px; text-align: center; overflow: hidden; }
+.desfazTitulo { position: relative; max-width: 100%; font: 700 24px/1.3 var(--fd); letter-spacing: -.03em; color: var(--ink); overflow-wrap: anywhere; }
+.corte { position: absolute; left: -4px; right: -4px; top: 52%; height: 3px; background: var(--late); border-radius: 0 3px 0 3px; transform: scaleX(0); transform-origin: left; animation: corte .35s var(--curva) .15s forwards; }
+@keyframes corte { to { transform: scaleX(1); } }
+.letra { display: inline-block; animation: cai .75s cubic-bezier(.5, 0, .75, .3) forwards; animation-delay: calc(.5s + var(--i) * 16ms); }
+@keyframes cai { 0% { transform: none; opacity: 1; } 100% { transform: translate(var(--x), 120px) rotate(var(--r)); opacity: 0; } }
+.desfazTx { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; color: var(--mute); opacity: 0; animation: aparece .35s var(--curva) 1.1s forwards; }
+.desfazTx svg { color: var(--late); }
+@media (prefers-reduced-motion: reduce) { .letra { animation: none; opacity: 0; } }
