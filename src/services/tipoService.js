@@ -21,3 +21,11 @@ export async function deleteTipo(id, token) {
     token
   )
 }
+
+export async function updateTipo(id, { nome, cor }, token) {
+  await sbFetch(
+    `/rest/v1/tipos_atividade?id=eq.${id}`,
+    { method: 'PATCH', body: JSON.stringify({ nome, cor }) },
+    token
+  )
+}
