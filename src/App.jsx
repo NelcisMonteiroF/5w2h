@@ -10,6 +10,7 @@ import { EquipePage } from './pages/EquipePage'
 import { ConfigPage } from './pages/ConfigPage'
 import { AtrasadasPage } from './pages/AtrasadasPage'
 import { Barra } from './components/layout/Barra'
+import { FundoVivo } from './components/ui/FundoVivo'
 import { EmpresaModal } from './components/config/EmpresaModal'
 import { Toast } from './components/ui/Toast'
 import { useModal } from './hooks/useModal'
@@ -55,6 +56,7 @@ function AppShell() {
 
   return (
     <div className="app">
+      <FundoVivo tema="claro" />
       <Barra
         ativa={ativa}
         onIr={ir}
