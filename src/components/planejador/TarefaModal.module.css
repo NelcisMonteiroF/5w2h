@@ -115,7 +115,7 @@
 .faixa { background: rgba(2,106,234,.1); border-radius: 0; }
 .eco { color: var(--brand); font-weight: 650; }
 .eco::before { content: ''; position: absolute; inset: 4px; border: 1.5px solid rgba(2,106,234,.4); border-radius: 10px 3px 10px 3px; }
-.dica { display: flex; flex-direction: column; gap: 14px; padding-top: 36px; font-size: 14px; line-height: 1.5; color: var(--ink-2); animation: aparece .25s var(--curva); }
+.dica { display: flex; flex-direction: column; gap: 16px; align-self: stretch; padding-left: 24px; border-left: 1px solid rgba(11,11,13,.1); font-size: 14px; line-height: 1.5; color: var(--ink-2); animation: aparece .3s var(--curva); }
 .dica b { color: var(--ink); }
 .mudo { color: var(--mute); font-size: 13px; }
 .eco2 { padding-left: 12px; border-left: 2px solid var(--brand); color: var(--ink); font-weight: 550; font-size: 13.5px; }
@@ -193,4 +193,53 @@
 @media (prefers-reduced-motion: reduce) {
   .cena *, .palco * { animation: none !important; transition: none !important; }
   .checkCaixa, .checkRisco { stroke-dashoffset: 0; }
+}
+
+/* ===== painel ao lado do calendário ===== */
+.painelTopo { display: flex; align-items: baseline; gap: 8px; padding-top: 2px; }
+.painelTopo b { font: 300 44px/.9 var(--fd); letter-spacing: -.05em; color: var(--ink); font-variant-numeric: tabular-nums; animation: aparece .3s var(--curva); }
+.painelTopo span { font-size: 12px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.vazio { color: var(--mute); font-size: 14px; line-height: 1.5; }
+
+.diasLista { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(11,11,13,.1); }
+.diasLista li { display: flex; align-items: center; gap: 12px; height: 42px; border-bottom: 1px solid rgba(11,11,13,.1); animation: aparece .25s var(--curva); }
+.diasLista b { width: 26px; font: 650 18px var(--fd); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.diasLista span { flex: 1; display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 550; color: var(--ink); text-transform: capitalize; }
+.diasLista small { font-size: 12px; font-weight: 500; color: var(--mute); text-transform: none; }
+.diasLista button { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 9px 2px 9px 2px; background: none; color: var(--mute); opacity: .5; transition: opacity .2s, background .2s, color .2s; }
+.diasLista li:hover button { opacity: 1; }
+.diasLista button:hover { background: rgba(229,53,43,.08); color: var(--late); }
+.mais { color: var(--mute); font-size: 13px; }
+
+/* atalhos: uma linha de texto com divisórias finas */
+.rapidos { display: flex; align-items: center; margin-top: auto; }
+.rapidos button { position: relative; border: 0; background: none; padding: 4px 14px; font-size: 13.5px; font-weight: 600; color: var(--brand); transition: color .2s; }
+.rapidos button:first-child { padding-left: 0; }
+.rapidos button + button::before { content: ''; position: absolute; left: 0; top: 50%; height: 14px; margin-top: -7px; width: 1px; background: rgba(11,11,13,.16); }
+.rapidos button:hover { color: var(--ink); }
+.rapidos button:disabled { color: rgba(11,11,13,.25); cursor: default; }
+.rapidosQuem { margin-top: 0; }
+
+/* período e repetição: linhas Começa / Termina */
+.fases { display: flex; flex-direction: column; border-top: 1px solid rgba(11,11,13,.1); }
+.fase { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 0 10px 14px; border-bottom: 1px solid rgba(11,11,13,.1); }
+.fase::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; background: rgba(11,11,13,.12); transition: background .25s; }
+.faseOn::before { background: var(--brand); }
+.fase small { font-size: 10.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.fase b { display: flex; align-items: baseline; gap: 8px; font-size: 14.5px; font-weight: 600; color: var(--ink); text-transform: capitalize; }
+.fase b em { font: 650 20px var(--fd); font-style: normal; letter-spacing: -.03em; }
+.faseOn small { color: var(--brand); }
+.faseVazia { color: var(--mute) !important; font-weight: 500 !important; text-transform: none !important; }
+.proximas { font-size: 13px !important; font-weight: 550 !important; text-transform: none !important; line-height: 1.5; }
+.nota { font-size: 12.5px; color: var(--mute); margin-top: auto; }
+
+/* segmento de frequência: três partes iguais */
+.segmento { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid rgba(11,11,13,.16); border-radius: 12px 3px 12px 3px; overflow: hidden; }
+.segmento button { height: 36px; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--mute); transition: background .2s, color .2s; }
+.segmento button + button { border-left: 1px solid rgba(11,11,13,.12); }
+.segmento button:hover { color: var(--ink); }
+.segOn { background: var(--ink) !important; color: #fff !important; }
+
+@media (max-width: 700px) {
+  .dica { padding-left: 0; border-left: 0; padding-top: 14px; border-top: 1px solid rgba(11,11,13,.1); }
 }

@@ -373,38 +373,80 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
               <div className={styles.quandoCorpo}>
                 <Calendario mes={mes} setMes={setMes} estado={estadoDia} onDia={clicarDia} />
                 <div className={styles.dica} key={modo}>
-                  {modo === 'datas' && <>
-                    <p><b>Clique nos dias.</b> Quantos quiser, em semanas diferentes.</p>
-                    <div className={styles.atalhos}>
-                      <button type="button" onClick={() => { setDatas({ [hojeIso()]: true }); setMes(new Date()) }}>Só hoje</button>
-                      <button type="button" onClick={() => { let d = somar(new Date(), 1); while (!util(d)) d = somar(d, 1); setDatas({ [iso(d)]: true }); setMes(new Date(d.getFullYear(), d.getMonth(), 1)) }}>Próximo dia útil</button>
-                      <button type="button" onClick={() => setDatas({})}>Limpar</button>
-                    </div>
-                  </>}
-                  {modo === 'periodo' && <p>{!ini || fim ? <><b>Clique no primeiro dia</b> e depois no último. Fins de semana ficam de fora.</> : <><b>Agora o último dia.</b> Começa {curta(ini)}.</>}</p>}
-                  {modo === 'repetir' && <>
-                    <div className={styles.freq} role="radiogroup">
-                      {[['uteis', 'Todo dia útil'], ['semanal', 'Toda semana'], ['mensal', 'Todo mês']].map(([v, r]) => (
-                        <button key={v} type="button" role="radio" aria-checked={freq === v} className={freq === v ? styles.freqOn : ''} onClick={() => setFreq(v)}><i />{r}</button>
-                      ))}
-                    </div>
-                    {freq === 'semanal' && (
-                      <div className={styles.semDias}>
-                        {DIAS.map(d => (
-                          <button key={d.n} type="button" aria-pressed={!!diasRep[d.n]} className={diasRep[d.n] ? styles.semOn : ''}
-                            onClick={() => setDiasRep(s => { const x = { ...s }; if (x[d.n]) delete x[d.n]; else x[d.n] = true; return x })}>{d.c}</button>
+                  {modo === 'datas' && (() => {
+                    const lista = Object.keys(datas).sort()
+                    let prox = somar(new Date(), 1); while (!util(prox)) prox = somar(prox, 1)
+                    const amanhaUtil = iso(prox) === iso(somar(new Date(), 1))
+                    return <>
+                      <div className={styles.painelTopo}><b key={lista.length}>{lista.length}</b><span>{lista.length === 1 ? 'dia escolhido' : 'dias escolhidos'}</span></div>
+                      {lista.length === 0 ? <p className={styles.vazio}>Toque nos dias do calendário.<br />Pode escolher vários.</p> : (
+                        <ul className={styles.diasLista}>
+                          {lista.slice(0, 5).map(s => { const d = lerData(s); return (
+                            <li key={s}>
+                              <b>{d.getDate()}</b>
+                              <span>{d.toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')}<small>{MESES[d.getMonth()].toLowerCase()}</small></span>
+                              <button type="button" onClick={() => clicarDia(s)} aria-label={`Tirar ${curta(s)}`}><Icon name="fechar" size={13} /></button>
+                            </li>
+                          ) })}
+                          {lista.length > 5 && <li className={styles.mais}>e mais {lista.length - 5}</li>}
+                        </ul>
+                      )}
+                      <div className={styles.rapidos}>
+                        <button type="button" onClick={() => { setDatas({ [hojeIso()]: true }); setMes(new Date()) }}>Hoje</button>
+                        <button type="button" onClick={() => { setDatas({ [iso(prox)]: true }); setMes(new Date(prox.getFullYear(), prox.getMonth(), 1)) }}>{amanhaUtil ? 'Amanhã' : 'Segunda'}</button>
+                        <button type="button" onClick={() => setDatas({})} disabled={!lista.length}>Limpar</button>
+                      </div>
+                    </>
+                  })()}
+
+                  {modo === 'periodo' && (() => {
+                    const esperando = ini && !fim ? 'fim' : 'ini'
+                    const linha = (qual, rot, val) => (
+                      <div className={`${styles.fase}${esperando === qual ? ' ' + styles.faseOn : ''}`}>
+                        <small>{rot}</small>
+                        {val ? <b><em>{lerData(val).getDate()}</em>{lerData(val).toLocaleDateString('pt-BR', { weekday: 'long', month: 'long' }).replace('-feira', '').replace(/(\w+) de (\w+)/, '$1 · $2')}</b> : <b className={styles.faseVazia}>toque no calendário</b>}
+                      </div>
+                    )
+                    return <>
+                      <div className={styles.painelTopo}><b key={plano.ocorr.length}>{plano.ocorr.length}</b><span>{plano.ocorr.length === 1 ? 'dia útil' : 'dias úteis'}</span></div>
+                      <div className={styles.fases}>
+                        {linha('ini', 'Começa', ini)}
+                        {linha('fim', 'Termina', fim)}
+                      </div>
+                      <p className={styles.nota}>Sábados e domingos ficam de fora.</p>
+                    </>
+                  })()}
+
+                  {modo === 'repetir' && (() => {
+                    const proximas = []
+                    if (ini) for (let d = lerData(ini), k = 0; k < 120 && proximas.length < 4; k++, d = somar(d, 1)) { const e = estadoDia(iso(d), d); if (e === 'eco' || e === 'ponta') proximas.push(iso(d)) }
+                    return <>
+                      <div className={styles.segmento} role="radiogroup">
+                        {[['uteis', 'Dia útil'], ['semanal', 'Semana'], ['mensal', 'Mês']].map(([v, r]) => (
+                          <button key={v} type="button" role="radio" aria-checked={freq === v} className={freq === v ? styles.segOn : ''} onClick={() => setFreq(v)}>{r}</button>
                         ))}
                       </div>
-                    )}
-                    <p className={styles.mudo}>O dia clicado no calendário é o início. Continua até alguém pausar.</p>
-                  </>}
-                  {plano.texto && <p className={styles.eco2} key={plano.texto}>{Maiusc(plano.texto)}</p>}
+                      {freq === 'semanal' && (
+                        <div className={styles.semDias}>
+                          {DIAS.map(d => (
+                            <button key={d.n} type="button" aria-pressed={!!diasRep[d.n]} className={diasRep[d.n] ? styles.semOn : ''}
+                              onClick={() => setDiasRep(s => { const x = { ...s }; if (x[d.n]) delete x[d.n]; else x[d.n] = true; return x })}>{d.c}</button>
+                          ))}
+                        </div>
+                      )}
+                      <div className={styles.fases}>
+                        <div className={styles.fase}><small>Começa</small><b>{ini ? curta(ini) : 'toque no calendário'}</b></div>
+                        <div className={styles.fase}><small>Próximas</small><b className={styles.proximas}>{proximas.length ? proximas.map(curta).join('  ·  ') : '—'}</b></div>
+                      </div>
+                      <p className={styles.nota}>Repete até alguém pausar a tarefa.</p>
+                    </>
+                  })()}
                 </div>
               </div>
             </>}
 
             {atual === 'quem' && <>
-              <div className={styles.atalhosQuem}>
+              <div className={`${styles.rapidos} ${styles.rapidosQuem}`}>
                 <button type="button" onClick={() => setPessoas(user?.id ? { [user.id]: true } : {})}>Só eu</button>
                 <button type="button" onClick={() => setPessoas(Object.fromEntries(usuarios.map(u => [u.id, true])))}>Toda a equipe</button>
               </div>
