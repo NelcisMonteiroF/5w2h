@@ -10,7 +10,6 @@ import { EquipePage } from './pages/EquipePage'
 import { ConfigPage } from './pages/ConfigPage'
 import { AtrasadasPage } from './pages/AtrasadasPage'
 import { Barra } from './components/layout/Barra'
-import { Cenario } from './components/ui/Cenario'
 import { EmpresaModal } from './components/config/EmpresaModal'
 import { Toast } from './components/ui/Toast'
 import { useModal } from './hooks/useModal'
@@ -56,7 +55,6 @@ function AppShell() {
 
   return (
     <div className="app">
-      <Cenario />
       <Barra
         ativa={ativa}
         onIr={ir}
