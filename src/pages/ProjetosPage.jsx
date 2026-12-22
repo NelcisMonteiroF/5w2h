@@ -24,8 +24,9 @@ const ProjetoModal = OZY ? ProjetoJanela : ProjetoModalSimples
 
 export function ProjetosPage({ onOpenProjeto }) {
   const { token, profile } = useAuth()
-  const { empresas, selectedEmpresa } = useApp()
+  const { empresas, usuarios, selectedEmpresa } = useApp()
   const [filtroStatus, setFiltroStatus] = useState(null)
+  const [filtroPessoa, setFiltroPessoa] = useState(null)
   const novoModal = useModal()
   const editModal = useModal()
   const { toast, showToast } = useToast()
@@ -87,6 +88,7 @@ export function ProjetosPage({ onOpenProjeto }) {
     criado.current = null
     if (!OZY || !c) return
     if (filtroStatus && filtroStatus !== c.status) setFiltroStatus(null)
+    setFiltroPessoa(null) // projeto novo ainda não tem atividade, então não é de ninguém
     setNovo(c.id)
   }
   useEffect(() => {
@@ -124,8 +126,14 @@ export function ProjetosPage({ onOpenProjeto }) {
     editModal.open()
   }
 
-  const lista = projetos
-    .filter(p => !selectedEmpresa || p.empresa_id === selectedEmpresa)
+  // a pessoa é do projeto quando responde por alguma atividade dele
+  const daEmpresa = projetos.filter(p => !selectedEmpresa || p.empresa_id === selectedEmpresa)
+  const ehDe = (p, id) => (projetoData[p.id]?.comos || []).some(c => c.responsavel_id === id)
+  const pessoas = usuarios
+    .filter(u => u.id === filtroPessoa || daEmpresa.some(p => ehDe(p, u.id)))
+    .map(u => ({ valor: u.id, rotulo: u.nome }))
+  const lista = daEmpresa
+    .filter(p => !filtroPessoa || ehDe(p, filtroPessoa))
     .filter(p => !filtroStatus || (p.status || 'ativo') === filtroStatus)
   const ativos = projetos.filter(p => (p.status || 'ativo') === 'ativo').length
 
@@ -133,7 +141,18 @@ export function ProjetosPage({ onOpenProjeto }) {
     <main className="pagina">
       <header className="topo-p">
         <h1 className="titulo-p"><b>Projetos</b><span>{ativos} ativo{ativos === 1 ? '' : 's'}</span></h1>
-        <div className="acoes-p">
+        <div className="acoes-p filtros-p">
+          {OZY && pessoas.length > 0 && (
+            <ListaSuspensa
+              rotulo="Responsável" todos="Todos" alinhar="dir" classe="seletor"
+              opcoes={pessoas} valor={filtroPessoa} onChange={setFiltroPessoa}
+              gatilho={({ resumo, aberta }) => <>
+                <span className="sel-ic"><Solar nome="user-rounded-bold-duotone" size={32} /></span>
+                <span className="sel-tx"><b>{resumo}</b><em>Responsável</em></span>
+                <span className={`sel-seta${aberta ? ' on' : ''}`}><Icon name="baixo" size={14} /></span>
+              </>}
+            />
+          )}
           <ListaSuspensa
             rotulo="Status" todos="Todos" alinhar="dir" classe="seletor"
             opcoes={[{ valor: 'ativo', rotulo: 'Ativos' }, { valor: 'pausado', rotulo: 'Pausados' }, { valor: 'concluido', rotulo: 'Concluídos' }]}
@@ -151,7 +170,7 @@ export function ProjetosPage({ onOpenProjeto }) {
       </header>
 
       {loading ? <Spinner /> : lista.length === 0
-        ? <div className="vazio"><b>Nenhum projeto aqui</b>Crie o primeiro projeto e monte o plano com por quê, o quê e como.</div>
+        ? <div className="vazio"><b>Nenhum projeto aqui</b>{daEmpresa.length ? 'Nenhum projeto combina com os filtros escolhidos.' : 'Crie o primeiro projeto e monte o plano com por quê, o quê e como.'}</div>
         : (
           <div className="lista-projetos">
             {lista.map((p, i) => (

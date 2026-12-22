@@ -400,6 +400,15 @@ body { background: var(--page); }
 .sel-tx em { font-style: normal; color: var(--mute); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 .sel-seta { align-self: flex-start; margin-top: 12px; color: var(--mute); transition: transform .45s var(--mola), color .2s; }
 .sel-seta.on { transform: rotate(180deg); color: var(--brand); }
+.filtros-p .sel-tx b { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 700px) {
+  .filtros-p { gap: 6px 14px; flex-wrap: wrap; }
+  .filtros-p .lista-caixa { min-width: 190px; }
+  .filtros-p .lista-susp:first-child:not(:nth-last-child(2)) .sel-tx b { max-width: 104px; }
+  .filtros-p:has(.lista-susp + .lista-susp) .sel-ic { display: none; }
+  .filtros-p:has(.lista-susp + .lista-susp) .seletor::after { left: 0; }
+  .filtros-p .lista-susp:first-child .lista-caixa.dir { left: 0; right: auto; transform-origin: top left; }
+}
 .nova-link { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 0; color: var(--brand); font-size: 14px; font-weight: 650; white-space: nowrap; }
 .nova-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--brand); border-radius: 0 2px 0 2px; transform: scaleX(.35); transform-origin: left; transition: transform .35s var(--mola); }
 .nova-link:hover::after { transform: none; }

@@ -30,7 +30,7 @@ export async function getMetas(projetoId, token) {
 
 export async function getComosByProjeto(projetoId, token) {
   const data = await sbFetch(
-    `/rest/v1/como?projeto_id=eq.${projetoId}&select=status,data_prazo`,
+    `/rest/v1/como?projeto_id=eq.${projetoId}&select=status,data_prazo,responsavel_id`,
     {},
     token
   )
