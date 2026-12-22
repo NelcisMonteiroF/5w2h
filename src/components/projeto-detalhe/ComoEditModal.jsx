@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Janela } from '../ui/Janela'
 import { Icon } from '../ui/Icon'
+import { CampoTitulo } from '../ui/CampoTitulo'
 import { Solar } from '../ui/Solar'
 import { Calendario, Prop, Escolha, lerData } from '../planejador/TarefaModal'
 import base from '../planejador/TarefaModal.module.css'
@@ -74,7 +75,7 @@ export function ComoEditModal({ isOpen, onClose, como, usuarios, allComos, onSav
         {erro && <p className={base.erro}>{erro}</p>}
       </> : <>
         <div className={base.campoTitulo}>
-          <input value={texto} onChange={e => { setTexto(e.target.value); setErro('') }} aria-label="O que fazer" maxLength={200} className={base.tituloEd} />
+          <CampoTitulo value={texto} onChange={e => { setTexto(e.target.value); setErro('') }} aria-label="O que fazer" maxLength={200} className={base.tituloEd} />
         </div>
 
         <div className={base.segmento} style={{ gridTemplateColumns: 'repeat(4, 1fr)' }} role="radiogroup" aria-label="Situação">

@@ -3,7 +3,7 @@ import { dk } from '../utils/dateUtils'
 
 export async function getExecucoesByWeek(from, to, token) {
   const data = await sbFetch(
-    `/rest/v1/tarefas_execucao?data=gte.${from}&data=lte.${to}&order=created_at.asc&select=*,tarefas_template(titulo,empresa_id,projeto_id,tipo_atividade_id,recorrencia_tipo,data_pontual,ativo,empresas(nome,cor),projetos(nome),tipos_atividade(nome))`,
+    `/rest/v1/tarefas_execucao?data=gte.${from}&data=lte.${to}&order=created_at.asc&select=*,tarefas_template(titulo,observacao,empresa_id,projeto_id,tipo_atividade_id,recorrencia_tipo,data_pontual,ativo,empresas(nome,cor),projetos(nome),tipos_atividade(nome))`,
     {},
     token
   )
@@ -25,7 +25,9 @@ export async function anotarConclusao(templateId, obs, token) {
   const quando = new Date().toLocaleDateString('pt-BR')
   const atual = await sbFetch(`/rest/v1/tarefas_template?id=eq.${templateId}&select=observacao`, {}, token)
   const antes = (Array.isArray(atual) && atual[0]?.observacao) || ''
-  await sbFetch(`/rest/v1/tarefas_template?id=eq.${templateId}`, { method: 'PATCH', body: JSON.stringify({ observacao: `${antes ? antes + '\n' : ''}${quando} · concluída: ${obs}` }) }, token)
+  const observacao = `${antes ? antes + '\n' : ''}${quando} · concluída: ${obs}`
+  await sbFetch(`/rest/v1/tarefas_template?id=eq.${templateId}`, { method: 'PATCH', body: JSON.stringify({ observacao }) }, token)
+  return observacao
 }
 
 export async function toggleExecucao(id, currentStatus, token) {
@@ -180,13 +182,30 @@ export async function updateExecucao(execId, fields, token) {
   )
 }
 
-export async function updateTemplateAndFuture(templateId, execId, { titulo, empresa_id, tipo_atividade_id, projeto_id, usuario_id, recorrencia_tipo, data }, token) {
+// Tarefa que não repete: nome, detalhes, tipo, empresa, projeto e repetição ficam no modelo, não na execução
+export async function updateTemplateUnico(templateId, { titulo, observacao, empresa_id, tipo_atividade_id, projeto_id, usuario_id, recorrencia_tipo, data }, token) {
+  const repete = !!recorrencia_tipo && recorrencia_tipo !== 'nenhuma'
   await sbFetch(
     `/rest/v1/tarefas_template?id=eq.${templateId}`,
     {
       method: 'PATCH',
       body: JSON.stringify({
-        titulo, empresa_id, tipo_atividade_id, projeto_id,
+        titulo, observacao, empresa_id, tipo_atividade_id, projeto_id,
+        data_pontual: data, recorrencia_tipo, recorrente: repete,
+        ...(repete ? { usuario_responsavel_id: usuario_id } : {}),
+      })
+    },
+    token
+  )
+}
+
+export async function updateTemplateAndFuture(templateId, execId, { titulo, observacao, empresa_id, tipo_atividade_id, projeto_id, usuario_id, recorrencia_tipo, data }, token) {
+  await sbFetch(
+    `/rest/v1/tarefas_template?id=eq.${templateId}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({
+        titulo, observacao, empresa_id, tipo_atividade_id, projeto_id,
         usuario_responsavel_id: usuario_id,
         recorrencia_tipo,
         recorrente: recorrencia_tipo !== 'nenhuma',

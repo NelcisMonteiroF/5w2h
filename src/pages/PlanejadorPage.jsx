@@ -19,6 +19,7 @@ import {
   excluirTarefaCompleta,
   updateExecucao,
   updateTemplateAndFuture,
+  updateTemplateUnico,
 } from '../services/tarefaService'
 import { sbFetch } from '../services/supabase'
 import { getProjetos } from '../services/projetoService'
@@ -107,7 +108,10 @@ export function PlanejadorPage({ semana }) {
     const updated = execucoes.map(e => e.id === id ? { ...e, status: next } : e)
     setExecucoes(updated)
     updateStats(updated)
-    try { await anotarConclusao(ex?.template_id, obs, token) } catch {}
+    try {
+      const observacao = await anotarConclusao(ex?.template_id, obs, token)
+      if (observacao) setExecucoes(l => l.map(e => e.template_id === ex.template_id ? { ...e, tarefas_template: { ...e.tarefas_template, observacao } } : e))
+    } catch {}
     if (ex) await syncToComo(ex, next)
   }
 
@@ -178,6 +182,7 @@ export function PlanejadorPage({ semana }) {
       projeto_id: changes.projeto_id,
     }, token)
     const exec = execucoes.find(e => e.id === execId)
+    if ((exec?.tarefas_template?.recorrencia_tipo || 'nenhuma') === 'nenhuma') await updateTemplateUnico(templateId, changes, token)
     if (exec) await syncToComo(exec, changes.status)
     showToast('Tarefa atualizada!', true)
     await loadBoard()

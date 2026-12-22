@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Janela } from '../ui/Janela'
 import { Icon } from '../ui/Icon'
+import { CampoTitulo } from '../ui/CampoTitulo'
 import { onda, festa } from '../ui/FundoVivo'
 import { firstWord } from '../../utils/stringUtils'
 import { Prop } from '../planejador/TarefaModal'
@@ -161,7 +162,7 @@ export function PessoaJanela({ isOpen, onClose, empresas, usuarios = [], podeAdm
         <button type="button" className={s.link} onClick={limpar}><Icon name="mais" size={15} />Cadastrar outra pessoa</button>
       </> : atual.id === 'quem' ? <>
         <div className={base.campoTitulo} data-tremer={err('nome')}>
-          <input ref={cNome} value={nome} onChange={mudar(setNome)} maxLength={120} autoComplete="off" aria-label="Nome completo" aria-invalid={err('nome')}
+          <CampoTitulo campo={cNome} value={nome} onChange={mudar(setNome)} maxLength={120} autoComplete="off" aria-label="Nome completo" aria-invalid={err('nome')}
             onKeyDown={enter(() => cEmail.current?.focus())} />
           {!nome && <span className={base.exemplo} key={exemplo} aria-hidden="true">{EXEMPLOS[exemplo]}</span>}
           <span className={base.risco} style={{ '--w': Math.min(1, nome.length / 24) }} />

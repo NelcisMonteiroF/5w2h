@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Icon } from '../ui/Icon'
+import { CampoTitulo } from '../ui/CampoTitulo'
 import { Solar } from '../ui/Solar'
 import { onda, festa } from '../ui/FundoVivo'
 import { useApp } from '../../context/AppContext'
@@ -420,14 +421,14 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
           <div key={passo} className={`${styles.passo} ${dir > 0 ? styles.daDireita : styles.daEsquerda}`}>
             {atual === 'oque' && <>
               <div className={styles.campoTitulo} key={'t' + tremer} data-tremer={!!erro}>
-                <input ref={tituloRef} value={titulo} onChange={e => { setTitulo(e.target.value); setErro('') }}
+                <CampoTitulo campo={tituloRef} value={titulo} onChange={e => { setTitulo(e.target.value); setErro('') }}
                   aria-label="O que precisa ser feito" maxLength={200}
                   onKeyDown={e => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); avancar() } }} />
                 {!titulo && <span className={styles.exemplo} key={exemplo} aria-hidden="true">{EXEMPLOS[exemplo]}</span>}
                 <span className={styles.risco} style={{ '--w': Math.min(1, titulo.length / 28) }} />
               </div>
-              <textarea className={styles.detalhes} value={detalhes} onChange={e => setDetalhes(e.target.value)}
-                placeholder="Quer acrescentar detalhes, links ou observações? (opcional)" rows={3} aria-label="Detalhes" />
+              <CampoTitulo linhas={3} className={styles.detalhes} value={detalhes} onChange={e => setDetalhes(e.target.value)}
+                placeholder="Quer acrescentar detalhes, links ou observações? (opcional)" aria-label="Detalhes" />
             </>}
 
             {atual === 'quando' && <>

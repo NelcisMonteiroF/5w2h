@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Janela } from '../ui/Janela'
 import { Icon } from '../ui/Icon'
+import { CampoTitulo } from '../ui/CampoTitulo'
 import { onda, festa } from '../ui/FundoVivo'
 import { COLORS, initials } from '../../utils/stringUtils'
 import base from '../planejador/TarefaModal.module.css'
@@ -71,7 +72,7 @@ export function EmpresaModal({ isOpen, onClose, onSave }) {
         </div>
       ) : <>
         <div className={base.campoTitulo} key={'t' + tremer} data-tremer={!!error}>
-          <input ref={campo} value={nome} onChange={e => { setNome(e.target.value); setError('') }} maxLength={60} aria-label="Nome da empresa"
+          <CampoTitulo campo={campo} value={nome} onChange={e => { setNome(e.target.value); setError('') }} maxLength={60} aria-label="Nome da empresa"
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); salvar() } }} />
           {!nome && <span className={base.exemplo} key={exemplo} aria-hidden="true">{EXEMPLOS[exemplo]}</span>}
           <span className={base.risco} style={{ '--w': Math.min(1, nome.length / 18), background: cor }} />

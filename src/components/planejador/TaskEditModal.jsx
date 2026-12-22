@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Icon } from '../ui/Icon'
+import { CampoTitulo } from '../ui/CampoTitulo'
 import { Solar } from '../ui/Solar'
 import { onda } from '../ui/FundoVivo'
 import { useApp } from '../../context/AppContext'
@@ -23,6 +24,7 @@ export function TaskEditModal({ isOpen, onClose, execucao, projetos, onSaveThis,
   const [empresaId, setEmpresaId] = useState('')
   const [tipoId, setTipoId] = useState('')
   const [titulo, setTitulo] = useState('')
+  const [detalhes, setDetalhes] = useState('')
   const [projetoId, setProjetoId] = useState('')
   const [respId, setRespId] = useState('')
   const [data, setData] = useState('')
@@ -37,6 +39,7 @@ export function TaskEditModal({ isOpen, onClose, execucao, projetos, onSaveThis,
   const timer = useRef(null)
 
   const tmpl = execucao?.tarefas_template || {}
+  const temDetalhes = tmpl.observacao !== undefined
   const isRecorrente = tmpl.recorrencia_tipo && tmpl.recorrencia_tipo !== 'nenhuma'
 
   useEffect(() => {
@@ -45,6 +48,7 @@ export function TaskEditModal({ isOpen, onClose, execucao, projetos, onSaveThis,
       setEmpresaId(execucao.empresa_id || tmpl.empresa_id || '')
       setTipoId(tmpl.tipo_atividade_id || '')
       setTitulo(tmpl.titulo || '')
+      setDetalhes(tmpl.observacao || '')
       setProjetoId(execucao.projeto_id || tmpl.projeto_id || '')
       setRespId(execucao.usuario_id || '')
       setData(execucao.data || '')
@@ -74,6 +78,8 @@ export function TaskEditModal({ isOpen, onClose, execucao, projetos, onSaveThis,
   const mudancas = () => ({
     empresa_id: empresaId || null, tipo_atividade_id: tipoId || null, titulo: titulo.trim(),
     projeto_id: projetoId || null, usuario_id: respId || user.id, data, recorrencia_tipo: recorrenciaTipo, status,
+    // só vai se a pessoa mexeu, para nunca apagar uma anotação feita ao concluir
+    ...(temDetalhes && detalhes.trim() !== (tmpl.observacao || '').trim() ? { observacao: detalhes.trim() || null } : {}),
   })
 
   async function rodar(fn) {
@@ -157,8 +163,9 @@ export function TaskEditModal({ isOpen, onClose, execucao, projetos, onSaveThis,
             {tela === 'editar' && (
               <div className={`${styles.palco} ${styles.passo} ${styles.daDireita}`}>
                 <div className={styles.campoTitulo}>
-                  <input value={titulo} onChange={e => { setTitulo(e.target.value); setError('') }} aria-label="O que precisa ser feito" maxLength={200} className={styles.tituloEd} />
+                  <CampoTitulo value={titulo} onChange={e => { setTitulo(e.target.value); setError('') }} aria-label="O que precisa ser feito" maxLength={200} className={styles.tituloEd} />
                 </div>
+                {temDetalhes && <CampoTitulo linhas={1} className={styles.detalhes} value={detalhes} onChange={e => setDetalhes(e.target.value)} placeholder="Detalhes, links ou observações (opcional)" aria-label="Detalhes" />}
 
                 <div className={styles.segmento} style={{ gridTemplateColumns: 'repeat(4, 1fr)' }} role="radiogroup" aria-label="Situação">
                   {STATUS.map(([v, r]) => (
@@ -212,7 +219,7 @@ export function TaskEditModal({ isOpen, onClose, execucao, projetos, onSaveThis,
               <div className={`${styles.palco} ${styles.passo} ${styles.daDireita}`}>
                 <div className={styles.opcoesGrandes}>
                   <button type="button" disabled={loading} onClick={() => rodar(() => onSaveThis(execucao.id, execucao.template_id, pendentes))}>
-                    <b>Só esta</b><span>Muda apenas {curta(execucao.data)}</span><Icon name="dir" size={18} />
+                    <b>Só esta</b><span>{pendentes && (pendentes.titulo !== (tmpl.titulo || '') || 'observacao' in pendentes || (pendentes.tipo_atividade_id || '') !== (tmpl.tipo_atividade_id || '') || pendentes.recorrencia_tipo !== tmpl.recorrencia_tipo) ? 'Nome, detalhes, tipo e repetição só mudam em todas' : `Muda apenas ${curta(execucao.data)}`}</span><Icon name="dir" size={18} />
                   </button>
                   <button type="button" disabled={loading} onClick={() => rodar(() => onSaveAll(execucao.template_id, pendentes))}>
                     <b>Esta e as próximas</b><span>Todas as repetições daqui para frente</span><Icon name="dir" size={18} />

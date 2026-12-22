@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../hooks/useToast'
 import { Toast } from '../components/ui/Toast'
 import { Icon } from '../components/ui/Icon'
+import { CampoTitulo } from '../components/ui/CampoTitulo'
 import { Solar } from '../components/ui/Solar'
 import { Janela } from '../components/ui/Janela'
 import { Cupom } from '../components/ui/Cupom'
@@ -76,7 +77,7 @@ function Editor({ alvo, onClose, onSalvar, onRemover }) {
         {erro && <p className={base.erro}>{erro}</p>}
       </> : <>
         <div className={base.campoTitulo}>
-          <input ref={campo} value={nome} onChange={e => { setNome(e.target.value); setErro('') }} maxLength={60} aria-label="Nome"
+          <CampoTitulo campo={campo} value={nome} onChange={e => { setNome(e.target.value); setErro('') }} maxLength={60} aria-label="Nome"
             placeholder={ehTipo ? 'Ex.: Visita' : 'Ex.: Filial Norte'} className={s.campo}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); salvar() } }} />
           <span className={base.risco} style={{ '--w': Math.min(1, nome.length / 16), background: cor }} />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Janela } from '../ui/Janela'
 import { Icon } from '../ui/Icon'
+import { CampoTitulo } from '../ui/CampoTitulo'
 import { Solar } from '../ui/Solar'
 import { onda, festa } from '../ui/FundoVivo'
 import { COLORS } from '../../utils/stringUtils'
@@ -150,12 +151,12 @@ export function ProjetoJanela({ isOpen, onClose, empresas, empresaPadrao, onSave
 
       {atual === 'oque' && <>
         <div className={base.campoTitulo} key={'t' + tremer} data-tremer={!!erro}>
-          <input ref={campo} value={nome} onChange={e => { setNome(e.target.value); setErro('') }} maxLength={120} aria-label="Nome do projeto"
+          <CampoTitulo campo={campo} value={nome} onChange={e => { setNome(e.target.value); setErro('') }} maxLength={120} aria-label="Nome do projeto"
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); avancar() } }} />
           {!nome && <span className={base.exemplo} key={exemplo} aria-hidden="true">{EXEMPLOS[exemplo]}</span>}
           <span className={base.risco} style={{ '--w': Math.min(1, nome.length / 28) }} />
         </div>
-        <textarea className={base.detalhes} value={desc} onChange={e => setDesc(e.target.value)} rows={3}
+        <CampoTitulo linhas={3} className={base.detalhes} value={desc} onChange={e => setDesc(e.target.value)}
           placeholder="Qual é o objetivo do projeto? (opcional)" aria-label="Descrição" />
         {isEdit && onExcluir && (
           <div className={base.zona}>
