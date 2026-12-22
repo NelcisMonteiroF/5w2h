@@ -7,7 +7,7 @@ const n = (q, um, varios) => `${q} ${q === 1 ? um : varios}`
 
 // "22 dez", ou "31 dez 2027" quando não é deste ano (ou quando pedir o ano)
 export function dataCurta(d, comAno = d.slice(0, 4) !== todayStr().slice(0, 4)) {
-  return ler(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(comAno ? { year: 'numeric' } : {}) }).replace(/\.| de/g, '')
+  return ler(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(comAno ? { year: 'numeric' } : {}) }).replace(/\.| de(?= )/g, '')
 }
 
 // Onde o projeto está no tempo: conta em dias inteiros, e só marca "hoje" entre o início e o prazo.
