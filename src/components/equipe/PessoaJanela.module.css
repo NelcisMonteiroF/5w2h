@@ -1,0 +1,34 @@
+/* Nova pessoa: usa as linhas e etapas da Nova tarefa; aqui só o que é próprio dela */
+.etapas.etapas { letter-spacing: normal; text-transform: none; }
+.etapas.etapas button { letter-spacing: normal; }
+.etapas.etapas svg { color: inherit; }
+.props.props { border-top: 0; margin-top: -6px; }
+.campo { width: 100%; min-width: 0; height: 28px; padding: 0; border: 0; border-radius: 0 !important; background: none; font-size: 16px; font-weight: 600; color: var(--ink); outline: none !important; caret-color: var(--brand); }
+.campo::placeholder { color: rgba(11,11,13,.36); font-weight: 500; }
+.campo[aria-invalid="true"] { color: var(--late); }
+.senha { font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+.comBotao { display: flex; align-items: center; gap: 14px; }
+.link { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--brand); font-size: 13.5px; font-weight: 600; white-space: nowrap; transition: color .2s; }
+.link:hover { color: var(--ink); }
+.comBotao .link { align-self: center; }
+
+.lista button { padding: 16px 4px; }
+.lista span { display: flex; flex-direction: column; gap: 3px; font-size: 14px; font-weight: 450; line-height: 1.4; color: var(--mute); }
+.lista b { font: 650 17px/1.2 var(--fd); letter-spacing: -.02em; color: var(--ink); }
+
+.cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.nota { margin: 0; font-size: 14px; line-height: 1.5; color: var(--mute); }
+.cab .link { padding-top: 0; line-height: 21px; }
+.empresas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.empresas span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.acesso { margin: 0; border-top: 1.5px solid var(--ink); }
+.acesso div { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; gap: 14px; padding: 13px 0; border-bottom: 1px solid rgba(11,11,13,.12); }
+.acesso dt { font-size: 11px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.acesso dd { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; user-select: all; }
+
+@media (max-width: 700px) {
+  .empresas { grid-template-columns: 1fr; }
+  .cab { flex-direction: column; gap: 8px; }
+  .acesso div { grid-template-columns: 1fr; gap: 4px; }
+}

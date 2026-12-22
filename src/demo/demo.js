@@ -230,7 +230,8 @@ export function instalarDemo(SB_URL) {
   const usuario = { id: 'u1', email: 'demo@planejador.local', role: 'authenticated' }
   window.fetch = async (url, opts = {}) => {
     const u = String(url)
-    if (!demoLigado() || !SB_URL || !u.startsWith(SB_URL)) return original(url, opts)
+    // na versão da Ozy o endereço é o do próprio site (SB_URL vazio)
+    if (!demoLigado() || SB_URL == null || !u.startsWith(SB_URL || '/')) return original(url, opts)
     const caminho = u.slice(SB_URL.length)
     const metodo = (opts.method || 'GET').toUpperCase()
     let corpo = null

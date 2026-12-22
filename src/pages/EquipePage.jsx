@@ -6,12 +6,16 @@ import { useToast } from '../hooks/useToast'
 import { Cabecalho } from '../components/layout/Cabecalho'
 import { Icon } from '../components/ui/Icon'
 import { initials } from '../utils/stringUtils'
-import { UsuarioModal } from '../components/equipe/UsuarioModal'
+import { UsuarioModal as UsuarioModalSimples } from '../components/equipe/UsuarioModal'
+import { PessoaJanela } from '../components/equipe/PessoaJanela'
 import { Toast } from '../components/ui/Toast'
 import { Spinner } from '../components/ui/Spinner'
 import { Button } from '../components/ui/Button'
 import { createUsuario } from '../services/usuarioService'
-import { canManage } from '../utils/calcUtils'
+import { canManage, canAdmin } from '../utils/calcUtils'
+
+const OZY = !!import.meta.env.VITE_OZY
+const UsuarioModal = OZY ? PessoaJanela : UsuarioModalSimples
 
 export function EquipePage() {
   const { token, profile } = useAuth()
@@ -28,7 +32,7 @@ export function EquipePage() {
   async function handleSave(data) {
     await createUsuario({ ...data, grupo_id: profile.grupo_id }, token)
     await refreshUsuarios()
-    showToast('Pessoa cadastrada', true)
+    if (!OZY) showToast('Pessoa cadastrada', true)
   }
 
   const PAPEL = { superadmin: 'Superadmin', admin: 'Administrador', gestor: 'Gestor', colaborador: 'Colaborador' }
@@ -55,7 +59,7 @@ export function EquipePage() {
         )
       }
 
-      <UsuarioModal isOpen={usuarioModal.isOpen} onClose={usuarioModal.close} empresas={empresas} onSave={handleSave} />
+      <UsuarioModal isOpen={usuarioModal.isOpen} onClose={usuarioModal.close} empresas={empresas} usuarios={usuarios} podeAdmin={canAdmin(profile?.role)} onSave={handleSave} />
       <Toast {...toast} />
     </main>
   )

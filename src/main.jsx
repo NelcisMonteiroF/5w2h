@@ -24,7 +24,7 @@ async function iniciar() {
       demo.entrarNaDemo()
       history.replaceState(null, '', '/planejador')
     }
-    demo.instalarDemo(import.meta.env.VITE_SUPABASE_URL)
+    demo.instalarDemo(import.meta.env.VITE_OZY ? '' : import.meta.env.VITE_SUPABASE_URL)
   }
   createRoot(document.getElementById('root')).render(
     <StrictMode>
