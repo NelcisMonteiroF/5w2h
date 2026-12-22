@@ -41,7 +41,13 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
   const empresa = empresas.find(e => e.id === selectedEmpresa)
   const naoLidas = (notificacoes || []).filter(n => !n.lida).length
 
-  useEffect(() => { refreshNotificacoes?.() }, []) // eslint-disable-line
+  useEffect(() => {
+    const buscar = () => { if (!document.hidden) refreshNotificacoes?.()?.catch(() => {}) }
+    buscar()
+    if (!import.meta.env.VITE_OZY) return
+    const t = setInterval(buscar, 60000)
+    return () => clearInterval(t)
+  }, [refreshNotificacoes])
 
   return (
     <>
