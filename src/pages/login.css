@@ -97,7 +97,8 @@
 .gate-duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(7px, 1.1vh, 11px); }
 
 /* planos: três cartões lado a lado */
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-height: 760px) { .gate-panel:has(.gate-cupom) .plan-info { display: none; } }
 .plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: clamp(11px, 1.8vh, 15px) 13px clamp(10px, 1.6vh, 13px); border: 1.5px solid var(--edge); border-radius: 16px; background: #fff; text-align: left; cursor: pointer; font-family: Inter, system-ui, sans-serif; transition: border-color .15s; }
 .plan:hover { border-color: #b8c0cf; }
 .plan.on { border-color: var(--ink); }

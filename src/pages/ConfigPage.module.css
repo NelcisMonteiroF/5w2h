@@ -48,7 +48,8 @@
 @keyframes brotar { from { opacity: 0; transform: translateX(-8px); } }
 
 /* plano da conta */
-.planoSec .linhaTrilho { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.planoSec .linhaTrilho { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.planoCupom { width: min(100%, 380px); margin-top: 8px; }
 .planoUso { margin: 2px 0 12px; font-size: 13.5px; color: var(--ink-2); }
 .colAtual .estacao { background: var(--brand); color: #fff; font-size: 11px; }
 .planoCab { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 14px 0 0; }

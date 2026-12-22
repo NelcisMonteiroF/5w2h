@@ -1,0 +1,9 @@
+.cupom { margin-top: 10px; }
+.linha { display: flex; align-items: center; gap: 10px; height: 40px; border-bottom: 1.5px solid #cfd4dd; transition: border-color .2s; }
+.linha:focus-within { border-color: currentColor; }
+.linha input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: 600 14px Inter, system-ui, sans-serif; letter-spacing: .06em; }
+.linha input::placeholder { color: #788497; font-weight: 500; letter-spacing: 0; }
+.linha button { padding: 6px 0; border: 0; background: none; color: #026aea; font: 700 13.5px Inter, system-ui, sans-serif; cursor: pointer; }
+.linha button:disabled { opacity: .5; cursor: default; }
+.cupom p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; color: #475569; }
+.cupom p.erro { color: #c81e1e; }

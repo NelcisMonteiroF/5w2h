@@ -6,6 +6,7 @@ import { Toast } from '../components/ui/Toast'
 import { Icon } from '../components/ui/Icon'
 import { Solar } from '../components/ui/Solar'
 import { Janela } from '../components/ui/Janela'
+import { Cupom } from '../components/ui/Cupom'
 import { sbFetch } from '../services/supabase'
 import { createTipo, deleteTipo, updateTipo } from '../services/tipoService'
 import { createEmpresa, updateEmpresa, deactivateEmpresa } from '../services/empresaService'
@@ -136,11 +137,12 @@ function Trilho({ rotulo, itens, uso, ramal, podeEditar, novoRotulo, onAbrir, on
   )
 }
 
-// Plano da conta (Planejador da Ozy): os três planos no trilho, assinatura e portal do Stripe
-const DESC = { essencial: '1 empresa, semana e tarefas', equipe: '3 empresas e projetos 5W2H', grupo: 'Empresas sem limite e metas' }
+// Plano da conta (Planejador da Ozy): teste grátis e Premium no trilho, assinatura e portal do Stripe
+const DESC = { teste: 'Tudo do Premium, sem cartão', grupo: 'Projetos 5W2H, metas e empresas sem limite' }
 function Plano({ token, isAdmin, showToast }) {
   const [p, setP] = useState(null)
   const [ocupado, setOcupado] = useState('')
+  const [cupom, setCupom] = useState('')
   const ler = () => sbFetch('/api/plano', {}, token).then(setP).catch(() => {})
 
   useEffect(() => {
@@ -157,7 +159,8 @@ function Plano({ token, isAdmin, showToast }) {
       n++
       const r = await sbFetch('/api/plano', {}, token).catch(() => null)
       if (r) setP(r)
-      if ((r && r.plano !== 'essencial') || n > 10) { clearInterval(t); if (r && r.plano !== 'essencial') showToast(`Plano ${r.planos.find(x => x.id === r.plano)?.nome} ativo`, true) }
+      const pago = r && r.plano !== 'essencial' && !r.teste
+      if (pago || n > 10) { clearInterval(t); if (pago) showToast('Premium ativo', true) }
     }, 2000)
     return () => clearInterval(t)
   }, []) // eslint-disable-line
@@ -174,17 +177,19 @@ function Plano({ token, isAdmin, showToast }) {
   }
 
   if (!p) return null
-  const atual = p.plano
+  const semPlano = p.plano === 'essencial'
+  const atual = semPlano ? '' : p.teste ? 'teste' : 'grupo'
+  const nomeAtual = semPlano ? (p.status && p.status !== 'teste' ? 'Assinatura encerrada' : 'Teste encerrado') : p.teste ? 'Teste grátis' : 'Premium'
   const dataFim = p.ate ? new Date(p.ate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) : null
   const lim = x => x == null ? 'sem limite' : x
-  const planoAtual = p.planos.find(x => x.id === atual)
+  const limites = p.limites || {}
 
   return (
     <section className={`${s.secao} ${s.planoSec}`}>
-      <span className={s.kicker}>Plano <em>· {planoAtual?.nome}</em></span>
+      <span className={s.kicker}>Plano <em>· {nomeAtual}</em></span>
       <p className={s.planoUso}>
-        {p.uso.pessoas} de {lim(planoAtual?.pessoas)} pessoas · {p.uso.empresas} de {lim(planoAtual?.empresas)} {planoAtual?.empresas === 1 ? 'empresa' : 'empresas'}
-        {atual !== 'essencial' && dataFim && <> · {p.status === 'canceling' ? `termina em ${dataFim}` : `renova em ${dataFim}`}</>}
+        {p.uso.pessoas} de {lim(limites.pessoas)} pessoas · {p.uso.empresas} de {lim(limites.empresas)} {limites.empresas === 1 ? 'empresa' : 'empresas'}
+        {!semPlano && dataFim && <> · {p.teste || p.status === 'canceling' ? `termina em ${dataFim}` : `renova em ${dataFim}`}</>}
       </p>
       <div className={s.linhaTrilho}>
         {p.planos.map((x, i) => {
@@ -194,17 +199,16 @@ function Plano({ token, isAdmin, showToast }) {
               <div className={s.trilho} aria-hidden="true"><span className={s.trecho}><i /></span><span className={s.estacao}>{meu && <Icon name="check" size={11} />}</span></div>
               <div className={s.planoCab}>
                 <b>{x.nome}</b>
-                <span className={s.preco}>{x.preco ? <>R$ {x.preco}<small>/mês</small></> : 'Grátis'}</span>
-                <span className={s.conta}>{x.pessoas ? `até ${x.pessoas} pessoas` : 'pessoas sem limite'}</span>
+                <span className={s.preco}>{x.preco ? <>R$ {x.preco}<small>/mês</small></> : <>{p.testeDias} dias</>}</span>
+                <span className={s.conta}>{x.id === 'teste' ? 'uma vez por conta' : 'pessoas sem limite'}</span>
                 <span className={s.planoDesc}>{DESC[x.id]}</span>
                 {isAdmin && (meu ? (
-                  p.portal ? <button type="button" className={s.planoBtn} onClick={() => ir('/api/portal', null, 'portal')} disabled={!!ocupado}>{ocupado === 'portal' ? 'Abrindo…' : 'Gerenciar assinatura'}</button>
+                  p.assinatura ? <button type="button" className={s.planoBtn} onClick={() => ir('/api/portal', null, 'portal')} disabled={!!ocupado}>{ocupado === 'portal' ? 'Abrindo…' : 'Gerenciar assinatura'}</button>
                     : <span className={s.planoSeu}>Seu plano</span>
-                ) : x.id !== 'essencial' ? (
-                  <button type="button" className={s.planoBtn} onClick={() => ir('/api/assinar', { plano: x.id }, x.id)} disabled={!!ocupado}>{ocupado === x.id ? 'Abrindo…' : p.assinatura ? `Mudar para ${x.nome}` : `Assinar ${x.nome}`}</button>
-                ) : p.assinatura ? (
-                  <button type="button" className={s.planoBtn} onClick={() => ir('/api/portal', null, 'portal')} disabled={!!ocupado}>Cancelar assinatura</button>
-                ) : null)}
+                ) : x.id === 'grupo' ? <>
+                  <Cupom className={s.planoCupom} valor={cupom} onChange={setCupom} />
+                  <button type="button" className={s.planoBtn} onClick={() => ir('/api/assinar', { plano: x.id, cupom }, x.id)} disabled={!!ocupado}>{ocupado === x.id ? 'Abrindo…' : `Assinar ${x.nome}`}</button>
+                </> : <span className={s.conta}>Já usado</span>)}
               </div>
             </div>
           )

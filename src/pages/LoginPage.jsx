@@ -4,13 +4,13 @@ import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import { EntrarGoogle } from '../components/auth/EntrarGoogle'
 import { ligarFundoLogin } from '../components/auth/fundoLogin'
+import { Cupom } from '../components/ui/Cupom'
 import './login.css'
 
-// Planos do Planejador: pensados por tamanho de equipe e quantidade de empresas do grupo
+// Só duas opções: o teste grátis de 30 dias (completo, sem cartão) e o Premium
 const PLANOS = [
-  { id: 'essencial', nome: 'Essencial', preco: 0, lim: 'Até 3 pessoas', info: '1 empresa, semana e tarefas', curta: 'Grátis para sempre', cta: 'Criar conta grátis' },
-  { id: 'equipe', nome: 'Equipe', preco: 59, lim: 'Até 15 pessoas', info: '3 empresas e projetos 5W2H', curta: 'R$ 59/mês, cancele quando quiser', cta: 'Assinar Equipe' },
-  { id: 'grupo', nome: 'Grupo', preco: 149, lim: 'Sem limite', info: 'Empresas sem limite e metas nos projetos', curta: 'R$ 149/mês, cancele quando quiser', cta: 'Assinar Grupo' },
+  { id: 'teste', nome: 'Teste grátis', preco: 0, lim: 'Tudo do Premium', info: 'Sem cartão. No fim, você decide se assina', curta: '30 dias, sem cartão', cta: 'Começar teste grátis' },
+  { id: 'grupo', nome: 'Premium', preco: 149, lim: 'Pessoas e empresas sem limite', info: 'A cobrança começa hoje, cancele quando quiser', curta: 'Cancele quando quiser', cta: 'Assinar Premium' },
 ]
 
 // Tela de entrada no mesmo padrão dos outros sistemas (Vinci, Ozy Assina, Cine Studio).
@@ -21,7 +21,8 @@ export function LoginPage() {
   const arte = useRef(null)
   const OZY = !!import.meta.env.VITE_OZY
   const [aba, setAba] = useState(OZY ? 'criar' : 'entrar')
-  const [plano, setPlano] = useState('essencial')
+  const [plano, setPlano] = useState('teste')
+  const [cupom, setCupom] = useState('')
   const [empresa, setEmpresa] = useState('')
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
@@ -65,7 +66,7 @@ export function LoginPage() {
       const r = await fetch('/api/conta', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome: nome.trim(), empresa: empresa.trim(), email: email.trim(), senha: password, plano }),
+        body: JSON.stringify({ nome: nome.trim(), empresa: empresa.trim(), email: email.trim(), senha: password, plano, cupom: plano === 'grupo' ? cupom : '' }),
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok || !j.access_token) throw new Error(j.error || 'Não foi possível criar a conta. Tente de novo.')
@@ -135,16 +136,17 @@ export function LoginPage() {
                     {PLANOS.map(x => (
                       <button key={x.id} type="button" role="radio" aria-checked={plano === x.id} className={`plan${plano === x.id ? ' on' : ''}`} onClick={() => setPlano(x.id)}>
                         <b>{x.nome}</b>
-                        <span className="price">{x.preco ? <><span className="cur">R$</span>{x.preco}<small>/mês</small></> : 'Grátis'}</span>
+                        <span className="price">{x.preco ? <><span className="cur">R$</span>{x.preco}<small>/mês</small></> : '30 dias'}</span>
                         <span className="lim">{x.lim}</span>
                       </button>
                     ))}
                   </div>
                   <p className="plan-info" key={plano}>
                     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    <span className="lg">{p.info} · {p.preco ? `R$ ${p.preco}/mês, cancele quando quiser` : 'grátis para sempre'}</span>
+                    <span className="lg">{p.info}</span>
                     <span className="sh">{p.curta}</span>
                   </p>
+                  {plano === 'grupo' && <Cupom className="gate-cupom" valor={cupom} onChange={setCupom} />}
                   <div className="gate-fields">
                     <div className="gate-duo">
                       <label className="gate-field">
