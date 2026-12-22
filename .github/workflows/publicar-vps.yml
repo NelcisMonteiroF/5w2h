@@ -57,8 +57,15 @@ jobs:
         run: |
           TOKEN=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=planejador-ozy-publicar" | jq -r .value)
-          curl -fsS --max-time 600 -X POST \
-            -H "Authorization: Bearer $TOKEN" \
-            -H "Content-Type: application/gzip" \
-            --data-binary @planejador.tgz \
-            https://planejador-api.187-41-103-27.sslip.io/__publicar
+          # Direto ao servidor; se a rota do GitHub até ele cair, pelo Cloudflare (mesmo receptor e mesma conferência).
+          for DESTINO in https://planejador-api.187-41-103-27.sslip.io https://planejador.ozycompany.com.br; do
+            CODIGO=0
+            curl -fsS --connect-timeout 10 --max-time 300 -X POST \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Content-Type: application/gzip" \
+              --data-binary @planejador.tgz \
+              "$DESTINO/__publicar" || CODIGO=$?
+            [ "$CODIGO" = 0 ] && exit 0
+            echo "não foi por $DESTINO (curl $CODIGO)"
+          done
+          exit 1
