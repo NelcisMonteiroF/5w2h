@@ -18,7 +18,7 @@ import {
   updatePq, deletePq, updateOq, deleteOq,
 } from '../services/projetoService'
 import { syncComoToCalendar, syncComoStatusToCalendar } from '../services/tarefaService'
-import { calcPct, countAtrasadas, canManage, formatMetaValue } from '../utils/calcUtils'
+import { calcPct, countAtrasadas, podeProjeto, formatMetaValue } from '../utils/calcUtils'
 import { todayStr } from '../utils/dateUtils'
 import { dataCurta } from '../utils/prazoProjeto'
 import s from './ProjetoDetalhePage.module.css'
@@ -217,7 +217,7 @@ export function ProjetoDetalhePage({ projetoId, onBack }) {
   const pct = calcPct(comos)
   const feitas = comos.filter(c => c.status === 'concluido').length
   const atrasadas = countAtrasadas(comos)
-  const canEdit = canManage(profile?.role)
+  const canEdit = podeProjeto(profile, projeto)
   const dias = projeto.data_fim ? Math.round((lerData(projeto.data_fim) - lerData(todayStr())) / 864e5) : null
 
   return (

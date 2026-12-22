@@ -29,6 +29,11 @@ export function canManage(role) {
   return ['superadmin', 'admin', 'gestor'].includes(role)
 }
 
+// projeto que a pessoa pode mudar: quem gere muda todos; na versão da Ozy, quem criou muda o seu
+export function podeProjeto(profile, projeto) {
+  return canManage(profile?.role) || (!!import.meta.env.VITE_OZY && !!projeto && !!profile?.id && projeto.criado_por === profile.id)
+}
+
 export function canAdmin(role) {
   return ['superadmin', 'admin'].includes(role)
 }

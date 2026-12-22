@@ -15,7 +15,7 @@ import {
   getProjetos, createProjeto, createMeta, updateProjeto, deleteProjeto,
   updateMeta, deleteMeta, getComosByProjeto, getMetas,
 } from '../services/projetoService'
-import { canManage } from '../utils/calcUtils'
+import { canManage, podeProjeto } from '../utils/calcUtils'
 import { Solar } from '../components/ui/Solar'
 import { ListaSuspensa } from '../components/ui/ListaSuspensa'
 import { Icon } from '../components/ui/Icon'
@@ -165,7 +165,7 @@ export function ProjetosPage({ onOpenProjeto }) {
               <span className={`sel-seta${aberta ? ' on' : ''}`}><Icon name="baixo" size={14} /></span>
             </>}
           />
-          {canManage(profile?.role) && (
+          {(OZY || canManage(profile?.role)) && (
             <button type="button" className="nova-link" onClick={novoModal.open}><Icon name="mais" size={16} />Novo projeto</button>
           )}
         </div>
@@ -184,9 +184,9 @@ export function ProjetosPage({ onOpenProjeto }) {
                 comos={projetoData[p.id]?.comos || []}
                 metas={projetoData[p.id]?.metas || []}
                 onClick={() => onOpenProjeto(p.id)}
-                onEditar={canManage(profile?.role) ? () => openEdit(p) : null}
-                onCompartilhar={OZY && canManage(profile?.role) ? () => setCompartilhar(p) : null}
-                onExcluir={OZY && canManage(profile?.role) ? () => setExcluir(p) : null}
+                onEditar={podeProjeto(profile, p) ? () => openEdit(p) : null}
+                onCompartilhar={OZY && podeProjeto(profile, p) ? () => setCompartilhar(p) : null}
+                onExcluir={OZY && podeProjeto(profile, p) ? () => setExcluir(p) : null}
               />
             ))}
           </div>
