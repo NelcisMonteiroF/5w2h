@@ -10,6 +10,15 @@ export async function createProjeto(body, token) {
   return Array.isArray(data) ? data[0] : data
 }
 
+// Metas e plano (por quê, o quê, como) saem junto pelo banco; as tarefas da semana ficam, sem projeto
+export async function deleteProjeto(id, token) {
+  const r = await sbFetch(`/rest/v1/projetos?id=eq.${id}`, { method: 'DELETE' }, token)
+  if (Array.isArray(r) && !r.length) throw new Error('Não foi possível excluir este projeto.')
+  try {
+    await sbFetch(`/rest/v1/tarefas_execucao?projeto_id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ projeto_id: null }) }, token)
+  } catch {}
+}
+
 export async function createMeta(body, token) {
   await sbFetch('/rest/v1/metas', { method: 'POST', body: JSON.stringify(body) }, token)
 }

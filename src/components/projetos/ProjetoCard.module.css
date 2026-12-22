@@ -40,7 +40,9 @@
 .feito .num b { color: var(--brand); }
 .num span { color: var(--mute); font-size: 12.5px; white-space: nowrap; }
 
-.editar { grid-area: ed; justify-self: end; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(11,11,13,.2); border-radius: 12px 3px 12px 3px; background: none; color: var(--ink); opacity: .6; transition: opacity .2s, background .25s, color .25s, border-radius .45s var(--mola); }
+.botoes { grid-area: ed; justify-self: end; display: flex; flex-direction: column; gap: 8px; }
+.excluir:hover { background: var(--late) !important; border-color: var(--late) !important; }
+.editar { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(11,11,13,.2); border-radius: 12px 3px 12px 3px; background: none; color: var(--ink); opacity: .6; transition: opacity .2s, background .25s, color .25s, border-radius .45s var(--mola); }
 .linha:hover .editar { opacity: 1; }
 .editar:hover { background: var(--ink); color: #fff; border-color: var(--ink); border-radius: 3px 12px 3px 12px; }
 
@@ -53,6 +55,15 @@
 .metas b { font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .metas b small { color: var(--mute); font-weight: 500; font-size: 12px; }
 
+/* acabou de ser criado: traço azul passa pela linha e a primeira estação acende */
+.nova::after { content: ''; position: absolute; inset: 8px -16px; border-radius: 0 16px 4px 16px; background: rgba(2,106,234,.12); transform-origin: left; pointer-events: none; opacity: 0; animation: passar 3.4s var(--mola) .35s; }
+@keyframes passar { 0% { opacity: 1; transform: scaleX(0); } 20%, 70% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+.nova .est:first-child { animation: chegou 3.4s var(--mola) .5s; }
+@keyframes chegou { 0% { transform: scale(0) rotate(-90deg); } 14% { transform: scale(1.7); background: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 0 rgba(2,106,234,.5); } 34%, 75% { transform: scale(1.2); background: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 16px rgba(2,106,234,0); } 100% { transform: none; } }
+.nova .nome { animation: tingir 3.4s ease .35s; }
+@keyframes tingir { 0%, 100% { color: var(--ink); } 15%, 75% { color: var(--brand); } }
+@media (prefers-reduced-motion: reduce) { .nova::after, .nova .est:first-child, .nova .nome { animation: none; } .nova .nome { color: var(--brand); } }
+
 @media (max-width: 1100px) {
   .linha { grid-template-columns: minmax(0, 1fr) 130px 40px; grid-template-areas: "quem num ed" "trilho trilho trilho" "metas metas metas"; row-gap: 20px; }
 }
@@ -61,6 +72,7 @@
   .linha::before { display: none; }
   .num { flex-direction: row; align-items: baseline; justify-content: space-between; }
   .num b { font-size: 40px; }
-  .editar { opacity: 1; align-self: start; }
+  .editar { opacity: 1; }
+  .botoes { align-self: start; }
   .metas { grid-template-columns: 1fr; margin-top: 4px; }
 }

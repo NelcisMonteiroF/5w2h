@@ -1,5 +1,6 @@
 import { calcPct, countAtrasadas, formatMetaValue } from '../../utils/calcUtils'
 import { Icon } from '../ui/Icon'
+import { Solar } from '../ui/Solar'
 import styles from './ProjetoCard.module.css'
 
 const STATUS = { ativo: 'Ativo', pausado: 'Pausado', concluido: 'Concluído' }
@@ -7,7 +8,7 @@ const fmt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day
 const DIA = 86400000
 
 // Projeto = uma linha com o seu próprio trilho (início → prazo), marca de hoje e progresso.
-export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, ordem = 0 }) {
+export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, onExcluir, nova = false, ordem = 0 }) {
   const emp = projeto.empresas || null
   const pct = calcPct(comos)
   const total = comos.length
@@ -24,7 +25,7 @@ export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, ordem = 
     : dias === null ? 'Sem prazo' : dias < 0 ? `${-dias} dias além do prazo` : dias === 0 ? 'Vence hoje' : `${dias} dias restantes`
 
   return (
-    <article className={`${styles.linha} ${styles[estado]}`} style={{ '--o': ordem, '--p': pct / 100, '--t': tempo ?? 0 }}
+    <article className={`${styles.linha} ${styles[estado]}${nova ? ' ' + styles.nova : ''}`} data-nova={nova || undefined} style={{ '--o': ordem, '--p': pct / 100, '--t': tempo ?? 0 }}
       onClick={onClick} tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') onClick() }}>
 
       <div className={styles.quem}>
@@ -50,9 +51,16 @@ export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, ordem = 
       </div>
 
       {onEditar && (
+        <div className={styles.botoes}>
         <button type="button" className={styles.editar} onClick={e => { e.stopPropagation(); onEditar() }} aria-label={`Editar ${projeto.nome}`} title="Editar">
           <Icon name="editar" size={16} />
         </button>
+        {onExcluir && (
+          <button type="button" className={`${styles.editar} ${styles.excluir}`} onClick={e => { e.stopPropagation(); onExcluir() }} onKeyDown={e => e.stopPropagation()} aria-label={`Excluir ${projeto.nome}`} title="Excluir">
+            <Solar nome="trash-bin-trash-bold-duotone" size={17} />
+          </button>
+        )}
+        </div>
       )}
 
       {metas.length > 0 && (

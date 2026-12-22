@@ -1,0 +1,19 @@
+/* as etapas moram no cabeçalho da janela padrão, que escreve em maiúsculas espaçadas */
+.etapas { letter-spacing: 0; text-transform: none; }
+
+.metas { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+.metas li { display: flex; flex-direction: column; gap: 12px; padding: 14px 0 16px; border-bottom: 1px solid rgba(11,11,13,.14); animation: surge .4s cubic-bezier(.32,.72,0,1); }
+@keyframes surge { from { opacity: 0; transform: translateY(10px); } }
+.linha { display: flex; align-items: center; gap: 10px; }
+.linha input { flex: 1; min-width: 0; border: 0; padding: 0; background: none; font: 650 19px/1.3 var(--fd); letter-spacing: -.02em; color: var(--ink); outline: none; caret-color: var(--brand); }
+.linha input::placeholder { color: rgba(11,11,13,.3); }
+.linha button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 0; border-radius: 11px 3px 11px 3px; background: none; color: var(--mute); transition: background .2s, color .2s; }
+.linha button:hover { background: rgba(229,53,43,.08); color: var(--late); }
+.tipos { grid-template-columns: repeat(4, 1fr); }
+.valores { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 20px; }
+.valores label { display: flex; align-items: baseline; gap: 10px; border-bottom: 1.5px solid rgba(11,11,13,.16); padding-bottom: 5px; font-size: 13px; color: var(--mute); white-space: nowrap; transition: border-color .2s; }
+.valores label:focus-within { border-color: var(--brand); }
+.valores input { flex: 1; min-width: 0; width: 100%; border: 0; padding: 0; background: none; text-align: right; font: 650 18px var(--fd); color: var(--ink); outline: none; appearance: textfield; -moz-appearance: textfield; }
+.valores input::-webkit-inner-spin-button { display: none; }
+.mais { display: flex; align-items: center; gap: 7px; align-self: flex-start; border: 0; background: none; padding: 4px 0; font-size: 14.5px; font-weight: 600; color: var(--brand); transition: color .2s; }
+.mais:hover { color: var(--ink); }

@@ -8,7 +8,7 @@ import base from '../planejador/TarefaModal.module.css'
   fundo vivo, janela que muda de forma, placa colorida atrás, título palavra por palavra,
   cabeçalho e rodapé fixos, só o meio rola.
 */
-export function Janela({ aberto, onClose, forma, kicker, titulo, placa, children, acoes, travar = false }) {
+export function Janela({ aberto, onClose, forma, kicker, titulo, placa, children, acoes, cartaz, travar = false }) {
   const miolo = useRef(null)
   const [altura, setAltura] = useState(0)
 
@@ -32,6 +32,7 @@ export function Janela({ aberto, onClose, forma, kicker, titulo, placa, children
         <span className={base.placa} aria-hidden="true" style={placa ? { background: placa } : undefined} />
         <div className={base.casca} style={{ height: altura || undefined }} role="dialog" aria-modal="true" aria-label={titulo}>
           <div ref={miolo} className={base.miolo}>
+            {cartaz || <>
             <div className={base.topo}>
               <span className={base.kickerEd}>{kicker}</span>
               {!travar && <button type="button" className={base.fechar} onClick={onClose} aria-label="Fechar"><Icon name="fechar" size={18} /></button>}
@@ -41,6 +42,7 @@ export function Janela({ aberto, onClose, forma, kicker, titulo, placa, children
             </h2>
             <div className={`${base.palco} ${base.passo} ${base.daDireita}`} key={forma}>{children}</div>
             {acoes && <div className={base.acoes} style={Array.isArray(acoes) ? undefined : { gridTemplateColumns: '1fr' }}>{acoes}</div>}
+            </>}
           </div>
         </div>
       </div>

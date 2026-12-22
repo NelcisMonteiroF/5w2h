@@ -32,7 +32,7 @@ const TODOS_PASSOS = [
 ]
 
 /* ---------- calendário mensal ---------- */
-export function Calendario({ mes, setMes, estado, onDia }) {
+export function Calendario({ mes, setMes, estado, onDia, fimDeSemana = false }) {
   const primeiro = new Date(mes.getFullYear(), mes.getMonth(), 1)
   const inicio = somar(primeiro, -((primeiro.getDay() + 6) % 7))
   const celulas = Array.from({ length: 42 }, (_, i) => somar(inicio, i))
@@ -51,10 +51,10 @@ export function Calendario({ mes, setMes, estado, onDia }) {
         {celulas.map((d, i) => {
           const s = iso(d)
           const e = estado(s, d)
-          const cls = [styles.dia, d.getMonth() !== mes.getMonth() && styles.fora, !util(d) && styles.fds, s === hoje && styles.hoje,
+          const cls = [styles.dia, d.getMonth() !== mes.getMonth() && styles.fora, !util(d) && !fimDeSemana && styles.fds, s === hoje && styles.hoje,
             e === 'sel' && styles.marcado, e === 'faixa' && styles.faixa, e === 'ponta' && styles.ponta, e === 'eco' && styles.eco].filter(Boolean).join(' ')
           return (
-            <button key={s} type="button" className={cls} style={{ '--i': i }} disabled={!util(d)}
+            <button key={s} type="button" className={cls} style={{ '--i': i }} disabled={!fimDeSemana && !util(d)}
               aria-pressed={e === 'sel' || e === 'ponta'} aria-label={curta(s)} onClick={() => onDia(s)}>
               {d.getDate()}
             </button>
