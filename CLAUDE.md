@@ -32,7 +32,7 @@ abrir, o servidor volta sozinho para a anterior.
 
 Idioma "Trilho": a semana como linha do tempo, trechos coloridos por situação, tarefas como
 estações. Cantos assimétricos (`12px 3px 12px 3px`), animações com mola
-(`--mola: cubic-bezier(.32,.72,0,1)`), cor da marca `--brand: #026aea`. Escreva sempre nesse azul: na versão da Ozy a montagem troca sozinha pelo vermelho #d10a1e (e o vermelho de atraso por âmbar), em `vite.config.js`. Janelas pelo componente
+(`--mola: cubic-bezier(.32,.72,0,1)`), cor da marca `--brand: #026aea`. O mesmo azul vale para as duas versões. Janelas pelo componente
 `src/components/ui/Janela.jsx` (cabeçalho e rodapé fixos, botões do rodapé do mesmo tamanho);
 listas de escolha pelo `Escolha` de `TarefaModal.jsx`, nunca `<select>` nativo; excluir sempre
 com confirmação de segurar o botão.
