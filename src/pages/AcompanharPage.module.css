@@ -1,0 +1,31 @@
+/* Página do cliente: mesmo idioma Trilho do projeto, só leitura */
+.pagina { max-width: 1080px; margin: 0 auto; padding: 0 28px 40px; }
+.topo { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 24px; flex-wrap: wrap; padding: 26px 0 14px; border-bottom: 1.5px solid var(--ink); }
+.topo b { font: 700 17px var(--fd); letter-spacing: -.02em; }
+.topo span { font-size: 13.5px; color: var(--mute); }
+.titulo { padding: 44px 0 22px; }
+.titulo h1 { margin: 10px 0 0; font: 700 clamp(32px, 5vw, 56px)/1.05 var(--fd); letter-spacing: -.045em; overflow-wrap: anywhere; text-wrap: balance; }
+.titulo p { margin: 14px 0 0; max-width: 680px; font-size: 17px; line-height: 1.5; color: var(--ink-2); white-space: pre-line; }
+.num, .data { display: inline; }
+.data { font: 300 34px/1 var(--fd) !important; letter-spacing: -.04em !important; color: var(--ink) !important; white-space: nowrap; }
+.cab { padding-right: 0; }
+.ativ > * { cursor: default; pointer-events: none; }
+.pe { display: flex; justify-content: space-between; gap: 6px 20px; flex-wrap: wrap; margin-top: 40px; padding-top: 14px; border-top: 1px solid rgba(11,11,13,.14); font-size: 12.5px; color: var(--mute); }
+
+.centro { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.porta { width: min(380px, 100%); display: flex; flex-direction: column; align-items: flex-start; }
+.porta h1 { margin: 12px 0 34px; font: 700 48px/1 var(--fd); letter-spacing: -.05em; }
+.porta h1 span { color: var(--mute-2); }
+.porta label { font-size: 13px; font-weight: 600; color: var(--mute); }
+.porta input { width: 100%; height: 46px; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; background: none; padding: 0; font: 500 20px var(--f); outline: none; transition: border-color .2s; }
+.porta input:focus { border-color: var(--brand); }
+.porta p { min-height: 20px; margin: 8px 0 18px; font-size: 13.5px; color: var(--late); }
+.porta .nota { margin: -14px 0 22px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+
+@media (max-width: 960px) {
+  .pagina { padding: 0 18px 28px; }
+  .topo { padding-top: 18px; }
+  .titulo { padding: 28px 0 18px; }
+  .titulo p { font-size: 16px; }
+  .data { font-size: 28px !important; }
+}

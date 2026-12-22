@@ -26,6 +26,12 @@ async function iniciar() {
     }
     demo.instalarDemo(import.meta.env.VITE_OZY ? '' : import.meta.env.VITE_SUPABASE_URL)
   }
+  // link do projeto para o cliente: página pública, sem conta (só na Ozy)
+  if (import.meta.env.VITE_OZY && location.pathname.startsWith('/acompanhar/')) {
+    const { AcompanharPage } = await import('./pages/AcompanharPage')
+    createRoot(document.getElementById('root')).render(<StrictMode><AcompanharPage /></StrictMode>)
+    return
+  }
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <BrowserRouter>

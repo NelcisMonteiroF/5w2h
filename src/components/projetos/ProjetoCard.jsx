@@ -8,7 +8,7 @@ const STATUS = { ativo: 'Ativo', pausado: 'Pausado', concluido: 'Concluído' }
 
 // Projeto = uma linha. O trilho mostra só o tempo (início → hoje → prazo); o que foi feito fica junto do percentual.
 // As datas ficam acima do trilho e o "hoje" abaixo, preso às pontas: um nunca cobre o outro.
-export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, onExcluir, nova = false, ordem = 0 }) {
+export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, onExcluir, onCompartilhar, nova = false, ordem = 0 }) {
   const emp = projeto.empresas || null
   const pct = calcPct(comos)
   const total = comos.length
@@ -46,6 +46,11 @@ export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, onExclui
 
       {onEditar && (
         <div className={styles.botoes}>
+        {onCompartilhar && (
+          <button type="button" className={styles.editar} onClick={e => { e.stopPropagation(); onCompartilhar() }} onKeyDown={e => e.stopPropagation()} aria-label={`Compartilhar ${projeto.nome}`} title="Compartilhar com o cliente">
+            <Icon name="compartilhar" size={16} />
+          </button>
+        )}
         <button type="button" className={styles.editar} onClick={e => { e.stopPropagation(); onEditar() }} aria-label={`Editar ${projeto.nome}`} title="Editar">
           <Icon name="editar" size={16} />
         </button>

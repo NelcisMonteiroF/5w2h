@@ -249,6 +249,23 @@ export function instalarDemo(SB_URL) {
       return json({ ok: true, usuario: novo })
     }
     if (caminho.startsWith('/rest/v1/')) return rest(caminho, metodo, corpo)
+    if (caminho.startsWith('/api/projeto/link')) {
+      const db = lerDb(), links = db.links || (db.links = {})
+      const l = links[corpo.projeto]
+      if (corpo.acao === 'salvar') links[corpo.projeto] = { codigo: l?.codigo || 'demo-' + corpo.projeto, para: corpo.para, mostra: corpo.mostra, senha: corpo.comSenha ? corpo.senha || l?.senha : '', visitas: 0 }
+      if (corpo.acao === 'desligar') delete links[corpo.projeto]
+      salvarDb(db)
+      const x = links[corpo.projeto]
+      return json({ link: x ? { ...x, senha: !!x.senha, url: `${location.origin}/acompanhar/${x.codigo}` } : null })
+    }
+    if (caminho.startsWith('/api/acompanhar')) {
+      const db = lerDb(), [pid, l] = Object.entries(db.links || {}).find(([, x]) => x.codigo === corpo.c) || []
+      if (!l) return json({ error: 'Link desligado.' }, 404)
+      if (l.senha && corpo.passe !== l.senha && corpo.senha !== l.senha) return json({ de: 'Empresa Demo', error: corpo.senha ? 'Senha incorreta.' : '' }, 401)
+      const p = db.projetos.find(x => x.id === pid), m = l.mostra
+      return json({ de: 'Empresa Demo', para: l.para, hoje: dia(0), passe: l.senha, projeto: { ...p, descricao: m.descricao ? p.descricao : null }, metas: m.metas ? db.metas.filter(x => x.projeto_id === pid) : [],
+        pqs: db.pq.filter(x => x.projeto_id === pid).map(x => ({ texto: x.texto, oqs: db.oq.filter(o => o.pq_id === x.id).map(o => ({ texto: o.texto, comos: db.como.filter(c => c.oq_id === o.id).map(c => ({ texto: c.texto, status: c.status, prazo: c.data_prazo, quem: m.quem ? db.usuarios.find(u => u.id === c.responsavel_id)?.nome : null })) })) })) })
+    }
     return json({ message: 'não suportado no modo demonstração' }, 400)
   }
 }

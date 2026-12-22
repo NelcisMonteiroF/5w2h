@@ -9,6 +9,7 @@ import { Icon } from '../components/ui/Icon'
 import { Solar } from '../components/ui/Solar'
 import { Janela } from '../components/ui/Janela'
 import { ConcluirJanela } from '../components/ui/ConcluirJanela'
+import { ProjetoCompartilhar } from '../components/projetos/ProjetoCompartilhar'
 import base from '../components/planejador/TarefaModal.module.css'
 import { lerData } from '../components/planejador/TarefaModal'
 import {
@@ -26,6 +27,7 @@ import s from './ProjetoDetalhePage.module.css'
   Projeto no idioma Trilho: o progresso é um trilho que se enche,
   cada "por que" desce num trilho vertical, os "o que" são estações e as atividades descem no ramal.
 */
+const OZY = !!import.meta.env.VITE_OZY
 const SEGURAR_MS = 1100
 const ROTULO = { pendente: 'A fazer', em_andamento: 'Fazendo', concluido: 'Feito', atrasado: 'Atrasado' }
 const dia = d => d ? dataCurta(d) : ''
@@ -149,6 +151,7 @@ export function ProjetoDetalhePage({ projetoId, onBack }) {
   const [remover, setRemover] = useState(null)
   const [concluir, setConcluir] = useState(null)
   const [segurando, setSegurando] = useState(false)
+  const [compartilhar, setCompartilhar] = useState(false)
   const timer = useRef(null)
 
   const load = useCallback(async () => {
@@ -225,6 +228,7 @@ export function ProjetoDetalhePage({ projetoId, onBack }) {
         <h1 className="titulo-p"><b>{projeto.nome}</b><span>{[emp?.nome, projeto.status && projeto.status !== 'ativo' ? projeto.status : null].filter(Boolean).join(' · ') || 'projeto'}</span></h1>
         {canEdit && (
           <div className="acoes-p">
+            {OZY && <button type="button" className="nova-link" onClick={() => setCompartilhar(true)}><Icon name="compartilhar" size={16} />Compartilhar</button>}
             <button type="button" className={s.nova} onClick={() => setNovoPq(true)}><Icon name="mais" size={16} />Novo “por que”</button>
           </div>
         )}
@@ -306,6 +310,8 @@ export function ProjetoDetalhePage({ projetoId, onBack }) {
         await syncComoStatusToCalendar(concluir.id, 'concluido', token)
         setComos(prev => prev.map(c => c.id === concluir.id ? { ...c, status: 'concluido' } : c))
       }} />
+
+      {OZY && <ProjetoCompartilhar projeto={compartilhar ? projeto : null} onClose={() => setCompartilhar(false)} />}
 
       <Toast {...toast} />
     </main>

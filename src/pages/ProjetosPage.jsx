@@ -7,6 +7,7 @@ import { ProjetoCard } from '../components/projetos/ProjetoCard'
 import { ProjetoModal as ProjetoModalSimples } from '../components/projetos/ProjetoModal'
 import { ProjetoJanela } from '../components/projetos/ProjetoJanela'
 import { ProjetoExcluir } from '../components/projetos/ProjetoExcluir'
+import { ProjetoCompartilhar } from '../components/projetos/ProjetoCompartilhar'
 import { Toast } from '../components/ui/Toast'
 import { Spinner } from '../components/ui/Spinner'
 import { Button } from '../components/ui/Button'
@@ -115,6 +116,7 @@ export function ProjetosPage({ onOpenProjeto }) {
   }
 
   const [excluir, setExcluir] = useState(null)
+  const [compartilhar, setCompartilhar] = useState(null)
   async function handleExcluir(id) {
     await deleteProjeto(id, token)
     await load()
@@ -183,6 +185,7 @@ export function ProjetosPage({ onOpenProjeto }) {
                 metas={projetoData[p.id]?.metas || []}
                 onClick={() => onOpenProjeto(p.id)}
                 onEditar={canManage(profile?.role) ? () => openEdit(p) : null}
+                onCompartilhar={OZY && canManage(profile?.role) ? () => setCompartilhar(p) : null}
                 onExcluir={OZY && canManage(profile?.role) ? () => setExcluir(p) : null}
               />
             ))}
@@ -213,6 +216,8 @@ export function ProjetosPage({ onOpenProjeto }) {
         <ProjetoExcluir projeto={excluir} atividades={projetoData[excluir?.id]?.comos.length} metas={projetoData[excluir?.id]?.metas.length}
           onClose={() => setExcluir(null)} onExcluir={handleExcluir} />
       )}
+
+      {OZY && <ProjetoCompartilhar projeto={compartilhar} onClose={() => setCompartilhar(null)} />}
 
       <Toast {...toast} />
     </main>

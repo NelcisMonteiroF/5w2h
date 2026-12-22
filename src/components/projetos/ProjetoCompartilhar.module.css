@@ -1,0 +1,25 @@
+.rot { display: block; margin-top: 4px; font-size: 11px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.campo { border-bottom: 1.5px solid var(--ink); margin: -6px 0 6px; transition: border-color .2s; }
+.campo:focus-within { border-color: var(--brand); }
+.campo input, .campo textarea { display: block; width: 100%; min-width: 0; padding: 6px 0; border: 0; border-radius: 0; background: none; resize: none; overflow: hidden; font: 600 19px/1.35 var(--fd); letter-spacing: -.02em; color: var(--ink); outline: none !important; }
+.campo ::placeholder { color: var(--mute-2); }
+.senha { display: flex; align-items: center; gap: 16px; margin-top: 0; }
+.senha button { flex: none; border: 0; background: none; padding: 6px 0; font-size: 13.5px; font-weight: 650; color: var(--brand); }
+
+.ve { list-style: none; margin: -6px 0 0; padding: 0; border-top: 1px solid rgba(11,11,13,.12); }
+.ve button { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0; border: 0; border-bottom: 1px dotted rgba(11,11,13,.22); background: none; text-align: left; color: var(--ink); }
+.ve i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 7px 2px 7px 2px; color: transparent; box-shadow: inset 0 0 0 1.5px rgba(11,11,13,.3); transition: background .2s, box-shadow .2s, color .2s, border-radius .35s var(--mola); }
+.ve [aria-checked="true"] i { background: var(--brand); box-shadow: none; color: #fff; border-radius: 2px 7px 2px 7px; }
+.ve b { font-size: 15px; font-weight: 600; }
+.ve small { justify-self: end; text-align: right; font-size: 13px; color: var(--mute); }
+
+.link { padding: 14px 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid rgba(11,11,13,.14); }
+.link output { display: block; font: 600 16px/1.4 var(--f); overflow-wrap: anywhere; user-select: all; }
+.nota { margin: 0; font-size: 14px; line-height: 1.5; color: var(--mute); }
+.nota b { color: var(--ink); user-select: all; }
+.linhas { border-top: 1px solid rgba(11,11,13,.12); }
+.linhas button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 46px; padding: 0; border: 0; border-bottom: 1px solid rgba(11,11,13,.12); background: none; text-align: left; color: var(--ink); transition: color .2s, padding .35s var(--mola); }
+.linhas button:hover { color: var(--brand); padding-left: 8px; }
+.linhas b { font-size: 15px; font-weight: 600; }
+.linhas small { font-size: 13px; color: var(--mute); }
+.espera { display: grid; place-items: center; min-height: 220px; }

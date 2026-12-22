@@ -34,7 +34,7 @@
 .progFim { position: absolute; right: -4px; top: 0; display: grid; place-items: center; width: 34px; height: 34px; color: var(--mute); background: var(--page); }
 @keyframes desenhar { from { transform: scaleX(0); } }
 @keyframes chegar { from { left: 0; opacity: 0; } }
-@keyframes pulsar { 50% { box-shadow: 0 0 0 9px var(--page), 0 0 0 10.5px rgba(2,106,234,.3); } }
+@keyframes pulsar { 50% { box-shadow: 0 0 0 9px var(--page), 0 0 0 10.5px var(--pulso, rgba(2,106,234,.3)); } }
 
 /* metas */
 .metas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 26px 40px; margin-top: 30px; }
