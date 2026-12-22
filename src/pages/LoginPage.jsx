@@ -71,7 +71,7 @@ export function LoginPage() {
       const j = await r.json().catch(() => ({}))
       if (!r.ok || !j.access_token) throw new Error(j.error || 'Não foi possível criar a conta. Tente de novo.')
       await entrarComSessao(j)
-      if (j.pagamento) { location.href = j.pagamento; return }
+      if (j.pagamento) { window.top.location.href = j.pagamento; return }
       if (j.aviso) sessionStorage.setItem('planejador_aviso', j.aviso)
       await entrou()
     } catch (e) { setError(e.message); setLoading(false) }

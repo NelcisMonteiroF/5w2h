@@ -137,6 +137,10 @@ function Trilho({ rotulo, itens, uso, ramal, podeEditar, novoRotulo, onAbrir, on
   )
 }
 
+// no app Ozy o sistema roda dentro de um quadro, e o Stripe não abre em quadro: o pagamento usa a janela inteira
+const noAppOzy = () => window.top !== window
+function abrirPagamento(url) { window.top.location.href = url }
+
 // Plano da conta (Planejador da Ozy): teste grátis e Premium no trilho, assinatura e portal do Stripe
 const DESC = { teste: 'Tudo do Premium, sem cartão', grupo: 'Projetos 5W2H, metas e empresas sem limite' }
 function Plano({ token, isAdmin, showToast }) {
@@ -170,8 +174,8 @@ function Plano({ token, isAdmin, showToast }) {
   async function ir(caminho, corpo, chave) {
     setOcupado(chave)
     try {
-      const r = await sbFetch(caminho, { method: 'POST', body: JSON.stringify(corpo || {}) }, token)
-      if (r?.url) { location.href = r.url; return }
+      const r = await sbFetch(caminho, { method: 'POST', body: JSON.stringify({ ...corpo, app: noAppOzy() }) }, token)
+      if (r?.url) { abrirPagamento(r.url); return }
     } catch (e) { showToast(e?.message || 'Não foi possível abrir o pagamento agora.') }
     setOcupado('')
   }
