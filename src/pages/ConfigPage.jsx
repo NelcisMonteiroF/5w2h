@@ -176,6 +176,7 @@ function Plano({ token, isAdmin, showToast }) {
     try {
       const r = await sbFetch(caminho, { method: 'POST', body: JSON.stringify({ ...corpo, app: noAppOzy() }) }, token)
       if (r?.url) { abrirPagamento(r.url); return }
+      if (r?.gratis) { setCupom(''); await ler(); showToast('Premium ativo. Seu cupom cobre tudo.', true) }
     } catch (e) { showToast(e?.message || 'Não foi possível abrir o pagamento agora.') }
     setOcupado('')
   }
