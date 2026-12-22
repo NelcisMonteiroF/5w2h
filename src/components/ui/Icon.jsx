@@ -21,7 +21,7 @@ const P = {
   voltar: <path d="M19 12H5M11 6l-6 6 6 6" />,
   empresa: <><path d="M4 20V6.5L12 3l8 3.5V20" /><path d="M4 20h16M9 20v-5h6v5M8.5 9.5h1M14.5 9.5h1M8.5 12.5h1M14.5 12.5h1" /></>,
   pessoa: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5" /></>,
-  compartilhar: <><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8" /><path d="M5 12v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12" /></>,
+  compartilhar: <><circle cx="18" cy="5" r="2.8" /><circle cx="6" cy="12" r="2.8" /><circle cx="18" cy="19" r="2.8" /><path d="M8.5 10.6 15.5 6.4M8.5 13.4l7 4.2" /></>,
   filtro: <path d="M4 5h16l-6 7.5V19l-4 1.5v-8z" />,
   tag: <><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3-8.7 8.7z" /><path d="M8 8h.01" /></>,
 }
