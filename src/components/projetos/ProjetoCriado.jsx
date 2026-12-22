@@ -2,9 +2,10 @@ import { useEffect, useRef } from 'react'
 import { Icon } from '../ui/Icon'
 import { lerData, iso } from '../planejador/TarefaModal'
 import s from '../planejador/TarefaCriada.module.css'
+import { dataCurta } from '../../utils/prazoProjeto'
 
 const LASCAS = [[-64, -46, -80, 9], [-40, -78, 120, 7], [-12, -92, -40, 11], [20, -84, 90, 7], [48, -66, -120, 10], [70, -34, 60, 7], [-78, -14, 40, 6], [80, -6, -60, 6]]
-const curta = d => lerData(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace(/\.| de/g, '')
+const curta = d => dataCurta(d)
 
 /* Mesmo cartaz da tarefa criada; aqui o trilho é o do projeto: do início, passando pelo plano, até o prazo */
 export function ProjetoCriado({ projeto, empresa, metas, onAbrir, onVer }) {

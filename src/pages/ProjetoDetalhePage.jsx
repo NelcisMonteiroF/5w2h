@@ -19,6 +19,7 @@ import {
 import { syncComoToCalendar, syncComoStatusToCalendar } from '../services/tarefaService'
 import { calcPct, countAtrasadas, canManage, formatMetaValue } from '../utils/calcUtils'
 import { todayStr } from '../utils/dateUtils'
+import { dataCurta } from '../utils/prazoProjeto'
 import s from './ProjetoDetalhePage.module.css'
 
 /*
@@ -27,7 +28,7 @@ import s from './ProjetoDetalhePage.module.css'
 */
 const SEGURAR_MS = 1100
 const ROTULO = { pendente: 'A fazer', em_andamento: 'Fazendo', concluido: 'Feito', atrasado: 'Atrasado' }
-const dia = d => d ? lerData(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '') : ''
+const dia = d => d ? dataCurta(d) : ''
 
 function Escrever({ placeholder, inicial = '', onOk, onCancel, grande }) {
   const [t, setT] = useState(inicial)

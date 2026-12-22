@@ -1,11 +1,12 @@
 /* projeto = linha: quem · trilho do prazo · número · editar ; metas embaixo */
 .linha {
-  --cor: var(--brand);
+  --cor: var(--brand); --tempo: var(--ink);
   position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.3fr) 150px 40px; grid-template-areas: "quem trilho num ed" "metas metas metas metas";
   align-items: center; column-gap: 40px; padding: 26px 0; border-bottom: 1px solid rgba(11,11,13,.28); cursor: pointer;
   animation: entrar .7s var(--mola) both; animation-delay: calc(var(--o) * 90ms);
 }
-.atraso { --cor: var(--late); }
+.atraso { --cor: var(--late); --tempo: var(--late); }
+.feito { --tempo: var(--brand); }
 .linha::before { content: ''; position: absolute; left: -16px; top: 26px; bottom: 26px; width: 3px; border-radius: 3px 0 3px 0; background: var(--cor); transform: scaleY(0); transform-origin: top; transition: transform .5s var(--mola); }
 .linha:hover::before, .linha:focus-visible::before { transform: none; }
 .linha:hover .nome { color: var(--brand); }
@@ -23,21 +24,25 @@
 .datas { display: flex; justify-content: space-between; color: var(--mute); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .via { position: relative; height: 22px; display: flex; align-items: center; }
 .trecho { position: absolute; left: 10px; right: 10px; top: 8px; height: 6px; background: #e2e1dc; overflow: hidden; }
-.trecho i { position: absolute; inset: 0; background: var(--cor); transform-origin: left; transform: scaleX(var(--p)); animation: desenhar 1.1s var(--mola) both; animation-delay: calc(var(--o) * 90ms + 250ms); }
+.trecho i { position: absolute; inset: 0; background: var(--tempo); transform-origin: left; transform: scaleX(var(--t)); animation: desenhar 1.1s var(--mola) both; animation-delay: calc(var(--o) * 90ms + 250ms); }
 @keyframes desenhar { from { transform: scaleX(0); } }
 .est { position: relative; z-index: 1; width: 20px; height: 20px; border: 4px solid var(--ink); border-radius: 8px 2px 8px 2px; background: var(--page); }
 .fim { margin-left: auto; }
 .feito .est { border-color: var(--brand); background: var(--brand); }
-.hoje { position: absolute; z-index: 2; top: -6px; bottom: -6px; left: calc(10px + (100% - 20px) * var(--t)); width: 2px; background: var(--ink); animation: cair .6s var(--mola) both; animation-delay: calc(var(--o) * 90ms + 700ms); }
-.hoje em { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+/* a marca desce do trilho até o texto; na ponta, passa por trás da estação */
+.hoje { position: absolute; z-index: 0; top: 11px; bottom: -8px; margin-left: -1px; left: calc(10px + (100% - 20px) * var(--t)); width: 2px; background: var(--ink); animation: cair .6s var(--mola) both; animation-delay: calc(var(--o) * 90ms + 700ms); }
 @keyframes cair { from { opacity: 0; transform: translateY(-8px); } }
-.sit { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+/* acompanha o dia de hoje sem nunca sair das pontas do trilho */
+.sit { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--ink-2); }
+.sit span { position: relative; display: inline-block; max-width: 100%; left: calc(100% * var(--t)); transform: translateX(calc(-100% * var(--t))); }
+.sit em { margin-right: 8px; font-style: normal; font-weight: 700; color: var(--ink); }
 .atraso .sit { color: var(--late); }
 
 .num { grid-area: num; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
 .num b { font: 250 52px/.9 var(--fd); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
 .num b small { font-size: 22px; color: var(--mute); margin-left: 2px; font-weight: 400; }
 .feito .num b { color: var(--brand); }
+.feito_ { width: 100%; height: 4px; border-radius: 2px 0 2px 0; background: linear-gradient(var(--brand), var(--brand)) left / calc(100% * var(--p)) 100% no-repeat #e2e1dc; }
 .num span { color: var(--mute); font-size: 12.5px; white-space: nowrap; }
 
 .botoes { grid-area: ed; justify-self: end; display: flex; flex-direction: column; gap: 8px; }
@@ -47,10 +52,10 @@
 .editar:hover { background: var(--ink); color: #fff; border-color: var(--ink); border-radius: 3px 12px 3px 12px; }
 
 /* metas: linhas finas lado a lado */
-.metas { grid-area: metas; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 40px; margin-top: 20px; border-top: 1px solid rgba(11,11,13,.14); }
-.metas li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 12px 0 0; }
-.mNome { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
-.mBarra { height: 4px; background: #e2e1dc; border-radius: 2px 0 2px 0; overflow: hidden; }
+.metas { grid-area: metas; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px 40px; margin-top: 22px; }
+.metas li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px 14px; }
+.mNome { font-size: 13.5px; color: var(--ink-2); }
+.mBarra { grid-column: 1 / -1; height: 4px; background: #e2e1dc; border-radius: 2px 0 2px 0; overflow: hidden; }
 .mBarra i { display: block; height: 100%; background: var(--ink); border-radius: 2px 0 2px 0; transform-origin: left; transform: scaleX(var(--m)); animation: desenhar 1s var(--mola) both; animation-delay: calc(var(--o) * 90ms + 450ms); }
 .metas b { font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .metas b small { color: var(--mute); font-weight: 500; font-size: 12px; }
@@ -70,7 +75,8 @@
 @media (max-width: 960px) {
   .linha { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "quem ed" "trilho trilho" "num num" "metas metas"; column-gap: 12px; padding: 22px 0; }
   .linha::before { display: none; }
-  .num { flex-direction: row; align-items: baseline; justify-content: space-between; }
+  .num { flex-flow: row wrap; align-items: baseline; justify-content: space-between; }
+  .feito_ { order: 3; }
   .num b { font-size: 40px; }
   .editar { opacity: 1; }
   .botoes { align-self: start; }
