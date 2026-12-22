@@ -20,6 +20,8 @@
 .conjunto[data-forma="quando"]  { --lg: 680px; --r: 10px 44px 10px 44px; --p: translate(-16px, 16px); }
 .conjunto[data-forma="quem"]    { --lg: 500px; --r: 44px 44px 10px 44px; --p: translate(16px, -16px); }
 .conjunto[data-forma="onde"]    { --lg: 580px; --r: 10px 44px 44px 44px; --p: translate(-16px, -16px); }
+.conjunto[data-forma="criada"]  { --lg: 600px; --r: 44px 10px 44px 10px; --p: translate(16px, 16px); }
+.conjunto[data-forma="criada"] .placa { background: var(--ink); }
 .conjunto[data-forma="pronto"]  { --lg: 380px; --r: 52px 14px 52px 14px; --p: scale(1.06) rotate(-3deg); }
 
 /* topo: etapas + placar + fechar */

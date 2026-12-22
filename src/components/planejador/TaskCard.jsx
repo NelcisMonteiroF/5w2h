@@ -2,7 +2,7 @@ import { Icon } from '../ui/Icon'
 import styles from './TaskCard.module.css'
 
 // Linha no estilo Lembretes: círculo de concluir, título, detalhes discretos embaixo.
-export function TaskCard({ ordem = 0, execucao, usuarios, currentUserId, canSeeAll, onToggle, onOpen }) {
+export function TaskCard({ nova = false, ordem = 0, execucao, usuarios, currentUserId, canSeeAll, onToggle, onOpen }) {
   const tmpl = execucao.tarefas_template || {}
   const empresa = tmpl.empresas || null
   const proj = tmpl.projetos || null
@@ -16,7 +16,8 @@ export function TaskCard({ ordem = 0, execucao, usuarios, currentUserId, canSeeA
 
   return (
     <article
-      className={`${styles.task}${isDone ? ' ' + styles.done : ''}${isLate ? ' ' + styles.late : ''}`}
+      className={`${styles.task}${isDone ? ' ' + styles.done : ''}${isLate ? ' ' + styles.late : ''}${nova ? ' ' + styles.nova : ''}`}
+      data-nova={nova || undefined}
       onClick={() => onOpen(execucao)}
       style={{ '--j': ordem }}
       tabIndex={0}

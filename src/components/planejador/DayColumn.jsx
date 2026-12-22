@@ -6,7 +6,7 @@ const NOMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta']
 
 // Uma estação do trilho. O trecho de trilho do dia ganha a cor da situação:
 // azul = tudo feito · vermelho = tem atraso · cinza = em aberto
-export function DayColumn({ date, index, isToday, execucoes, usuarios, currentUserId, canSeeAll, canAdd, onToggle, onOpenTask, onAdd }) {
+export function DayColumn({ date, index, isToday, execucoes, usuarios, currentUserId, canSeeAll, canAdd, novas, onToggle, onOpenTask, onAdd }) {
   const total = execucoes.length
   const feitas = execucoes.filter(e => e.status === 'concluido').length
   const atraso = execucoes.some(e => e.isLate)
@@ -33,6 +33,7 @@ export function DayColumn({ date, index, isToday, execucoes, usuarios, currentUs
           <TaskCard
             key={ex.id}
             ordem={j}
+            nova={!!novas?.has(ex.template_id)}
             execucao={ex}
             usuarios={usuarios}
             currentUserId={currentUserId}

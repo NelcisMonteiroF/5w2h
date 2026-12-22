@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import { useModal } from '../hooks/useModal'
@@ -30,6 +30,7 @@ import { Icon } from '../components/ui/Icon'
 import { Indicadores, IconeEquipe } from '../components/planejador/Indicadores'
 import styles from './PlanejadorPage.module.css'
 
+const OZY = !!import.meta.env.VITE_OZY
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 function mesTitulo(dates) {
   const b = dates[2] || dates[0]
@@ -46,7 +47,7 @@ function intervalo(dates) {
 }
 
 export function PlanejadorPage({ semana }) {
-  const { dates, from, to, label, offset, prev, next, hoje } = semana
+  const { dates, from, to, label, offset, prev, next, hoje, irPara } = semana
   const { token, user, profile } = useAuth()
   const { usuarios, empresas, selectedEmpresa, filteredUsers, toggleUserFilter, clearUserFilter } = useApp()
   const { toast, showToast } = useToast()
@@ -134,19 +135,39 @@ export function PlanejadorPage({ semana }) {
     editModal.open()
   }
 
+  // ao fechar a janela, o quadro vai até a semana da tarefa e mostra onde ela entrou
+  const criadas = useRef({ ids: new Set(), data: '' })
+  const [novas, setNovas] = useState(null)
+  function fecharNova() {
+    tarefaModal.close()
+    const { ids, data } = criadas.current
+    criadas.current = { ids: new Set(), data: '' }
+    if (!OZY || !ids.size) return
+    if (data < from || data > to) irPara(data)
+    setNovas(ids)
+  }
+  useEffect(() => {
+    if (!novas || loading) return
+    const mostrar = setTimeout(() => document.querySelector('[data-nova]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60)
+    const fim = setTimeout(() => setNovas(null), 4200)
+    return () => { clearTimeout(mostrar); clearTimeout(fim) }
+  }, [novas, loading])
+
   async function handleSaveTarefa(lista) {
     const itens = Array.isArray(lista) ? lista : [lista]
     let feitas = 0
     try {
       for (const payload of itens) {
-        await createTarefaComExecucao({ ...payload, grupo_id: profile.grupo_id, criado_por: user.id }, token)
+        const nova = await createTarefaComExecucao({ ...payload, grupo_id: profile.grupo_id, criado_por: user.id }, token)
         feitas++
+        criadas.current.ids.add(nova.id)
+        if (!criadas.current.data || payload.data_pontual < criadas.current.data) criadas.current.data = payload.data_pontual
       }
     } finally {
       if (feitas) await loadBoard()
     }
     if (feitas < itens.length) throw new Error(`Só ${feitas} de ${itens.length} foram criadas. Tente de novo.`)
-    showToast(feitas > 1 ? `${feitas} tarefas criadas` : 'Tarefa criada', true)
+    if (!OZY) showToast(feitas > 1 ? `${feitas} tarefas criadas` : 'Tarefa criada', true)
   }
   async function handleSaveThis(execId, templateId, changes) {
     await updateExecucao(execId, {
@@ -246,6 +267,7 @@ export function PlanejadorPage({ semana }) {
             canAdd
             selectedEmpresa={selectedEmpresa}
             filteredUsers={filteredUsers}
+            novas={novas}
             onToggle={pedirToggle}
             onOpenTask={handleOpenTask}
             onAdd={handleOpenAdd}
@@ -255,7 +277,7 @@ export function PlanejadorPage({ semana }) {
 
       <TarefaModal
         isOpen={tarefaModal.isOpen}
-        onClose={tarefaModal.close}
+        onClose={fecharNova}
         dateStr={selectedDate}
         projetos={projetos}
         onSave={handleSaveTarefa}

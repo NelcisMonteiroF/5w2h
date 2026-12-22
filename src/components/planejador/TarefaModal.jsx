@@ -6,7 +6,10 @@ import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import { canManage } from '../../utils/calcUtils'
 import { createTipo } from '../../services/tipoService'
+import { TarefaCriada } from './TarefaCriada'
 import styles from './TarefaModal.module.css'
+
+const OZY = !!import.meta.env.VITE_OZY
 
 /* ---------- datas locais AAAA-MM-DD ---------- */
 export const lerData = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d) }
@@ -157,8 +160,7 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
 
-  useEffect(() => {
-    if (!isOpen) return
+  function reiniciar() {
     let base = lerData(dateStr || hojeIso())
     while (!util(base)) base = somar(base, 1)
     const b = iso(base)
@@ -170,7 +172,13 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
     setPessoas(user?.id ? { [user.id]: true } : {})
     setEmpresaId(selectedEmpresa || empresas[0]?.id || '')
     setProjetoId(''); setTipoId(''); setNovoTipo(null); setErro('')
-  }, [isOpen]) // eslint-disable-line
+  }
+  useEffect(() => { if (isOpen) reiniciar() }, [isOpen]) // eslint-disable-line
+  function criarOutra() {
+    antes.current = { pontos: 0, feitas: new Set() }
+    setMostrado(0); setGanho(null); setConquista(null)
+    reiniciar()
+  }
 
   // exemplos que se revezam no campo vazio
   useEffect(() => {
@@ -283,7 +291,7 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
       })
       await onSave(lista)
       setPronto(true)
-      setTimeout(onClose, 2400)
+      if (!OZY) setTimeout(onClose, 2400)
     } catch (e) { setErro(e.message || 'Erro ao salvar'); setTremer(t => t + 1) } finally { setSalvando(false) }
   }
 
@@ -335,7 +343,7 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
   const pct = pronto ? 100 : Math.min(96, ((passo + parcial) / PASSOS.length) * 100)
 
   /* ---------- a janela muda de forma a cada etapa ---------- */
-  const forma = pronto ? 'pronto' : atual
+  const forma = pronto ? (OZY ? 'criada' : 'pronto') : atual
   const miolo = useRef(null)
   const [altura, setAltura] = useState(0)
   useEffect(() => {
@@ -366,6 +374,11 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
         <span className={styles.placa} aria-hidden="true" />
         <div className={styles.casca} style={{ height: altura || undefined }} role="dialog" aria-modal="true" aria-label="Nova tarefa">
           <div ref={miolo} className={styles.miolo}>
+            {pronto && OZY ? (
+              <TarefaCriada titulo={titulo.trim()} plano={plano} repete={repete} unidade={unidade} pontos={mostrado}
+                quem={quemTxt} onde={projetos.find(p => p.id === projetoId)?.nome || empresas.find(e => e.id === empresaId)?.nome}
+                onOutra={criarOutra} onVer={onClose} />
+            ) : <>
             <div className={styles.topo}>
               <ol className={styles.trilho}>
                 {PASSOS.map((p, i) => (
@@ -566,6 +579,7 @@ export function TarefaModal({ isOpen, onClose, dateStr, projetos, onSave }) {
                 <button type="button" className={styles.principal} onClick={avancar} disabled={salvando}>{botao}</button>
               </div>
             )}
+            </>}
           </div>
         </div>
       </div>

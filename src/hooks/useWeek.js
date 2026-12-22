@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { weekDates, weekLabel, dk, todayStr } from '../utils/dateUtils'
+import { weekDates, weekLabel, dk, todayStr, getMonday } from '../utils/dateUtils'
 
 export function useWeek() {
   const [offset, setOffset] = useState(0)
@@ -14,5 +14,13 @@ export function useWeek() {
   const next = () => setOffset(o => o + 1)
   const hoje = () => setOffset(0)
 
-  return { offset, dates, label, from, to, today, prev, next, hoje }
+  // mostra a semana de uma data AAAA-MM-DD
+  const irPara = s => {
+    const [a, m, d] = s.split('-').map(Number)
+    const alvo = new Date(a, m - 1, d)
+    alvo.setDate(alvo.getDate() - ((alvo.getDay() + 6) % 7))
+    setOffset(Math.round((alvo - getMonday(0)) / 6048e5))
+  }
+
+  return { offset, dates, label, from, to, today, prev, next, hoje, irPara }
 }
