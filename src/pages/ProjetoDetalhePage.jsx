@@ -59,7 +59,7 @@ function Atividade({ c, j, onOpen, onToggle }) {
       <button type="button" className={s.caixa} aria-label={c.status === 'concluido' ? 'Reabrir' : 'Concluir'} aria-pressed={c.status === 'concluido'}
         onClick={() => onToggle(c.id, c.status)}><Icon name="check" size={12} /></button>
       <button type="button" className={s.ativCorpo} onClick={() => onOpen(c.id)}>
-        <b>{c.texto}</b>
+        <b title={c.texto}>{c.texto}</b>
         <span className={s.ativMeta}>
           {c.usuarios?.nome && <span>{c.usuarios.nome}</span>}
           {c.data_prazo && c.status !== 'concluido' && <span>{dia(c.data_prazo)}</span>}

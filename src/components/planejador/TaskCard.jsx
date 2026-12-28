@@ -33,7 +33,7 @@ export function TaskCard({ nova = false, ordem = 0, execucao, usuarios, currentU
         <Icon name="check" size={12} />
       </button>
       <div className={styles.corpo}>
-        <h3 className={styles.titulo}>{tmpl.titulo || 'Tarefa'}</h3>
+        <h3 className={styles.titulo} title={tmpl.titulo || undefined}>{tmpl.titulo || 'Tarefa'}</h3>
         {detalhe && <p className={styles.meta}>{detalhe}</p>}
         {(isLate || quem || isRecorrente) && (
           <p className={styles.sinais}>

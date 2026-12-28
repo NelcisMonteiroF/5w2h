@@ -172,7 +172,7 @@ export function AtrasadasPage() {
                     <div key={ex.id} className="linha-l">
                       <button type="button" className="como-chk clate" onClick={() => setConcluir({ tipo: 'tarefa', item: ex, titulo: tmpl.titulo || 'Tarefa' })} aria-label="Concluir tarefa"><Icon name="check" size={12} /></button>
                       <div className="linha-corpo">
-                        <b>{tmpl.titulo || 'Tarefa'}</b>
+                        <b title={tmpl.titulo || undefined}>{tmpl.titulo || 'Tarefa'}</b>
                         <span>{['Planejador', tmpl.projetos?.nome, tmpl.empresas?.nome].filter(Boolean).join(' · ')}</span>
                       </div>
                       <div className="linha-dir"><em>{atraso(ex.data)}</em><span>{fmt(ex.data)}</span></div>
@@ -183,7 +183,7 @@ export function AtrasadasPage() {
                   <div key={como.id} className="linha-l">
                     <button type="button" className="como-chk clate" onClick={() => setConcluir({ tipo: 'como', item: como, titulo: como.texto, semObs: true })} aria-label="Concluir atividade"><Icon name="check" size={12} /></button>
                     <div className="linha-corpo">
-                      <b>{como.texto}</b>
+                      <b title={como.texto}>{como.texto}</b>
                       <span>{['Projeto', como.projetos?.nome].filter(Boolean).join(' · ')}</span>
                     </div>
                     <div className="linha-dir"><em>{atraso(como.data_prazo)}</em>{como.data_prazo && <span>{fmt(como.data_prazo)}</span>}</div>

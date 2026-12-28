@@ -340,6 +340,9 @@ body { background: var(--page); }
 @keyframes brotarL { from { opacity: 0; transform: translateY(8px); } }
 .linha-l + .linha-l::before { left: 0; background: rgba(11,11,13,.09); height: 1px; }
 .linha-l:hover b { color: var(--brand); }
+.linha-l .linha-corpo { min-width: 0; }
+.linha-l .linha-corpo b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-l .linha-dir { flex: none; }
 .grupo-titulo { padding: 0 0 12px; font-size: 24px; letter-spacing: -.03em; }
 .grupo-titulo small { margin-left: auto; font-size: 13px; }
 .grupo-lista + .grupo-lista { margin-top: 30px; }
