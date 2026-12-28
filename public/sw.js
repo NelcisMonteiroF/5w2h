@@ -8,7 +8,7 @@ self.addEventListener('push', e => {
   try { d = e.data.json() } catch { /* aviso sem texto */ }
   e.waitUntil((async () => {
     await self.registration.showNotification(d.titulo || 'Planejador', {
-      body: d.texto || '', icon: '/icon-192.png', badge: '/icon-192.png', lang: 'pt-BR',
+      body: d.texto || '', icon: '/icon-192.png', badge: '/aviso-96.png', lang: 'pt-BR',
       tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || '/planejador' },
     })
     try { await self.navigator.setAppBadge?.() } catch { /* sem suporte */ }

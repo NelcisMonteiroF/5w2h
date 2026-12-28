@@ -240,6 +240,7 @@ export async function syncComoStatusToCalendar(comoId, status, token) {
       token
     )
   }
+  avisarMudanca()
 }
 
 // Sync planejador execution status to COMO (when marking done in calendar)
@@ -250,6 +251,7 @@ export async function syncExecucaoStatusToComo(execucao, status, token) {
     { method: 'PATCH', body: JSON.stringify({ status }) },
     token
   )
+  avisarMudanca()
 }
 
 // Create/update calendar entry for a COMO (no duplicates)

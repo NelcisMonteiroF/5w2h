@@ -13,6 +13,9 @@ export function tarefaAtrasada(e, hoje = todayStr()) {
 export const filtroTarefasAtrasadas = (hoje = todayStr()) => `or=(status.eq.atrasado,and(status.eq.pendente,data.lt.${hoje}))`
 export const filtroComosAtrasados = (hoje = todayStr()) => `or=(status.eq.atrasado,and(status.neq.concluido,data_prazo.lt.${hoje}))`
 
+// a atividade que já está na semana é a mesma tarefa: fica só a da semana
+export const semRepetir = (comos, tarefas) => { const ja = new Set(tarefas.map(t => t.como_id).filter(Boolean)); return comos.filter(c => !ja.has(c.id)) }
+
 export function countAtrasadas(comos) {
   const today = todayStr()
   return comos.filter(c => c.status === 'atrasado' || (c.data_prazo && c.data_prazo < today && c.status !== 'concluido')).length

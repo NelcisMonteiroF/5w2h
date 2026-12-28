@@ -17,7 +17,7 @@ import { useToast } from './hooks/useToast'
 import { useWeek } from './hooks/useWeek'
 import { createEmpresa } from './services/empresaService'
 import { sbFetch } from './services/supabase'
-import { canManage, filtroTarefasAtrasadas } from './utils/calcUtils'
+import { canManage, filtroTarefasAtrasadas, filtroComosAtrasados, semRepetir } from './utils/calcUtils'
 
 function AppShell() {
   const { profile, token, user } = useAuth()
@@ -36,8 +36,12 @@ function AppShell() {
   useEffect(() => {
     if (!token || !profile) return
     const meu = canManage(profile.role) ? '' : `&usuario_id=eq.${user?.id}`
-    const contar = () => sbFetch(`/rest/v1/tarefas_execucao?${filtroTarefasAtrasadas()}${meu}&select=id`, {}, token)
-      .then(r => setAtrasadas(Array.isArray(r) ? r.length : 0))
+    const meus = canManage(profile.role) ? '' : `&responsavel_id=eq.${user?.id}`
+    const contar = () => Promise.all([
+      sbFetch(`/rest/v1/tarefas_execucao?${filtroTarefasAtrasadas()}${meu}&select=id,como_id`, {}, token),
+      sbFetch(`/rest/v1/como?${filtroComosAtrasados()}${meus}&select=id`, {}, token),
+    ])
+      .then(([t, c]) => setAtrasadas(Array.isArray(t) && Array.isArray(c) ? t.length + semRepetir(c, t).length : 0))
       .catch(() => {})
     contar()
     window.addEventListener('tarefas-mudaram', contar)

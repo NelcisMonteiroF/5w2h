@@ -8,11 +8,11 @@ import { sbFetch } from '../services/supabase'
 import { Cabecalho } from '../components/layout/Cabecalho'
 import { ListaSuspensa } from '../components/ui/ListaSuspensa'
 import { Icon } from '../components/ui/Icon'
-import { toggleExecucao, updateExecucao, anotarConclusao } from '../services/tarefaService'
+import { toggleExecucao, updateExecucao, anotarConclusao, syncExecucaoStatusToComo, syncComoStatusToCalendar } from '../services/tarefaService'
 import { ConcluirJanela } from '../components/ui/ConcluirJanela'
 import s from './AtrasadasPage.module.css'
 import { updateComo } from '../services/projetoService'
-import { canManage, filtroTarefasAtrasadas, filtroComosAtrasados } from '../utils/calcUtils'
+import { canManage, filtroTarefasAtrasadas, filtroComosAtrasados, semRepetir } from '../utils/calcUtils'
 import { todayStr } from '../utils/dateUtils'
 
 export function AtrasadasPage() {
@@ -48,7 +48,7 @@ export function AtrasadasPage() {
         {},
         token
       )
-      setComosAtrasados(Array.isArray(comos) ? comos : [])
+      setComosAtrasados(semRepetir(Array.isArray(comos) ? comos : [], Array.isArray(tarefas) ? tarefas : []))
     } catch (e) {
       showToast('Erro ao carregar')
     } finally {
@@ -66,11 +66,13 @@ export function AtrasadasPage() {
   async function confirmarConcluir(obs) {
     const { tipo, item } = concluir
     if (tipo === 'tarefa') {
-      await toggleExecucao(item.id, item.status, token)
+      const novo = await toggleExecucao(item.id, item.status, token)
+      await syncExecucaoStatusToComo(item, novo, token)
       try { await anotarConclusao(item.template_id, obs, token) } catch {}
       setTarefasAtrasadas(prev => prev.filter(x => x.id !== item.id))
     } else {
       await updateComo(item.id, { status: 'concluido' }, token)
+      await syncComoStatusToCalendar(item.id, 'concluido', token)
       setComosAtrasados(prev => prev.filter(x => x.id !== item.id))
     }
     setResolvidas(prev => [{ tipo, item, obs }, ...prev])
@@ -81,9 +83,11 @@ export function AtrasadasPage() {
     try {
       if (r.tipo === 'tarefa') {
         await updateExecucao(r.item.id, { status: r.item.status || 'pendente' }, token)
+        await syncExecucaoStatusToComo(r.item, r.item.status || 'pendente', token)
         setTarefasAtrasadas(prev => [...prev, r.item].sort((a, b) => a.data.localeCompare(b.data)))
       } else {
         await updateComo(r.item.id, { status: r.item.status || 'pendente' }, token)
+        await syncComoStatusToCalendar(r.item.id, r.item.status || 'pendente', token)
         setComosAtrasados(prev => [...prev, r.item].sort((a, b) => (a.data_prazo || '9999').localeCompare(b.data_prazo || '9999')))
       }
       setResolvidas(prev => prev.filter(x => x.item.id !== r.item.id))
@@ -114,10 +118,13 @@ export function AtrasadasPage() {
   const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')
   const dias = d => Math.round((new Date(today) - new Date(d)) / 86400000)
   // marcada como atrasada antes de vencer (ou sem prazo) não tem dias de atraso para contar
-  const atraso = d => { const n = d ? dias(d) : 0; return n > 0 ? `${n} dia${n > 1 ? 's' : ''}` : 'Atrasada' }
+  const atraso = d => { const n = d ? dias(d) : 0; return n > 0 ? <em><i>{n}</i> dia{n > 1 ? 's' : ''}</em> : <em>Atrasada</em> }
+  // só no celular: a pendência mais antiga de quem está na tela
+  const visiveis = [...filteredUserIds.flatMap(id => tarefasByUser[id] || []).map(x => x.data), ...filteredUserIds.flatMap(id => comosByUser[id] || []).map(x => x.data_prazo)]
+  const maisAntiga = Math.max(0, ...visiveis.filter(Boolean).map(dias))
 
   return (
-    <main className="pagina">
+    <main className="pagina atrasadas-p">
       <Cabecalho titulo="Atrasadas" apoio={loading ? '' : total === 0 ? 'tudo em dia' : `${total} pendência${total > 1 ? 's' : ''} atrasada${total > 1 ? 's' : ''}`}>
         {canSeeAll && usuarios.length > 1 && (
           <ListaSuspensa
@@ -126,6 +133,7 @@ export function AtrasadasPage() {
             valor={selectedUser} onChange={setSelectedUser}
           />
         )}
+        {!loading && maisAntiga > 0 && <div className={s.antiga}><span>Mais antiga</span><b>{maisAntiga} dia{maisAntiga > 1 ? 's' : ''}</b></div>}
       </Cabecalho>
 
       {resolvidas.length > 0 && (
@@ -150,6 +158,8 @@ export function AtrasadasPage() {
 
       {loading ? <Spinner /> : total === 0 ? (
         <div className="vazio"><b>Nada atrasado</b>Todas as tarefas e atividades estão dentro do prazo.</div>
+      ) : visiveis.length === 0 ? (
+        <div className="vazio"><b>Nada atrasado</b>{usuarios.find(x => x.id === selectedUser)?.nome || 'Esta pessoa'} está com tudo dentro do prazo.</div>
       ) : (
         filteredUserIds.map(uid => {
           const u = usuarios.find(x => x.id === uid)
@@ -161,7 +171,7 @@ export function AtrasadasPage() {
               {canSeeAll && (
                 <h2 className="grupo-titulo">
                   <span className="ini"><Icon name="pessoa" size={22} /></span>
-                  {u?.nome || 'Usuário'}
+                  <span className={s.nome}>{u?.nome || (uid === 'null' ? 'Sem responsável' : 'Usuário')}</span>
                   <small>{tarefas.length + comos.length}</small>
                 </h2>
               )}
@@ -175,7 +185,7 @@ export function AtrasadasPage() {
                         <b title={tmpl.titulo || undefined}>{tmpl.titulo || 'Tarefa'}</b>
                         <span>{['Planejador', tmpl.projetos?.nome, tmpl.empresas?.nome].filter(Boolean).join(' · ')}</span>
                       </div>
-                      <div className="linha-dir"><em>{atraso(ex.data)}</em><span>{fmt(ex.data)}</span></div>
+                      <div className="linha-dir">{atraso(ex.data)}<span>{fmt(ex.data)}</span></div>
                     </div>
                   )
                 })}
@@ -186,7 +196,7 @@ export function AtrasadasPage() {
                       <b title={como.texto}>{como.texto}</b>
                       <span>{['Projeto', como.projetos?.nome].filter(Boolean).join(' · ')}</span>
                     </div>
-                    <div className="linha-dir"><em>{atraso(como.data_prazo)}</em>{como.data_prazo && <span>{fmt(como.data_prazo)}</span>}</div>
+                    <div className="linha-dir">{atraso(como.data_prazo)}{como.data_prazo && <span>{fmt(como.data_prazo)}</span>}</div>
                   </div>
                 ))}
               </div>

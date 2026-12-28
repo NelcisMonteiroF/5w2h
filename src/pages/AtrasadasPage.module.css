@@ -16,3 +16,22 @@
 .desfazer:hover { gap: 10px; color: #0558c4; }
 .desfazer svg { transition: transform .45s var(--mola); }
 .desfazer:hover svg { transform: rotate(-180deg); }
+
+.nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.antiga { display: none; }
+/* ===== CELULAR 28/12 ===== */
+@media (max-width: 960px) {
+  .antiga { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 4px; position: relative; height: 62px; padding: 0 18px; }
+  .antiga::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; border-left: 1px solid rgba(11,11,13,.2); }
+  .antiga:first-child::before { display: none; }
+  .antiga span { font-size: 12.5px; line-height: 1; color: var(--mute); }
+  .antiga b { font-size: 16px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; color: var(--late); }
+  .resolvidas { margin: 0 -18px; padding: 20px 18px 8px; border-left: 0; border-bottom: 1px solid rgba(11,11,13,.2); border-radius: 0; background: none; }
+  .kicker { margin-bottom: 4px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+  .kicker em { color: var(--mute); }
+  .resolvidas li { border-top-color: rgba(11,11,13,.1); }
+  .feita { width: 23px; height: 23px; border-radius: 8px 2px 8px 2px; background: var(--ink); }
+  .corpo b { text-decoration: none; }
+  .corpo span { font-style: normal; }
+  .desfazer { min-height: 44px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+}

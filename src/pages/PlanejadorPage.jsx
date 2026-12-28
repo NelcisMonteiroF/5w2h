@@ -92,6 +92,7 @@ export function PlanejadorPage({ semana }) {
         { method: 'PATCH', body: JSON.stringify({ status: nextStatus }) },
         token
       )
+      window.dispatchEvent(new Event('tarefas-mudaram'))
     } catch (e) {}
   }
 
