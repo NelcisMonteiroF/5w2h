@@ -1,7 +1,7 @@
 /* tarefa = mini estação no ramal: o quadrado em cima do fio conclui a tarefa */
 .task { position: relative; display: flex; align-items: flex-start; padding: 9px 0 9px 22px; cursor: pointer; animation: brotar .6s var(--mola) both; animation-delay: calc(var(--i, 0) * 110ms + 380ms + var(--j, 0) * 70ms); }
 @keyframes brotar { from { opacity: 0; transform: translateX(-10px); clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -20px 0 -20px); } }
-.task::before { content: ''; position: absolute; left: 0; top: 19px; width: 12px; height: 1.5px; background: var(--ink); transition: width .3s var(--mola), background .2s; }
+.task::before { content: ''; position: absolute; left: 0; top: 19px; width: 12px; height: 1.5px; background: var(--fio, var(--ink)); transition: width .3s var(--mola), background .2s; }
 .task:hover::before { width: 16px; background: var(--brand); }
 .task:hover .titulo { color: var(--brand); }
 .task:focus-visible { outline: none; }
