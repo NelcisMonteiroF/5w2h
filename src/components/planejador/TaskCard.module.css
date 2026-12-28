@@ -39,3 +39,21 @@
 @media (max-width: 960px) {
   .titulo { font-size: 16px; }
 }
+
+/* ===== CELULAR 27/12 ===== */
+/* celular: linha limpa, caixa grande para o dedo e detalhes numa linha só */
+@media (max-width: 960px) {
+  .task { padding: 11px 0 11px 34px; }
+  .task::before { display: none; }
+  .chk { left: 0; top: 12px; width: 21px; height: 21px; border-radius: 8px 2px 8px 2px; }
+  .chk::after { content: ''; position: absolute; inset: -12px; }
+  .chk:hover { transform: none; }
+  .chk svg { width: 13px; height: 13px; }
+  .corpo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; }
+  .titulo { grid-column: 1 / -1; font-size: 16px; font-weight: 550; }
+  .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+  .sinais { grid-column: 2; grid-row: 2; flex-wrap: nowrap; white-space: nowrap; gap: 8px; font-size: 13.5px; }
+  .done .titulo { font-weight: 450; color: #8e8d89; }
+  .done .meta, .done .sinais { color: #a5a49f; }
+  .nova::after { left: 0; right: 0; }
+}

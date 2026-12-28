@@ -5,3 +5,6 @@
 @media (max-width: 960px) {
   .board { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
 }
+
+/* ===== CELULAR 27/12 ===== */
+@media (max-width: 960px) { .board { margin-top: 4px; } }

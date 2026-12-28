@@ -82,3 +82,28 @@
   .botoes { align-self: start; }
   .metas { grid-template-columns: 1fr; margin-top: 4px; }
 }
+
+/* ===== CELULAR 27/12 ===== */
+/* celular: empresa e ações na mesma linha, sem caixas nos ícones */
+@media (max-width: 960px) {
+  .linha { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "emp ed" "nome nome" "desc desc" "trilho trilho" "num num" "metas metas"; gap: 0; padding: 12px 0 20px; }
+  .quem { display: contents; }
+  .empresa { grid-area: emp; min-width: 0; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .nome { grid-area: nome; font-size: 21px; }
+  .desc { grid-area: desc; margin-top: 4px; font-size: 14.5px; }
+  .botoes { grid-area: ed; align-self: center; flex-direction: row; gap: 0; margin-right: -12px; }
+  .editar, .excluir:hover, .editar:hover { width: 42px; height: 44px; border: 0; border-radius: 0; background: none !important; color: var(--ink); opacity: 1; }
+  .trilho { margin-top: 18px; gap: 6px; }
+  .datas { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .est { width: 16px; height: 16px; border-width: 3px; border-radius: 7px 2px 7px 2px; }
+  .trecho { top: 9.5px; height: 3px; left: 8px; right: 8px; }
+  .hoje { left: calc(8px + (100% - 16px) * var(--t)); }
+  .num { margin-top: 16px; gap: 6px; }
+  .num b { font-size: 26px; font-weight: 400; }
+  .num b small { font-size: 15px; }
+  .num span { font-size: 13.5px; }
+  .metas { gap: 14px; margin-top: 18px; }
+  .mNome, .metas b { font-size: 14px; }
+  .mBarra, .feito_ { height: 3px; }
+  .nova::after { inset: 4px -18px; }
+}

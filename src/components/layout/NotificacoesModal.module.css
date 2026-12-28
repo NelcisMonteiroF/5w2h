@@ -48,3 +48,15 @@
   .linha { grid-template-columns: 34px minmax(0, 1fr) 28px; }
   .linha small { display: none; }
 }
+
+/* ===== CELULAR 27/12 ===== */
+/* celular: ícone sem fundo */
+@media (max-width: 960px) {
+  .palco { max-height: none; }
+  .kicker em { background: var(--ink); }
+  .linha { grid-template-columns: 24px minmax(0, 1fr) auto 40px; gap: 12px; padding: 14px 0; }
+  .linha::before { display: none; }
+  .ic { width: 24px; height: 24px; background: none; color: var(--ink); }
+  .tx b { font-size: 16px; }
+  .excluir { width: 40px; height: 44px; margin-right: -10px; opacity: .7; }
+}

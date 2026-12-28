@@ -52,3 +52,26 @@
   .add { opacity: 1; }
   @keyframes desenharV { from { transform: scaleY(0); } }
 }
+
+/* ===== CELULAR 27/12 ===== */
+/* celular: dia numa linha só (número, nome, feitas e +), um trilho fino à esquerda */
+@media (max-width: 960px) {
+  .col { grid-template-columns: 16px minmax(0, 1fr); grid-template-rows: 40px auto; column-gap: 14px; padding: 0 0 18px; }
+  .trilho { grid-row: 1 / 3; }
+  .trecho { left: 6.5px; width: 3px; top: 0; bottom: 0; border-radius: 0 !important; }
+  .col:first-child .trecho { top: 20px; }
+  .col:last-child .trecho { height: 20px; bottom: auto; }
+  .estacao { left: 0; top: 12px; width: 16px; height: 16px; border-width: 3px; border-radius: 7px 2px 7px 2px; }
+  .hoje .estacao { left: -2px; top: 10px; width: 20px; height: 20px; border-radius: 8px 2px 8px 2px; box-shadow: 0 0 0 4px var(--page); animation: acender .5s var(--mola) both; }
+  .linha { grid-row: 1; align-items: center; margin: 0; padding-right: 40px; }
+  .data { font-size: 28px; font-weight: 300; line-height: 40px; min-width: 40px; }
+  .hoje .data { font-weight: 600; }
+  .nome { grid-column: 2; grid-row: 1; align-self: center; padding: 0; margin-left: 44px; justify-self: start; font-size: 15px; font-weight: 600; letter-spacing: -.01em; text-transform: none; color: var(--ink); line-height: 22px; }
+  .conta { font-size: 13.5px; letter-spacing: 0; }
+  .ramal { position: static; grid-row: 2; min-height: 0; padding: 0; border-left: 0; }
+  .ramal > article + article { border-top: 1px solid rgba(11,11,13,.14); }
+  .vazio { padding: 0 0 4px; font-size: 14px; }
+  .add { position: absolute; right: -12px; top: -2px; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; gap: 0; color: var(--ink); font-size: 0; }
+  .add::before { display: none; }
+  .add svg { width: 21px; height: 21px; }
+}
