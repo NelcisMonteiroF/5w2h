@@ -4,7 +4,6 @@ import { useApp } from '../../context/AppContext'
 import { canAdmin, canManage } from '../../utils/calcUtils'
 import { formatDateBR } from '../../utils/dateUtils'
 import { Icon } from '../ui/Icon'
-import { NavegacaoGL } from './NavegacaoGL'
 import { NotificacoesModal, telaDoAviso } from './NotificacoesModal'
 import { renovarAparelho } from '../../services/aparelhoService'
 
@@ -37,6 +36,7 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
   const fechar = () => setMenu(null)
   const refEmp = useFora(menu === 'emp', fechar)
   const refEu = useFora(menu === 'eu', fechar)
+  const refNav = useFora(menu === 'nav', fechar)
   const abas = ABAS.filter(a => a.todos || canManage(profile?.role))
   const empresa = empresas.find(e => e.id === selectedEmpresa)
   const naoLidas = (notificacoes || []).filter(n => !n.lida).length
@@ -95,9 +95,25 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
     <>
       <header className="barra">
         <div className="barra-in">
-          <img className="barra-logo" src="/marca/planejador-logo.svg?v=3" alt="Planejador" />
-
-          <NavegacaoGL abas={abas} ativa={ativa} onIr={onIr} atrasadas={atrasadas} />
+          <div className="barra-esq">
+            <img className="barra-logo" src="/marca/planejador-logo.svg?v=3" alt="Planejador" />
+            <div className="sanduiche" ref={refNav}>
+              <button type="button" className="sand-bt" onClick={() => setMenu(menu === 'nav' ? null : 'nav')} aria-expanded={menu === 'nav'} aria-label={`Menu${atrasadas > 0 ? `, ${atrasadas} atrasadas` : ''}`}>
+                <span className="sand-ic" aria-hidden="true"><i /><i /><i /></span>
+                <b>{abas.find(a => a.id === ativa)?.rotulo || 'Menu'}</b>
+              </button>
+              {menu === 'nav' && (
+                <nav className="sand-lista" aria-label="Seções">
+                  {abas.map((a, i) => (
+                    <button key={a.id} type="button" style={{ '--i': i }} className={ativa === a.id ? 'on' : ''} aria-current={ativa === a.id ? 'page' : undefined} onClick={() => { fechar(); onIr(a.id) }}>
+                      <Icon name={a.icone} size={21} /><span>{a.rotulo}</span>
+                      {a.id === 'atrasadas' && atrasadas > 0 && <em>{atrasadas}</em>}
+                    </button>
+                  ))}
+                </nav>
+              )}
+            </div>
+          </div>
 
           <div className="barra-dir">
             <div className="pop" ref={refEmp}>

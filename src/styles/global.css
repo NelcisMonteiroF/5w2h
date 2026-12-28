@@ -374,16 +374,34 @@ body { background: var(--page); }
 .vm-notif.lida { opacity: 1; }
 .vm-notif.lida b { color: var(--mute); font-weight: 500; }
 .vm-notif.lida span { color: var(--mute); }
-/* ================= menu principal · WebGL ================= */
-.nav-gl { position: relative; display: flex; align-items: center; gap: 2px; height: 42px; padding: 4px; border-radius: 15px 4px 15px 4px; background: none; box-shadow: inset 0 0 0 1px rgba(11,11,13,.14); }
-.nav-gl canvas { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
-.nav-gl button { position: relative; z-index: 1; height: 34px; padding: 0 16px; border: 0; background: none; color: var(--mute); font-size: 14px; font-weight: 550; letter-spacing: -.005em; white-space: nowrap; transition: color .3s; }
-.nav-gl button:hover { color: var(--ink); }
-.nav-gl button.on { color: #fff; font-weight: 650; }
-.nav-gl .n { display: inline-block; margin-left: 6px; color: var(--late); font-size: 11.5px; font-weight: 700; vertical-align: 1px; }
-.nav-gl button.on .n { color: #fff; }
-.nav-gl.sem-gl button.on { background: var(--brand); border-radius: 12px 3px 12px 3px; }
-@media (max-width: 960px) { .barra-in .nav-gl { display: none; } }
+/* ================= menu principal no computador: três traços ao lado do logo ================= */
+.barra-esq { display: flex; align-items: center; }
+.sanduiche { position: relative; margin-left: 24px; padding-left: 24px; }
+.sanduiche::before { content: ''; position: absolute; left: 0; top: 50%; height: 22px; margin-top: -11px; border-left: 1px solid rgba(11,11,13,.18); }
+.sand-bt { display: flex; align-items: center; gap: 13px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
+.sand-bt b { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.sand-ic { position: relative; width: 22px; height: 16px; }
+.sand-ic i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 0 2px 0 2px; background: currentColor; transform-origin: center; transition: transform .38s var(--mola), opacity .2s, width .38s var(--mola); }
+.sand-ic i:nth-child(1) { top: 0; }
+.sand-ic i:nth-child(2) { top: 7px; width: 68%; }
+.sand-ic i:nth-child(3) { top: 14px; }
+.sand-bt:hover .sand-ic i { width: 100%; }
+.sand-bt[aria-expanded="true"] .sand-ic i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.sand-bt[aria-expanded="true"] .sand-ic i:nth-child(2) { opacity: 0; }
+.sand-bt[aria-expanded="true"] .sand-ic i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.sand-lista { position: absolute; z-index: 80; top: calc(100% + 9px); left: 0; width: 272px; padding: 8px 24px; background: #fff; border-radius: 4px 22px 4px 22px; box-shadow: 0 34px 70px -26px rgba(11,11,13,.38), 0 0 0 1px rgba(11,11,13,.07); transform-origin: top left; animation: abrirMenu .26s var(--mola); }
+.sand-lista button { display: flex; align-items: center; gap: 16px; width: 100%; height: 56px; padding: 0; border: 0; background: none; color: var(--ink); font-size: 16px; font-weight: 500; letter-spacing: -.015em; text-align: left; animation: sandItem .4s var(--mola) both; animation-delay: calc(var(--i) * 35ms + 40ms); }
+.sand-lista button + button { border-top: 1px solid rgba(11,11,13,.09); }
+.sand-lista svg { flex: none; }
+.sand-lista span { position: relative; }
+.sand-lista span::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 0 2px 0 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--mola); }
+.sand-lista button:hover span::after, .sand-lista button:focus-visible span::after, .sand-lista .on span::after { transform: none; }
+.sand-lista .on { color: var(--brand); font-weight: 700; }
+.sand-lista em { margin-left: auto; color: var(--late); font-style: normal; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes sandItem { from { opacity: 0; transform: translateX(-10px); } }
+@media (min-width: 961px) { .barra-in { grid-template-columns: auto 1fr; } }
+@media (max-width: 960px) { .sanduiche { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sand-lista, .sand-lista button { animation: none; } }
 /* ================= cabeçalho compacto das páginas (padrão da Semana) ================= */
 .topo-p { display: flex; align-items: center; justify-content: space-between; gap: 18px 32px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
 .titulo-p { display: flex; align-items: baseline; gap: 12px; font-family: var(--fd); letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
