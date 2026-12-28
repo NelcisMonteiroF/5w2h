@@ -1,4 +1,4 @@
-.mais { display: none; }
+.mais, .movel { display: none; }
 /* projeto = linha: quem · trilho do prazo · número · editar ; metas embaixo */
 .linha {
   --cor: var(--brand); --tempo: var(--ink);
@@ -84,24 +84,33 @@
   .metas { grid-template-columns: 1fr; margin-top: 4px; }
 }
 
-/* ===== CELULAR 27/12 ===== */
-/* celular: nome, andamento e prazo; as ações ficam no botão de opções */
+/* ===== CELULAR 28/12 ===== */
+/* celular: nome, percentual grande com a situação ao lado, barra por atividade e prazo; ações nos três pontos */
 @media (max-width: 960px) {
-  .linha { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nome op" "emp op" "num num" "sit sit"; gap: 0; padding: 18px 0; border-bottom: 1px solid rgba(11,11,13,.1); }
+  .linha { grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "nome op" "emp op" "movel movel"; gap: 0; margin: 0 -18px; padding: 24px 18px 22px; border-bottom: 1px solid rgba(11,11,13,.2); }
+  .linha:active { background: rgba(11,11,13,.03); }
+  .linha:hover .nome { color: inherit; }
+  .linha:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
   .quem { display: contents; }
-  .nome { grid-area: nome; font-size: 19px; font-weight: 650; letter-spacing: -.025em; }
-  .empresa { grid-area: emp; min-width: 0; margin-top: 4px; font-size: 14px; font-weight: 450; letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--mute); }
-  .empresa i { display: none; }
-  .desc, .botoes, .metas, .datas, .via { display: none; }
-  .mais { grid-area: op; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -12px 0 0; border: 0; background: none; color: var(--ink); }
-  .num { grid-area: num; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px; margin-top: 14px; }
-  .num b { grid-column: 1; grid-row: 2; justify-self: start; text-align: left; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
-  .num b small { font-size: 15px; font-weight: 650; color: inherit; margin: 0; }
-  .num span { display: none; }
-  .feito_ { grid-column: 1 / -1; grid-row: 1; height: 4px; border-radius: 4px; }
-  .trilho { grid-area: num; align-self: end; justify-self: end; margin: 0; padding: 0; z-index: 1; }
-  .sit { position: static; font-size: 14px; }
-  .sit span { position: static; transform: none; margin: 0; font-size: 14px; font-weight: 500; }
-  .sit em { display: none; }
-  .nova::after { inset: 4px -18px; }
+  .nome { grid-area: nome; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -.035em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empresa { grid-area: emp; display: block; min-width: 0; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; font-size: 14.5px; font-weight: 450; letter-spacing: -.005em; text-transform: none; white-space: nowrap; color: var(--mute); }
+  .empresa i, .desc, .botoes, .metas, .trilho, .num { display: none; }
+  .mais { grid-area: op; display: grid; place-items: center; width: 44px; height: 44px; margin: -9px -11px 0 11px; border: 0; background: none; color: var(--ink); }
+
+  .movel { grid-area: movel; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; margin-top: 20px; }
+  .pct { font: 300 54px/.8 var(--fd); letter-spacing: -.065em; font-variant-numeric: tabular-nums; }
+  .pct small { margin-left: 3px; font-size: 22px; font-weight: 400; letter-spacing: 0; color: var(--mute); }
+  .quando { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; min-width: 0; font-size: 15px; line-height: 1.2; letter-spacing: -.01em; text-align: right; }
+  .quando em { font-style: normal; font-weight: 700; color: var(--late); }
+  .quando span { font-weight: 550; color: var(--ink); }
+  .quando .venceu { font-weight: 700; color: var(--late); }
+  .barra { grid-column: 1 / -1; display: flex; gap: 4px; height: 6px; margin: 18px 0 11px; }
+  .barra i { flex: 1; min-width: 0; border-radius: 3px 1px 3px 1px; background: #e4e4e6; transform-origin: left; animation: desenhar .6s var(--mola) both; animation-delay: calc(var(--o) * 70ms + var(--k, 0) * 45ms + 160ms); }
+  .barra .ok { background: var(--ink); }
+  .barra .tarde { background: var(--late); }
+  .barra .cheia { background: linear-gradient(var(--ink), var(--ink)) left / calc(100% * var(--p)) 100% no-repeat #e4e4e6; }
+  .pe { font-size: 14px; color: var(--mute); }
+  .ate { justify-self: end; }
+  .nova::after { inset: 0; border-radius: 0; }
 }
+@media (max-width: 960px) and (prefers-reduced-motion: reduce) { .barra i { animation: none; } }

@@ -20,6 +20,10 @@ export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, onExclui
   const atrasadas = countAtrasadas(comos)
 
   const { inicio, fim, tempo, mostrarHoje, estado, situacao } = prazoProjeto(projeto, { pct, total, atrasadas })
+  // celular: o atraso ganha linha própria, então o prazo vem sem ele
+  const prazo = prazoProjeto(projeto, { pct, total, atrasadas: 0 }).situacao
+  const venceu = estado === 'atraso' && /além do prazo/.test(prazo)
+  const mostrarAtraso = estado === 'atraso' && atrasadas > 0
 
   return (
     <article className={`${styles.linha} ${styles[estado]}${nova ? ' ' + styles.nova : ''}`} data-nova={nova || undefined} style={{ '--o': ordem, '--p': pct / 100, '--t': tempo }}
@@ -81,6 +85,22 @@ export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, onExclui
         )}
         </div>
       )}
+
+      {/* celular: percentual grande, situação ao lado e um trecho da barra por atividade */}
+      <div className={styles.movel}>
+        <b className={styles.pct}>{pct}<small>%</small></b>
+        <div className={styles.quando}>
+          {mostrarAtraso && <em>{atrasadas} atrasada{atrasadas === 1 ? '' : 's'}</em>}
+          <span className={venceu ? styles.venceu : ''}>{prazo}</span>
+        </div>
+        <div className={styles.barra} aria-hidden="true">
+          {total > 0 && total <= 20
+            ? Array.from({ length: total }, (_, i) => <i key={i} style={{ '--k': i }} className={i < feitas ? styles.ok : i < feitas + atrasadas ? styles.tarde : ''} />)
+            : <i className={styles.cheia} />}
+        </div>
+        <span className={styles.pe}>{total ? `${feitas} de ${total} atividade${total === 1 ? '' : 's'}` : 'Nenhuma atividade ainda'}</span>
+        <span className={`${styles.pe} ${styles.ate}`}>{projeto.data_fim ? `até ${fim}` : 'Sem prazo'}</span>
+      </div>
 
       {metas.length > 0 && (
         <ul className={styles.metas}>

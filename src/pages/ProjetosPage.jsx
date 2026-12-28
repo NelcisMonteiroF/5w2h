@@ -140,7 +140,7 @@ export function ProjetosPage({ onOpenProjeto }) {
   const ativos = projetos.filter(p => (p.status || 'ativo') === 'ativo').length
 
   return (
-    <main className="pagina">
+    <main className="pagina projetos-p">
       <header className="topo-p">
         <h1 className="titulo-p"><b>Projetos</b><span>{ativos} ativo{ativos === 1 ? '' : 's'}</span></h1>
         <div className="acoes-p filtros-p">
@@ -166,7 +166,7 @@ export function ProjetosPage({ onOpenProjeto }) {
             </>}
           />
           {(OZY || canManage(profile?.role)) && (
-            <button type="button" className="nova-link" onClick={novoModal.open}><Icon name="mais" size={16} />Novo projeto</button>
+            <button type="button" className="nova-link" aria-label="Novo projeto" onClick={novoModal.open}><Icon name="mais" size={16} /><span>Novo projeto</span></button>
           )}
         </div>
       </header>

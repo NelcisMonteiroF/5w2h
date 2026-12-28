@@ -540,6 +540,24 @@ body { background: var(--page); }
   .grupo-titulo small { font-size: 14px; }
   .vazio { padding: 40px 0; border-top: 0; }
 }
+/* celular · projetos: filtros numa faixa de ponta a ponta e o + fixo, igual à Semana */
+@media (max-width: 960px) {
+  main.pagina.projetos-p { padding-bottom: calc(154px + env(safe-area-inset-bottom)); gap: 0; }
+  .projetos-p .topo-p { gap: 18px; }
+  .projetos-p .topo-p .acoes-p.filtros-p { width: auto; flex: 1 0 calc(100% + 36px); gap: 0; margin: 0 -18px; border: solid rgba(11,11,13,.2); border-width: 1px 0; }
+  .projetos-p .lista-susp { flex: 1 1 0; min-width: 0; }
+  .projetos-p .lista-susp + .lista-susp::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; border-left: 1px solid rgba(11,11,13,.2); }
+  .projetos-p .filtros-p .seletor { width: 100%; height: 62px; padding: 0 18px; }
+  .projetos-p .filtros-p .sel-tx { flex: 1; min-width: 0; gap: 4px; }
+  .projetos-p .filtros-p .sel-tx b { max-width: none !important; overflow: hidden; text-overflow: ellipsis; font-size: 16px; line-height: 1.2; }
+  .projetos-p .filtros-p .sel-tx em { font-size: 12.5px; }
+  .projetos-p .filtros-p .sel-seta { align-self: center; margin: 0; color: var(--ink); }
+  .projetos-p .lista-projetos { margin-top: 0; }
+  .projetos-p .nova-link { position: fixed; z-index: 45; right: 18px; bottom: calc(78px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 56px; height: 56px; margin: 0; padding: 0; border-radius: 20px 6px 20px 6px; background: var(--brand); color: #fff; box-shadow: 0 12px 26px -10px rgba(2,106,234,.7); }
+  .projetos-p .nova-link:active { transform: scale(.93); }
+  .projetos-p .nova-link::after, .projetos-p .nova-link span { display: none; }
+  .projetos-p .nova-link svg { width: 26px; height: 26px; }
+}
 /* aviso que chega com o sistema aberto */
 .aviso-topo { position: fixed; z-index: 85; top: 74px; right: 24px; display: flex; align-items: center; gap: 14px; max-width: 420px; min-height: 60px; padding: 12px 18px; border: 0; border-radius: 18px 4px 18px 4px; background: var(--ink); color: #fff; font: 450 14px/1.35 var(--f); text-align: left; cursor: pointer; box-shadow: 0 18px 40px -16px rgba(11,11,13,.5); animation: avisoDesce .5s var(--mola); }
 .aviso-topo svg { flex: none; }
