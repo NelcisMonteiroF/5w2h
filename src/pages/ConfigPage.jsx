@@ -12,7 +12,7 @@ import { sbFetch } from '../services/supabase'
 import { createTipo, deleteTipo, updateTipo } from '../services/tipoService'
 import { createEmpresa, updateEmpresa, deactivateEmpresa } from '../services/empresaService'
 import { canAdmin } from '../utils/calcUtils'
-import { COLORS, initials } from '../utils/stringUtils'
+import { COLORS } from '../utils/stringUtils'
 import base from '../components/planejador/TarefaModal.module.css'
 import s from './ConfigPage.module.css'
 
@@ -113,7 +113,7 @@ function Trilho({ rotulo, itens, uso, ramal, podeEditar, novoRotulo, onAbrir, on
           const u = uso(it), filhos = ramal(it)
           return (
             <div key={it.id} className={s.col} style={{ '--i': i, '--c': it.cor || COLORS[0] }}>
-              <div className={s.trilho} aria-hidden="true"><span className={s.trecho}><i /></span><span className={s.estacao}>{mono && initials(it.nome)}</span></div>
+              <div className={s.trilho} aria-hidden="true"><span className={s.trecho}><i /></span><span className={s.estacao}>{mono && <Icon name="empresa" size={14} />}</span></div>
               <button type="button" className={s.cab} onClick={() => podeEditar && onAbrir(it)} disabled={!podeEditar} aria-label={podeEditar ? `Editar ${it.nome}` : it.nome}>
                 <b>{it.nome}</b>
                 <span className={s.conta}>{u}</span>

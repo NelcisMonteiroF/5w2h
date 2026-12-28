@@ -5,7 +5,6 @@ import { useToast } from '../hooks/useToast'
 import { Toast } from '../components/ui/Toast'
 import { Spinner } from '../components/ui/Spinner'
 import { sbFetch } from '../services/supabase'
-import { initials } from '../utils/stringUtils'
 import { Cabecalho } from '../components/layout/Cabecalho'
 import { ListaSuspensa } from '../components/ui/ListaSuspensa'
 import { Icon } from '../components/ui/Icon'
@@ -158,7 +157,7 @@ export function AtrasadasPage() {
             <section key={uid} className="grupo-lista">
               {canSeeAll && (
                 <h2 className="grupo-titulo">
-                  <span className="ini">{initials(u?.nome || '?')}</span>
+                  <span className="ini"><Icon name="pessoa" size={22} /></span>
                   {u?.nome || 'Usuário'}
                   <small>{tarefas.length + comos.length}</small>
                 </h2>

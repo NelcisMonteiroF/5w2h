@@ -3,7 +3,7 @@ import { Janela } from '../ui/Janela'
 import { Icon } from '../ui/Icon'
 import { CampoTitulo } from '../ui/CampoTitulo'
 import { onda, festa } from '../ui/FundoVivo'
-import { COLORS, initials } from '../../utils/stringUtils'
+import { COLORS } from '../../utils/stringUtils'
 import base from '../planejador/TarefaModal.module.css'
 import s from './EmpresaModal.module.css'
 
@@ -64,7 +64,7 @@ export function EmpresaModal({ isOpen, onClose, onSave }) {
       {pronto ? (
         <div className={s.pronto}>
           <div className={s.cracha} style={{ '--cor': cor }}>
-            <span className={s.mono}>{initials(nome)}</span>
+            <span className={s.mono}><Icon name="empresa" size={22} /></span>
             <b>{nome}</b>
             <i className={s.selo}><Icon name="check" size={14} /></i>
           </div>
@@ -93,7 +93,7 @@ export function EmpresaModal({ isOpen, onClose, onSave }) {
         <div className={s.bloco}>
           <span className={s.rot}>Vai aparecer assim</span>
           <div className={s.cracha} style={{ '--cor': cor }}>
-            <span className={s.mono} key={initials(mostra) + cor}>{initials(mostra)}</span>
+            <span className={s.mono} key={cor}><Icon name="empresa" size={22} /></span>
             <b className={nome ? '' : s.fantasma}>{mostra}</b>
           </div>
         </div>

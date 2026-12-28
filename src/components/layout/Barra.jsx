@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useApp } from '../../context/AppContext'
 import { canAdmin, canManage } from '../../utils/calcUtils'
-import { initials } from '../../utils/stringUtils'
 import { formatDateBR } from '../../utils/dateUtils'
 import { Icon } from '../ui/Icon'
 import { NavegacaoGL } from './NavegacaoGL'
@@ -59,8 +58,8 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
 
           <div className="barra-dir">
             <div className="pop" ref={refEmp}>
-              <button type="button" className="texto-azul" onClick={() => setMenu(menu === 'emp' ? null : 'emp')} aria-expanded={menu === 'emp'}>
-                {empresa ? empresa.nome : 'Todas as empresas'}<Icon name="baixo" size={14} />
+              <button type="button" className={`texto-azul barra-emp${empresa ? ' on' : ''}`} onClick={() => setMenu(menu === 'emp' ? null : 'emp')} aria-expanded={menu === 'emp'} aria-label={`Empresa: ${empresa ? empresa.nome : 'todas'}`}>
+                <span className="barra-emp-ic"><Icon name="empresa" size={21} /></span><span className="barra-emp-nome">{empresa ? empresa.nome : 'Todas as empresas'}</span><Icon name="baixo" size={14} />
               </button>
               {menu === 'emp' && (
                 <div className="vidro-menu">
@@ -90,7 +89,7 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
             </div>
 
             <div className="pop" ref={refEu}>
-              <button type="button" className="eu" onClick={() => setMenu(menu === 'eu' ? null : 'eu')} aria-label="Sua conta">{initials(profile?.nome)}</button>
+              <button type="button" className="eu" onClick={() => setMenu(menu === 'eu' ? null : 'eu')} aria-label="Sua conta"><Icon name="pessoa" size={21} /></button>
               {menu === 'eu' && (
                 <div className="vidro-menu">
                   <div className="vm-cab col"><b>{profile?.nome}</b><span>{PAPEL[profile?.role] || profile?.role} · {profile?.grupos?.nome}</span></div>

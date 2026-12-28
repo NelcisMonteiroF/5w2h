@@ -5,7 +5,7 @@ import { useModal } from '../hooks/useModal'
 import { useToast } from '../hooks/useToast'
 import { Cabecalho } from '../components/layout/Cabecalho'
 import { Icon } from '../components/ui/Icon'
-import { initials } from '../utils/stringUtils'
+
 import { UsuarioModal as UsuarioModalSimples } from '../components/equipe/UsuarioModal'
 import { PessoaJanela } from '../components/equipe/PessoaJanela'
 import { Toast } from '../components/ui/Toast'
@@ -50,7 +50,7 @@ export function EquipePage() {
           <div className="lista-agrupada">
             {usuarios.map(m => (
               <div key={m.id} className="linha-l">
-                <span className="ini">{initials(m.nome)}</span>
+                <span className="ini"><Icon name="pessoa" size={22} /></span>
                 <div className="linha-corpo"><b>{m.nome}</b><span>{m.email}</span></div>
                 <div className="linha-dir"><span>{PAPEL[m.role] || m.role}</span></div>
               </div>

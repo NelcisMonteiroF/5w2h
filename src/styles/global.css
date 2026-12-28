@@ -419,3 +419,15 @@ body { background: var(--page); }
   .acoes-p { width: 100%; justify-content: space-between; }
   .lista-projetos { margin-top: -10px; }
 }
+
+/* pessoa sem foto: só o ícone, nunca iniciais */
+.eu, .ini { background: none !important; color: var(--ink) !important; border-radius: 0 !important; display: inline-grid; place-items: center; padding: 0; }
+.eu:hover { border-radius: 0 !important; }
+.barra-emp-ic { display: none; }
+/* celular: no cabeçalho fica só o logo; a empresa vira ícone */
+@media (max-width: 960px) {
+  .barra-emp-nome { display: none; }
+  .barra-dir .texto-azul.barra-emp { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--ink); }
+  .barra-emp-ic, .barra-dir .barra-emp .barra-emp-ic svg { display: block; }
+  .barra-emp.on .barra-emp-ic svg { stroke-width: 2.5; }
+}
