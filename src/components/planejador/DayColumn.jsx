@@ -2,11 +2,11 @@ import { TaskCard } from './TaskCard'
 import { Icon } from '../ui/Icon'
 import styles from './DayColumn.module.css'
 
-const NOMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta']
+const NOMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
 
 // Uma estação do trilho. O trecho de trilho do dia ganha a cor da situação:
 // azul = tudo feito · vermelho = tem atraso · cinza = em aberto
-export function DayColumn({ date, index, isToday, execucoes, usuarios, currentUserId, canSeeAll, canAdd, novas, onToggle, onOpenTask, onAdd }) {
+export function DayColumn({ date, index, isToday, ativo, soCelular, execucoes, usuarios, currentUserId, canSeeAll, canAdd, novas, onToggle, onOpenTask, onAdd }) {
   const total = execucoes.length
   const feitas = execucoes.filter(e => e.status === 'concluido').length
   const atraso = execucoes.some(e => e.isLate)
@@ -14,7 +14,7 @@ export function DayColumn({ date, index, isToday, execucoes, usuarios, currentUs
 
   return (
     <section
-      className={[styles.col, styles[estado], isToday ? styles.hoje : ''].join(' ')}
+      className={[styles.col, styles[estado], isToday ? styles.hoje : '', ativo ? styles.ativo : '', soCelular ? styles.soCelular : ''].join(' ')}
       style={{ '--i': index, '--p': total ? feitas / total : 0 }}
       aria-label={`${NOMES[index]}, dia ${date.getDate()}: ${feitas} de ${total} feitas`}
     >

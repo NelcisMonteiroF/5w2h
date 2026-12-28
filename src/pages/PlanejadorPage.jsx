@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext'
 import { useModal } from '../hooks/useModal'
 import { useToast } from '../hooks/useToast'
 import { WeekBoard } from '../components/planejador/WeekBoard'
+import { FaixaDias } from '../components/planejador/FaixaDias'
 import { TarefaModal } from '../components/planejador/TarefaModal'
 import { TaskEditModal } from '../components/planejador/TaskEditModal'
 import { Toast } from '../components/ui/Toast'
@@ -24,7 +25,7 @@ import {
 import { sbFetch } from '../services/supabase'
 import { getProjetos } from '../services/projetoService'
 import { dk } from '../utils/dateUtils'
-import { canManage } from '../utils/calcUtils'
+import { canManage, tarefaAtrasada } from '../utils/calcUtils'
 import { Cabecalho } from '../components/layout/Cabecalho'
 import { ListaSuspensa } from '../components/ui/ListaSuspensa'
 import { Icon } from '../components/ui/Icon'
@@ -48,7 +49,7 @@ function intervalo(dates) {
 }
 
 export function PlanejadorPage({ semana }) {
-  const { dates, from, to, label, offset, prev, next, hoje, irPara } = semana
+  const { dates, from, to, label, offset, today: hojeStr, prev, next, hoje, irPara } = semana
   const { token, user, profile } = useAuth()
   const { usuarios, empresas, selectedEmpresa, filteredUsers, toggleUserFilter, clearUserFilter } = useApp()
   const { toast, showToast } = useToast()
@@ -190,6 +191,11 @@ export function PlanejadorPage({ semana }) {
 
   async function handleSaveAll(templateId, changes) {
     await updateTemplateAndFuture(templateId, selectedExec?.id, changes, token)
+    // a situação vale só para a tarefa aberta, não para as próximas
+    if (selectedExec && changes.status !== selectedExec.status) {
+      await updateExecucao(selectedExec.id, { status: changes.status }, token)
+      await syncToComo(selectedExec, changes.status)
+    }
     showToast('Todas as proximas ocorrencias atualizadas!', true)
     await loadBoard()
   }
@@ -218,11 +224,41 @@ export function PlanejadorPage({ semana }) {
     if (filtroPessoas && !filteredUsers[e.usuario_id]) return false
     return true
   })
-  const hojeStr = new Date().toISOString().slice(0, 10)
   const feitas = visiveis.filter(e => e.status === 'concluido').length
-  const atrasadas = visiveis.filter(e => e.status === 'pendente' && e.data < hojeStr).length
+  const atrasadas = visiveis.filter(e => tarefaAtrasada(e)).length
   const pct = visiveis.length ? Math.round((feitas / visiveis.length) * 100) : 0
   const empresaAtual = empresas.find(e => e.id === selectedEmpresa)
+
+  // celular: um dia por vez. Abre em hoje; em outra semana, no primeiro dia com atraso ou com algo a fazer
+  const [diaSel, setDiaSel] = useState('')
+  const dias = dates.map(dk)
+  useEffect(() => {
+    if (loading || dias.includes(diaSel) || dias.includes(hojeStr)) return
+    const abertas = visiveis.filter(e => e.status !== 'concluido')
+    const de = l => dias.find(d => l.some(e => e.data === d))
+    setDiaSel(dias.includes(hojeStr) ? hojeStr : de(abertas.filter(e => tarefaAtrasada(e))) || de(abertas) || dias[0])
+  }, [loading, from]) // eslint-disable-line
+  useEffect(() => {
+    const d = novas && !loading && execucoes.find(e => novas.has(e.template_id) && dias.includes(e.data))
+    if (d) setDiaSel(d.data)
+  }, [novas, loading]) // eslint-disable-line
+  // na semana atual abre sempre em hoje, inclusive ao voltar para ela e quando o dia vira
+  useEffect(() => { if (dias.includes(hojeStr)) setDiaSel(hojeStr) }, [hojeStr, from]) // eslint-disable-line
+  const diaAtivo = dias.includes(diaSel) ? diaSel : dias.includes(hojeStr) ? hojeStr : dias[0]
+  const noCelular = () => window.matchMedia('(max-width: 960px)').matches
+  // arrastar para o lado troca o dia
+  const toque = useRef(null)
+  const arrastar = {
+    onTouchStart: e => { toque.current = [e.touches[0].clientX, e.touches[0].clientY] },
+    onTouchEnd: e => {
+      if (!toque.current || !noCelular()) return
+      const dx = e.changedTouches[0].clientX - toque.current[0], dy = e.changedTouches[0].clientY - toque.current[1]
+      toque.current = null
+      if (Math.abs(dx) < 70 || Math.abs(dy) > 50) return
+      const alvo = dias[dias.indexOf(diaAtivo) + (dx < 0 ? 1 : -1)]
+      if (alvo) setDiaSel(alvo)
+    },
+  }
 
   return (
     <main className="pagina">
@@ -231,7 +267,7 @@ export function PlanejadorPage({ semana }) {
           <button type="button" className={styles.seta} onClick={prev} aria-label="Semana anterior"><Icon name="esq" size={18} /></button>
           <h1 className={styles.titulo}>
             <b>{mesTitulo(dates)}</b>
-            <span>{dates[0]?.getDate()}–{dates[4]?.getDate()}</span>
+            <span>{dates[0]?.getDate()}–{[...dates].reverse().find((d, i) => i > 1 || dk(d) === hojeStr || visiveis.some(e => e.data === dk(d)))?.getDate()}</span>
           </h1>
           <button type="button" className={styles.seta} onClick={next} aria-label="Próxima semana"><Icon name="dir" size={18} /></button>
           {offset !== 0 && <button type="button" className={styles.hoje} onClick={hoje}>Hoje</button>}
@@ -252,11 +288,13 @@ export function PlanejadorPage({ semana }) {
               onChange={v => { clearUserFilter(); Object.keys(v).forEach(id => toggleUserFilter(id)) }}
             />
           )}
-          <button type="button" className={styles.nova} onClick={() => handleOpenAdd(offset === 0 && dates.some(d => dk(d) === hojeStr) ? hojeStr : dk(dates[0]))}>
+          <button type="button" className={styles.nova} onClick={() => handleOpenAdd(noCelular() ? diaAtivo : dias.includes(hojeStr) ? hojeStr : dias[0])}>
               <Icon name="mais" size={16} />Nova tarefa
             </button>
         </div>
       </header>
+
+      <FaixaDias dates={dates} execucoes={visiveis} ativo={diaAtivo} onDia={setDiaSel} />
 
       <Indicadores total={visiveis.length} feitas={feitas} atrasadas={atrasadas} pct={pct} rotuloSemana={empresaAtual ? empresaAtual.nome : 'da semana'} />
 
@@ -265,6 +303,8 @@ export function PlanejadorPage({ semana }) {
         : (
           <WeekBoard
             dates={dates}
+            diaAtivo={diaAtivo}
+            arrastar={arrastar}
             execucoes={execucoes}
             usuarios={usuarios}
             currentUserId={user?.id}

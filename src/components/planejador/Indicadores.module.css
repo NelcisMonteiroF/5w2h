@@ -47,22 +47,18 @@
 }
 
 /* ===== CELULAR 27/12 ===== */
-/* celular: os quatro números numa linha só, ícones em preto e branco */
+/* celular: os quatro números numa linha só, ícones em preto e branco, sem divisórias */
 @media (max-width: 960px) {
-  .faixa { position: relative; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom-color: rgba(11,11,13,.2); }
-  .cel, .cel:nth-child(n+3) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-content: start; gap: 6px; padding: 13px 4px 13px 10px; border-top: 0; border-radius: 0; }
-  .cel:first-child { padding-left: 0; }
-  .cel:hover { background: none; border-radius: 0; }
-  .cel + .cel::before, .cel:nth-child(3)::before { display: block; top: 14px; bottom: 14px; opacity: 1 !important; background: rgba(11,11,13,.16); }
-  .icone { width: 22px; height: 22px; color: var(--ink) !important; }
-  .ic { width: 21px; height: 21px; }
+  .faixa { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0 0; border: 0; }
+  .cel, .cel:nth-child(n+3) { display: grid; grid-template-columns: 20px 1fr; align-items: center; justify-content: start; gap: 5px 6px; padding: 0; border: 0; border-radius: 0; }
+  .cel:hover { background: none; }
+  .cel + .cel::before, .cel:nth-child(3)::before { display: none; }
+  .icone { width: 20px; height: 20px; color: var(--ink) !important; }
+  .ic { width: 20px; height: 20px; }
   .texto { display: contents; }
-  .texto b { font-size: 24px; font-weight: 400; color: var(--ink) !important; }
+  .texto b { font-size: 21px; font-weight: 600; letter-spacing: -.03em; color: var(--ink) !important; }
   .texto b small { font-size: 13px; margin-left: 1px; }
-  .texto em { grid-column: 1 / -1; font-size: 12px; font-weight: 500; letter-spacing: -.005em; text-transform: none; }
+  .texto em { grid-column: 1 / -1; font-size: 12.5px; font-weight: 450; letter-spacing: -.005em; text-transform: none; }
   .texto em::first-letter { text-transform: uppercase; }
-  .cel:last-child { position: static; animation: none; }
-  .cel:last-child::before { left: 75%; }
-  .barra { left: 0; right: 0; bottom: -1.5px; height: 2.5px; }
-  .barra i { background: var(--ink); }
+  .barra { display: none; }
 }

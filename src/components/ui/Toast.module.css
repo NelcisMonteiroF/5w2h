@@ -7,3 +7,6 @@
 }
 .show { opacity: 1; transform: translate(-50%, 0); }
 .ok { color: #7fb6ff; display: grid; }
+
+/* ===== CELULAR 27/12 ===== */
+@media (max-width: 960px) { .toast { bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); padding: 13px 18px; border-radius: 16px 4px 16px 4px; font-size: 14.5px; } }

@@ -38,22 +38,23 @@
 
 /* ===== CELULAR 27/12 ===== */
 @media (max-width: 960px) {
-  .topo { gap: 10px; margin: 0; }
-  .semana { margin: 0; gap: 2px; }
-  .titulo { order: -1; padding: 0; gap: 8px; margin-right: auto; }
-  .titulo b, .titulo span { font-size: 26px; }
-  .seta { width: 44px; height: 40px; }
+  .topo { display: contents; }
+  .topo ~ * { order: 4; }
+  .semana { order: 1; display: flex; align-items: center; gap: 2px; margin: 0; }
+  .titulo { order: -1; padding: 0; margin-right: auto; }
+  .titulo b { font-size: 28px; }
+  .titulo span { display: none; }
+  .seta { width: 44px; height: 40px; color: var(--ink); }
   .seta:hover { background: none; color: var(--ink); }
   .seta:last-of-type { margin-right: -12px; }
   .hoje { order: -1; margin: 0 2px 0 0; background: none; color: var(--ink); padding: 0 8px; height: 40px; font-size: 14px; letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 4px; }
-  .direita { gap: 12px; }
-  .pessoas { flex: 1 1 auto; min-width: 0; height: 44px; gap: 8px; }
+  .topo + div { order: 2; }
+  .topo + div + div { order: 2; }
+  .direita { order: 3; display: flex; align-items: center; gap: 12px; margin: 0; padding-top: 14px; border-top: 1px solid rgba(11,11,13,.1); }
+  .pessoas { flex: 1 1 auto; min-width: 0; height: 44px; gap: 7px; }
   .direita > :first-child:not(.nova) { min-width: 0; }
-  .pessoas::after { display: none; }
-  .pIcone { width: 26px; height: 26px; }
-  .pIcone svg { width: 25px; height: 25px; }
-  .pTexto em { display: none; }
-  .pTexto b { font-size: 16px; max-width: 42vw; }
-  .nova { flex: none; margin-left: auto; height: 42px; padding: 0 16px 0 6px; gap: 8px; border-radius: 15px 4px 15px 4px; font-size: 14.5px; box-shadow: none !important; }
-  .nova svg { padding: 6px; border-radius: 10px 3px 10px 3px; }
+  .pessoas::after, .pIcone, .pTexto em { display: none; }
+  .pTexto b { font-size: 17px; font-weight: 650; letter-spacing: -.02em; max-width: 46vw; }
+  .nova { flex: none; margin-left: auto; height: 42px; padding: 0 16px 0 12px; gap: 6px; border-radius: 15px 4px 15px 4px; font-size: 14.5px; box-shadow: none !important; }
+  .nova svg { width: 18px; height: 18px; padding: 0; background: none; color: #fff; }
 }

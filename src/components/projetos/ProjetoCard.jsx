@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { calcPct, countAtrasadas, formatMetaValue } from '../../utils/calcUtils'
 import { prazoProjeto } from '../../utils/prazoProjeto'
 import { Icon } from '../ui/Icon'
@@ -10,6 +12,8 @@ const STATUS = { ativo: 'Ativo', pausado: 'Pausado', concluido: 'Concluído' }
 // As datas ficam acima do trilho e o "hoje" abaixo, preso às pontas: um nunca cobre o outro.
 export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, onExcluir, onCompartilhar, nova = false, ordem = 0 }) {
   const emp = projeto.empresas || null
+  const [menu, setMenu] = useState(false)
+  const escolher = f => e => { e.stopPropagation(); setMenu(false); f?.() }
   const pct = calcPct(comos)
   const total = comos.length
   const feitas = comos.filter(c => c.status === 'concluido').length
@@ -43,6 +47,22 @@ export function ProjetoCard({ projeto, comos, metas, onClick, onEditar, onExclui
         <i className={styles.feito_} />
         <span>{feitas} de {total} atividade{total === 1 ? '' : 's'}</span>
       </div>
+
+      {onEditar && (
+        <button type="button" className={styles.mais} onClick={e => { e.stopPropagation(); setMenu(true) }} onKeyDown={e => e.stopPropagation()} aria-label={`Opções de ${projeto.nome}`} aria-expanded={menu}>
+          <Icon name="pontos" size={22} />
+        </button>
+      )}
+      {/* celular: compartilhar, editar e excluir ficam numa folha só (os cliques aqui não abrem o projeto) */}
+      {menu && createPortal(
+        <div className="folha" onClick={escolher()}>
+          <div className="vidro-menu" role="dialog" aria-label={`Opções de ${projeto.nome}`} onClick={e => e.stopPropagation()}>
+            <div className="vm-cab col"><b>{projeto.nome}</b><span>{emp?.nome || 'Sem empresa'}</span></div>
+            {onCompartilhar && <button type="button" onClick={escolher(onCompartilhar)}><span className="v"><Icon name="compartilhar" size={18} /></span>Compartilhar com o cliente</button>}
+            <button type="button" onClick={escolher(onEditar)}><span className="v"><Icon name="editar" size={18} /></span>Editar projeto</button>
+            {onExcluir && <><hr /><button type="button" className="perigo" onClick={escolher(onExcluir)}><span className="v"><Icon name="lixo" size={18} /></span>Excluir projeto</button></>}
+          </div>
+        </div>, document.body)}
 
       {onEditar && (
         <div className={styles.botoes}>

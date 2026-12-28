@@ -2,7 +2,8 @@ export const DAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex']
 export const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
 export function dk(date) {
-  return date.toISOString().slice(0, 10)
+  // dia no fuso da pessoa (em UTC o dia virava às 21h no Brasil)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
 export function getMonday(offset = 0) {
@@ -16,7 +17,7 @@ export function getMonday(offset = 0) {
 
 export function weekDates(offset = 0) {
   const mon = getMonday(offset)
-  return Array.from({ length: 5 }, (_, i) => {
+  return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(mon)
     d.setDate(mon.getDate() + i)
     return d

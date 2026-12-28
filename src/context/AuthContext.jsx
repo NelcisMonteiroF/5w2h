@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 import { login as loginService, loginGoogle as loginGoogleService, logout as logoutService, getAuthUser, getProfile } from '../services/authService'
 
 import { SB_URL, SB_KEY } from '../services/supabase'
+import { desligarAparelho } from '../services/aparelhoService'
 
 const AuthContext = createContext(null)
 
@@ -99,6 +100,7 @@ export function AuthProvider({ children }) {
   }
 
   const logout = async () => {
+    if (import.meta.env.VITE_OZY) await desligarAparelho(token)
     await logoutService(token)
     localStorage.removeItem('sb_token')
     localStorage.removeItem('sb_refresh')

@@ -1,3 +1,4 @@
+.mais { display: none; }
 /* projeto = linha: quem · trilho do prazo · número · editar ; metas embaixo */
 .linha {
   --cor: var(--brand); --tempo: var(--ink);
@@ -84,26 +85,23 @@
 }
 
 /* ===== CELULAR 27/12 ===== */
-/* celular: empresa e ações na mesma linha, sem caixas nos ícones */
+/* celular: nome, andamento e prazo; as ações ficam no botão de opções */
 @media (max-width: 960px) {
-  .linha { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "emp ed" "nome nome" "desc desc" "trilho trilho" "num num" "metas metas"; gap: 0; padding: 12px 0 20px; }
+  .linha { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nome op" "emp op" "num num" "sit sit"; gap: 0; padding: 18px 0; border-bottom: 1px solid rgba(11,11,13,.1); }
   .quem { display: contents; }
-  .empresa { grid-area: emp; min-width: 0; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap; }
-  .nome { grid-area: nome; font-size: 21px; }
-  .desc { grid-area: desc; margin-top: 4px; font-size: 14.5px; }
-  .botoes { grid-area: ed; align-self: center; flex-direction: row; gap: 0; margin-right: -12px; }
-  .editar, .excluir:hover, .editar:hover { width: 42px; height: 44px; border: 0; border-radius: 0; background: none !important; color: var(--ink); opacity: 1; }
-  .trilho { margin-top: 18px; gap: 6px; }
-  .datas { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
-  .est { width: 16px; height: 16px; border-width: 3px; border-radius: 7px 2px 7px 2px; }
-  .trecho { top: 9.5px; height: 3px; left: 8px; right: 8px; }
-  .hoje { left: calc(8px + (100% - 16px) * var(--t)); }
-  .num { margin-top: 16px; gap: 6px; }
-  .num b { font-size: 26px; font-weight: 400; }
-  .num b small { font-size: 15px; }
-  .num span { font-size: 13.5px; }
-  .metas { gap: 14px; margin-top: 18px; }
-  .mNome, .metas b { font-size: 14px; }
-  .mBarra, .feito_ { height: 3px; }
+  .nome { grid-area: nome; font-size: 19px; font-weight: 650; letter-spacing: -.025em; }
+  .empresa { grid-area: emp; min-width: 0; margin-top: 4px; font-size: 14px; font-weight: 450; letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--mute); }
+  .empresa i { display: none; }
+  .desc, .botoes, .metas, .datas, .via { display: none; }
+  .mais { grid-area: op; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -12px 0 0; border: 0; background: none; color: var(--ink); }
+  .num { grid-area: num; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px; margin-top: 14px; }
+  .num b { grid-column: 1; grid-row: 2; justify-self: start; text-align: left; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+  .num b small { font-size: 15px; font-weight: 650; color: inherit; margin: 0; }
+  .num span { display: none; }
+  .feito_ { grid-column: 1 / -1; grid-row: 1; height: 4px; border-radius: 4px; }
+  .trilho { grid-area: num; align-self: end; justify-self: end; margin: 0; padding: 0; z-index: 1; }
+  .sit { position: static; font-size: 14px; }
+  .sit span { position: static; transform: none; margin: 0; font-size: 14px; font-weight: 500; }
+  .sit em { display: none; }
   .nova::after { inset: 4px -18px; }
 }

@@ -5,7 +5,8 @@ import { canAdmin, canManage } from '../../utils/calcUtils'
 import { formatDateBR } from '../../utils/dateUtils'
 import { Icon } from '../ui/Icon'
 import { NavegacaoGL } from './NavegacaoGL'
-import { NotificacoesModal } from './NotificacoesModal'
+import { NotificacoesModal, telaDoAviso } from './NotificacoesModal'
+import { renovarAparelho } from '../../services/aparelhoService'
 
 export const ABAS = [
   { id: 'planejador', rotulo: 'Semana', icone: 'semana', todos: true },
@@ -30,8 +31,8 @@ function useFora(aberto, fechar) {
 
 // Barra de cima em vidro fosco (desktop) + barra de abas embaixo (celular)
 export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
-  const { profile, logout } = useAuth()
-  const { empresas, selectedEmpresa, setSelectedEmpresa, notificacoes, refreshNotificacoes, marcarTodasLidas, excluirNotificacao, limparNotificacoes } = useApp()
+  const { token, profile, logout } = useAuth()
+  const { empresas, selectedEmpresa, setSelectedEmpresa, notificacoes, refreshNotificacoes, marcarTodasLidas, marcarLida, excluirNotificacao, limparNotificacoes } = useApp()
   const [menu, setMenu] = useState(null)
   const fechar = () => setMenu(null)
   const refEmp = useFora(menu === 'emp', fechar)
@@ -39,14 +40,56 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
   const abas = ABAS.filter(a => a.todos || canManage(profile?.role))
   const empresa = empresas.find(e => e.id === selectedEmpresa)
   const naoLidas = (notificacoes || []).filter(n => !n.lida).length
+  const onIrRef = useRef(onIr)
+  onIrRef.current = onIr
 
   useEffect(() => {
     const buscar = () => { if (!document.hidden) refreshNotificacoes?.()?.catch(() => {}) }
     buscar()
     if (!import.meta.env.VITE_OZY) return
-    const t = setInterval(buscar, 60000)
-    return () => clearInterval(t)
+    // o aviso nasce no servidor na hora: busca logo depois de cada mudança, ao voltar para a tela e a cada 20 s
+    const depois = () => setTimeout(buscar, 500)
+    const doAparelho = e => {
+      const d = e.data || {}
+      if (d.planejador === 'aviso') buscar()
+      if (d.planejador === 'abrir') onIrRef.current(telaDoAviso(d))
+    }
+    const t = setInterval(buscar, 20000)
+    document.addEventListener('visibilitychange', buscar)
+    window.addEventListener('tarefas-mudaram', depois)
+    navigator.serviceWorker?.addEventListener('message', doAparelho)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', buscar)
+      window.removeEventListener('tarefas-mudaram', depois)
+      navigator.serviceWorker?.removeEventListener('message', doAparelho)
+    }
   }, [refreshNotificacoes])
+  useEffect(() => { if (import.meta.env.VITE_OZY && token) renovarAparelho(token) }, [token])
+
+  // aviso que chega com o sistema aberto aparece no alto da tela
+  const vistos = useRef(null)
+  const [chegou, setChegou] = useState(null)
+  useEffect(() => {
+    if (!notificacoes?.length && !vistos.current) return
+    const chaveDe = n => n.id + n.created_at
+    const novo = vistos.current && notificacoes.find(n => !n.lida && !vistos.current.has(chaveDe(n)))
+    vistos.current = new Set([...(vistos.current || []), ...notificacoes.map(chaveDe)])
+    if (novo) setChegou(novo)
+  }, [notificacoes])
+  useEffect(() => {
+    if (!chegou) return
+    const t = setTimeout(() => setChegou(null), 6000)
+    return () => clearTimeout(t)
+  }, [chegou])
+  useEffect(() => {
+    try { if (naoLidas) navigator.setAppBadge?.(naoLidas)?.catch(() => {}); else navigator.clearAppBadge?.()?.catch(() => {}) } catch { /* sem suporte */ }
+  }, [naoLidas])
+  function abrirAviso(n) {
+    fechar(); setChegou(null)
+    if (!n.lida) marcarLida(n.id)
+    onIr(telaDoAviso(n))
+  }
 
   return (
     <>
@@ -85,7 +128,7 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
                 {naoLidas > 0 && <span className="aviso-n">{naoLidas}</span>}
               </button>
               <NotificacoesModal aberto={menu === 'not'} onClose={fechar} notificacoes={notificacoes}
-                onMarcarLidas={marcarTodasLidas} onExcluir={excluirNotificacao} onLimpar={limparNotificacoes} />
+                onAbrir={abrirAviso} token={token} onMarcarLidas={marcarTodasLidas} onExcluir={excluirNotificacao} onLimpar={limparNotificacoes} />
             </div>
 
             <div className="pop" ref={refEu}>
@@ -101,6 +144,12 @@ export function Barra({ ativa, onIr, onNovaEmpresa, atrasadas }) {
           </div>
         </div>
       </header>
+
+      {chegou && menu !== 'not' && (
+        <button type="button" className="aviso-topo" key={chegou.id} role="status" onClick={() => abrirAviso(chegou)}>
+          <Icon name="sino" size={20} /><span><b>{chegou.titulo}</b>{chegou.mensagem}</span>
+        </button>
+      )}
 
       <nav className="abas-movel" aria-label="Seções">
         {abas.map(a => (

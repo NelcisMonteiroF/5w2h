@@ -162,11 +162,24 @@ function passa(row, col, expr) {
   }
 }
 
+// or=(a.eq.1,and(b.eq.2,c.lt.3)) como no PostgREST
+function partes(t) {
+  const r = []; let n = 0, a = ''
+  for (const c of t) { if (c === '(') n++; if (c === ')') n--; if (c === ',' && !n) { r.push(a); a = '' } else a += c }
+  return [...r, a]
+}
+function condicao(row, c) {
+  const g = c.match(/^(and|or)\((.*)\)$/)
+  if (g) return partes(g[2])[g[1] === 'or' ? 'some' : 'every'](x => condicao(row, x))
+  const p = c.indexOf('.')
+  return passa(row, c.slice(0, p), c.slice(p + 1))
+}
+
 function filtrar(rows, params) {
   return rows.filter(row => {
     for (const [k, v] of params) {
       if (['select', 'order', 'limit', 'offset'].includes(k)) continue
-      if (!passa(row, k, v)) return false
+      if (k === 'or' ? !condicao(row, 'or' + v) : !passa(row, k, v)) return false
     }
     return true
   })

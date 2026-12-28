@@ -41,19 +41,28 @@
 }
 
 /* ===== CELULAR 27/12 ===== */
-/* celular: linha limpa, caixa grande para o dedo e detalhes numa linha só */
+/* celular: título, e embaixo uma linha só: situação, projeto e quem faz */
 @media (max-width: 960px) {
-  .task { padding: 11px 0 11px 34px; }
+  .task { padding: 14px 0 14px 38px; }
   .task::before { display: none; }
-  .chk { left: 0; top: 12px; width: 21px; height: 21px; border-radius: 8px 2px 8px 2px; }
-  .chk::after { content: ''; position: absolute; inset: -12px; }
+  .chk { left: 0; top: 14px; width: 23px; height: 23px; border: 1.5px solid rgba(11,11,13,.4); border-radius: 8px 2px 8px 2px; background: none; }
+  .late .chk { border-color: var(--late); }
+  .done .chk { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .chk::after { content: ''; position: absolute; inset: -13px; }
   .chk:hover { transform: none; }
-  .chk svg { width: 13px; height: 13px; }
-  .corpo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; }
-  .titulo { grid-column: 1 / -1; font-size: 16px; font-weight: 550; }
-  .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
-  .sinais { grid-column: 2; grid-row: 2; flex-wrap: nowrap; white-space: nowrap; gap: 8px; font-size: 13.5px; }
-  .done .titulo { font-weight: 450; color: #8e8d89; }
-  .done .meta, .done .sinais { color: #a5a49f; }
+  .chk svg { width: 14px; height: 14px; }
+  .corpo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 3px 0; }
+  .corpo > *, .sinais > * { padding: 0; }
+  .titulo { grid-column: 1 / -1; font-size: 16.5px; font-weight: 550; letter-spacing: -.015em; line-height: 1.3; }
+  .sinais { display: contents; }
+  .atraso { grid-column: 1; grid-row: 2; margin-right: 8px; font-size: 14px; font-weight: 600; }
+  .meta { grid-column: 2; grid-row: 2; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .quem { grid-column: 3; grid-row: 2; margin-left: 12px; font-size: 14px; color: var(--ink-2); }
+  .rep { grid-column: 4; grid-row: 2; margin-left: 8px; color: var(--mute); }
+  .rep span { display: none; }
+  .rep svg { width: 14px; height: 14px; }
+  .done .titulo { font-weight: 450; color: #8e8d89; text-decoration: none; background: none; }
+  .done .meta, .done .quem, .done .rep { color: #a5a49f; }
+  .marca { display: none; }
   .nova::after { left: 0; right: 0; }
 }

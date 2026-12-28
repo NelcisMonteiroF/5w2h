@@ -30,6 +30,9 @@ export async function anotarConclusao(templateId, obs, token) {
   return observacao
 }
 
+// o contador do menu escuta este aviso e se atualiza na hora
+const avisarMudanca = () => window.dispatchEvent(new Event('tarefas-mudaram'))
+
 export async function toggleExecucao(id, currentStatus, token) {
   const next = currentStatus === 'concluido' ? 'pendente' : 'concluido'
   await sbFetch(
@@ -37,6 +40,7 @@ export async function toggleExecucao(id, currentStatus, token) {
     { method: 'PATCH', body: JSON.stringify({ status: next }) },
     token
   )
+  avisarMudanca()
   return next
 }
 
@@ -135,6 +139,8 @@ export async function gerarExecucoesRecorrentes(grupoId, weekDates, token) {
         matches = weekDate.getDate() === baseDate.getDate() && weekDate >= baseDate
       }
       if (!matches) continue
+      // sábado e domingo só daqui para frente: não cria tarefa já vencida em semana antiga
+      if ([0, 6].includes(weekDate.getDay()) && dk(weekDate) < dk(new Date())) continue
 
       const dateStr = dk(weekDate)
       const key = `${tmpl.id}_${dateStr}`
@@ -172,6 +178,7 @@ export async function desativarRecorrencia(templateId, token) {
 
 export async function excluirTarefaCompleta(templateId, token) {
   await sbFetch(`/rest/v1/tarefas_template?id=eq.${templateId}`, { method: 'DELETE' }, token)
+  avisarMudanca()
 }
 
 export async function updateExecucao(execId, fields, token) {
@@ -180,6 +187,7 @@ export async function updateExecucao(execId, fields, token) {
     { method: 'PATCH', body: JSON.stringify(fields) },
     token
   )
+  avisarMudanca()
 }
 
 // Tarefa que não repete: nome, detalhes, tipo, empresa, projeto e repetição ficam no modelo, não na execução
@@ -214,7 +222,7 @@ export async function updateTemplateAndFuture(templateId, execId, { titulo, obse
     },
     token
   )
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dk(new Date())
   await sbFetch(
     `/rest/v1/tarefas_execucao?template_id=eq.${templateId}&data=gte.${today}`,
     { method: 'PATCH', body: JSON.stringify({ usuario_id, empresa_id, projeto_id }) },

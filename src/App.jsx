@@ -17,8 +17,7 @@ import { useToast } from './hooks/useToast'
 import { useWeek } from './hooks/useWeek'
 import { createEmpresa } from './services/empresaService'
 import { sbFetch } from './services/supabase'
-import { canManage } from './utils/calcUtils'
-import { todayStr } from './utils/dateUtils'
+import { canManage, filtroTarefasAtrasadas } from './utils/calcUtils'
 
 function AppShell() {
   const { profile, token, user } = useAuth()
@@ -37,9 +36,12 @@ function AppShell() {
   useEffect(() => {
     if (!token || !profile) return
     const meu = canManage(profile.role) ? '' : `&usuario_id=eq.${user?.id}`
-    sbFetch(`/rest/v1/tarefas_execucao?status=eq.pendente&data=lt.${todayStr()}${meu}&select=id`, {}, token)
+    const contar = () => sbFetch(`/rest/v1/tarefas_execucao?${filtroTarefasAtrasadas()}${meu}&select=id`, {}, token)
       .then(r => setAtrasadas(Array.isArray(r) ? r.length : 0))
       .catch(() => {})
+    contar()
+    window.addEventListener('tarefas-mudaram', contar)
+    return () => window.removeEventListener('tarefas-mudaram', contar)
   }, [token, profile, user, location.pathname])
 
   function ir(aba) {

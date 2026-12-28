@@ -1,0 +1,15 @@
+.faixa { display: none; }
+@media (max-width: 960px) {
+  .faixa { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 0 -8px; }
+  .dia { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 0 9px; border: 0; border-radius: 14px 4px 14px 4px; background: none; color: var(--ink); cursor: pointer; transition: background .25s, color .25s; }
+  .dia span { font: 500 12.5px/1 var(--f); color: var(--mute); transition: color .25s; }
+  .dia b { font: 500 20px/1 var(--fd); letter-spacing: -.03em; }
+  .dia i { width: 14px; height: 2.5px; border-radius: 2px; background: transparent; }
+  .dia .aberto { background: currentColor; }
+  .dia .atraso { background: var(--late); }
+  .hoje span { color: var(--ink); font-weight: 650; }
+  .on { background: var(--ink); color: #fff; }
+  .on span { color: rgba(255,255,255,.72); }
+  .on b { font-weight: 650; }
+  .on .atraso { background: #ff6a5f; }
+}

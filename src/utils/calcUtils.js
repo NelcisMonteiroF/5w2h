@@ -5,9 +5,17 @@ export function calcPct(comos) {
   return Math.round(comos.filter(c => c.status === 'concluido').length / comos.length * 100)
 }
 
+// atrasada = marcada assim pela pessoa, ou pendente com o dia já vencido
+export function tarefaAtrasada(e, hoje = todayStr()) {
+  return e.status === 'atrasado' || (e.status === 'pendente' && !!e.data && e.data < hoje)
+}
+// a mesma regra como filtro da API
+export const filtroTarefasAtrasadas = (hoje = todayStr()) => `or=(status.eq.atrasado,and(status.eq.pendente,data.lt.${hoje}))`
+export const filtroComosAtrasados = (hoje = todayStr()) => `or=(status.eq.atrasado,and(status.neq.concluido,data_prazo.lt.${hoje}))`
+
 export function countAtrasadas(comos) {
   const today = todayStr()
-  return comos.filter(c => c.data_prazo && c.data_prazo < today && c.status !== 'concluido').length
+  return comos.filter(c => c.status === 'atrasado' || (c.data_prazo && c.data_prazo < today && c.status !== 'concluido')).length
 }
 
 export function projetoCardStatus(comos, dataFim) {

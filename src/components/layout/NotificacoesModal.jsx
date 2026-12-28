@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Icon } from '../ui/Icon'
 import { Solar } from '../ui/Solar'
 import { onda } from '../ui/FundoVivo'
+import { estadoAparelho, ligarAparelho, desligarAparelho, testarAvisos } from '../../services/aparelhoService'
 import base from '../planejador/TarefaModal.module.css'
 import s from './NotificacoesModal.module.css'
 
@@ -17,6 +18,40 @@ const TIPO = t => {
   if (x.includes('atras')) return { icone: 'hourglass-bold-duotone', cls: s.tAtraso }
   if (x.includes('conclu') || x.includes('feita')) return { icone: 'verified-check-bold-duotone', cls: s.tFeito }
   return { icone: 'bell-bing-bold-duotone', cls: s.tGeral }
+}
+// tela que o aviso abre (os antigos não guardavam a tela)
+export function telaDoAviso(n) {
+  const aba = String(n.url || '').replace(/^\//, '')
+  if (['planejador', 'projetos', 'atrasadas'].includes(aba)) return aba
+  return /atras/i.test(n.titulo || '') ? 'atrasadas' : 'planejador'
+}
+
+// avisos neste aparelho: ligar, testar e desligar
+function Aparelho({ token }) {
+  const [estado, setEstado] = useState(estadoAparelho)
+  const [ocupado, setOcupado] = useState(false)
+  const [dica, setDica] = useState('')
+  const fazer = f => async () => {
+    setOcupado(true); setDica('')
+    try { await f() } catch (e) { setDica(e.message || 'Não foi possível agora.') } finally { setEstado(estadoAparelho()); setOcupado(false) }
+  }
+  const testar = fazer(async () => { await testarAvisos(token); setDica('Enviado. Chega em alguns segundos.') })
+  const texto = {
+    app: 'Os avisos chegam pelo app Ozy',
+    iphone: 'No iPhone, adicione o Planejador à tela de início para receber avisos',
+    semSuporte: 'Este navegador não mostra avisos',
+    bloqueado: 'Avisos bloqueados. Libere nas permissões do navegador',
+    ligado: 'Este aparelho recebe avisos',
+    desligado: 'Receber avisos neste aparelho',
+  }[estado]
+  return (
+    <div className={s.aparelho}>
+      <span role="status">{dica || texto}</span>
+      {estado === 'desligado' && <button type="button" disabled={ocupado} onClick={fazer(() => ligarAparelho(token))}>{ocupado ? 'Ativando…' : 'Ativar'}</button>}
+      {(estado === 'ligado' || estado === 'app') && <button type="button" disabled={ocupado} onClick={testar}>Testar</button>}
+      {estado === 'ligado' && <button type="button" disabled={ocupado} onClick={fazer(() => desligarAparelho(token, true))}>Desligar</button>}
+    </div>
+  )
 }
 function quando(iso) {
   const d = new Date(iso), agora = new Date()
@@ -34,7 +69,7 @@ function grupo(iso) {
   return dias <= 0 ? 'Hoje' : dias === 1 ? 'Ontem' : 'Antes'
 }
 
-export function NotificacoesModal({ aberto, onClose, notificacoes, onMarcarLidas, onExcluir, onLimpar }) {
+export function NotificacoesModal({ aberto, onClose, notificacoes, token, onAbrir, onMarcarLidas, onExcluir, onLimpar }) {
   const lista = notificacoes || []
   const naoLidas = lista.filter(n => !n.lida).length
   const [saindo, setSaindo] = useState({})
@@ -103,7 +138,7 @@ export function NotificacoesModal({ aberto, onClose, notificacoes, onMarcarLidas
                     <Solar nome="bell-off-bold-duotone" size={84} />
                   </button>
                   <b>Nenhuma notificação</b>
-                  <span>Quando uma tarefa atrasar ou alguém concluir algo, avisamos aqui.</span>
+                  <span>{import.meta.env.VITE_OZY ? 'Avisamos das tarefas do dia, das atrasadas e do que a equipe fizer.' : 'Quando uma tarefa atrasar ou alguém concluir algo, avisamos aqui.'}</span>
                 </div>
               ) : grupos.map(gr => (
                 <section key={gr.g} className={s.grupo}>
@@ -117,10 +152,10 @@ export function NotificacoesModal({ aberto, onClose, notificacoes, onMarcarLidas
                         <li key={n.id} className={`${s.item}${n.lida ? ' ' + s.lida : ''}${sai ? ' ' + s.sai : ''}`} style={{ '--i': i }}>
                           <div className={s.linha}>
                             <span className={`${s.ic} ${t.cls}`}><Solar nome={t.icone} size={22} /></span>
-                            <div className={s.tx}>
+                            <button type="button" className={s.tx} onClick={() => onAbrir(n)}>
                               <b>{n.titulo}</b>
                               <span>{n.mensagem}</span>
-                            </div>
+                            </button>
                             <small>{quando(n.created_at)}</small>
                             <button type="button" className={s.excluir} onClick={() => excluir(n.id)} aria-label={`Excluir: ${n.titulo}`}><Icon name="fechar" size={14} /></button>
                           </div>
@@ -132,6 +167,7 @@ export function NotificacoesModal({ aberto, onClose, notificacoes, onMarcarLidas
               ))}
             </div>
 
+            {import.meta.env.VITE_OZY && <Aparelho token={token} />}
             <div className={base.acoes} style={vazia ? { gridTemplateColumns: '1fr' } : undefined}>
               {vazia ? (
                 <button type="button" onClick={onClose}>Fechar</button>

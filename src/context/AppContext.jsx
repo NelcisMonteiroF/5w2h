@@ -3,7 +3,7 @@ import { useAuth } from './AuthContext'
 import { getEmpresas } from '../services/empresaService'
 import { getUsuarios } from '../services/usuarioService'
 import { getTipos } from '../services/tipoService'
-import { getNotificacoes, marcarTodasLidas as marcarLidasService, excluirNotificacao as excluirNotifService, excluirTodasNotificacoes } from '../services/notificacaoService'
+import { getNotificacoes, marcarTodasLidas as marcarLidasService, marcarLida as marcarLidaService, excluirNotificacao as excluirNotifService, excluirTodasNotificacoes } from '../services/notificacaoService'
 
 const AppContext = createContext(null)
 
@@ -68,6 +68,11 @@ export function AppProvider({ children }) {
     try { await excluirNotifService(id, token) } catch { setNotificacoes(antes) }
   }, [token, notificacoes])
 
+  const marcarLida = useCallback(async (id) => {
+    setNotificacoes(l => l.map(n => n.id === id ? { ...n, lida: true } : n))
+    await marcarLidaService(id, token).catch(() => {})
+  }, [token])
+
   const limparNotificacoes = useCallback(async () => {
     if (!user?.id) return
     const antes = notificacoes
@@ -91,7 +96,7 @@ export function AppProvider({ children }) {
       empresas, setEmpresas, refreshEmpresas,
       usuarios, setUsuarios, refreshUsuarios,
       tipos, setTipos, refreshTipos,
-      notificacoes, setNotificacoes, refreshNotificacoes, marcarTodasLidas, excluirNotificacao, limparNotificacoes,
+      notificacoes, setNotificacoes, refreshNotificacoes, marcarTodasLidas, marcarLida, excluirNotificacao, limparNotificacoes,
       selectedEmpresa, setSelectedEmpresa,
       filteredUsers, toggleUserFilter, clearUserFilter,
       dataLoaded,

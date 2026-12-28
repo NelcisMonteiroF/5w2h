@@ -17,6 +17,10 @@ export async function marcarTodasLidas(userId, token) {
   )
 }
 
+export async function marcarLida(id, token) {
+  await sbFetch(`/rest/v1/notificacoes?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ lida: true }) }, token)
+}
+
 export async function excluirNotificacao(id, token) {
   await sbFetch(`/rest/v1/notificacoes?id=eq.${id}`, { method: 'DELETE' }, token)
 }

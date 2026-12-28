@@ -23,6 +23,7 @@ const P = {
   pessoa: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5" /></>,
   compartilhar: <><circle cx="18" cy="5" r="2.8" /><circle cx="6" cy="12" r="2.8" /><circle cx="18" cy="19" r="2.8" /><path d="M8.5 10.6 15.5 6.4M8.5 13.4l7 4.2" /></>,
   filtro: <path d="M4 5h16l-6 7.5V19l-4 1.5v-8z" />,
+  pontos: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
   tag: <><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3-8.7 8.7z" /><path d="M8 8h.01" /></>,
 }
 

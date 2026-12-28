@@ -38,8 +38,8 @@ export function TaskCard({ nova = false, ordem = 0, execucao, usuarios, currentU
         {(isLate || quem || isRecorrente) && (
           <p className={styles.sinais}>
             {isLate && <span className={styles.atraso}>Atrasada</span>}
-            {quem && <span>{quem}</span>}
-            {isRecorrente && <span className={styles.rep}><Icon name="repete" size={12} />{tmpl.recorrencia_tipo === 'mensal' ? 'Mensal' : 'Semanal'}</span>}
+            {quem && <span className={styles.quem}>{quem}</span>}
+            {isRecorrente && <span className={styles.rep}><Icon name="repete" size={12} /><span>{tmpl.recorrencia_tipo === 'mensal' ? 'Mensal' : 'Semanal'}</span></span>}
           </p>
         )}
       </div>

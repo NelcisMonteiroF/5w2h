@@ -8,11 +8,12 @@ import { sbFetch } from '../services/supabase'
 import { Cabecalho } from '../components/layout/Cabecalho'
 import { ListaSuspensa } from '../components/ui/ListaSuspensa'
 import { Icon } from '../components/ui/Icon'
-import { toggleExecucao, anotarConclusao } from '../services/tarefaService'
+import { toggleExecucao, updateExecucao, anotarConclusao } from '../services/tarefaService'
 import { ConcluirJanela } from '../components/ui/ConcluirJanela'
 import s from './AtrasadasPage.module.css'
 import { updateComo } from '../services/projetoService'
-import { canManage } from '../utils/calcUtils'
+import { canManage, filtroTarefasAtrasadas, filtroComosAtrasados } from '../utils/calcUtils'
+import { todayStr } from '../utils/dateUtils'
 
 export function AtrasadasPage() {
   const { token, user, profile } = useAuth()
@@ -24,7 +25,7 @@ export function AtrasadasPage() {
   const [selectedUser, setSelectedUser] = useState(null)
 
   const canSeeAll = canManage(profile?.role)
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayStr()
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -34,7 +35,7 @@ export function AtrasadasPage() {
 
       // Tarefas do calendário atrasadas
       const tarefas = await sbFetch(
-        `/rest/v1/tarefas_execucao?status=eq.pendente&data=lt.${today}${userFilter}&order=data.asc&select=*,tarefas_template(titulo,empresa_id,empresas(nome,cor),projetos(nome))`,
+        `/rest/v1/tarefas_execucao?${filtroTarefasAtrasadas(today)}${userFilter}&order=data.asc&select=*,tarefas_template(titulo,empresa_id,empresas(nome,cor),projetos(nome))`,
         {},
         token
       )
@@ -43,7 +44,7 @@ export function AtrasadasPage() {
       // COMOs dos projetos atrasados
       const comoFilter = userId ? `&responsavel_id=eq.${userId}` : ''
       const comos = await sbFetch(
-        `/rest/v1/como?status=neq.concluido&data_prazo=lt.${today}&data_prazo=not.is.null${comoFilter}&order=data_prazo.asc&select=*,usuarios(nome),projetos(nome,cor)`,
+        `/rest/v1/como?${filtroComosAtrasados(today)}${comoFilter}&order=data_prazo.asc&select=*,usuarios(nome),projetos(nome,cor)`,
         {},
         token
       )
@@ -79,11 +80,11 @@ export function AtrasadasPage() {
     setVoltando(r.item.id)
     try {
       if (r.tipo === 'tarefa') {
-        await toggleExecucao(r.item.id, 'concluido', token)
+        await updateExecucao(r.item.id, { status: r.item.status || 'pendente' }, token)
         setTarefasAtrasadas(prev => [...prev, r.item].sort((a, b) => a.data.localeCompare(b.data)))
       } else {
         await updateComo(r.item.id, { status: r.item.status || 'pendente' }, token)
-        setComosAtrasados(prev => [...prev, r.item].sort((a, b) => a.data_prazo.localeCompare(b.data_prazo)))
+        setComosAtrasados(prev => [...prev, r.item].sort((a, b) => (a.data_prazo || '9999').localeCompare(b.data_prazo || '9999')))
       }
       setResolvidas(prev => prev.filter(x => x.item.id !== r.item.id))
       showToast('Voltou para as atrasadas', true)
@@ -112,10 +113,12 @@ export function AtrasadasPage() {
 
   const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')
   const dias = d => Math.round((new Date(today) - new Date(d)) / 86400000)
+  // marcada como atrasada antes de vencer (ou sem prazo) não tem dias de atraso para contar
+  const atraso = d => { const n = d ? dias(d) : 0; return n > 0 ? `${n} dia${n > 1 ? 's' : ''}` : 'Atrasada' }
 
   return (
     <main className="pagina">
-      <Cabecalho titulo="Atrasadas" apoio={loading ? '' : total === 0 ? 'tudo em dia' : `${total} pendência${total > 1 ? 's' : ''} vencida${total > 1 ? 's' : ''}`}>
+      <Cabecalho titulo="Atrasadas" apoio={loading ? '' : total === 0 ? 'tudo em dia' : `${total} pendência${total > 1 ? 's' : ''} atrasada${total > 1 ? 's' : ''}`}>
         {canSeeAll && usuarios.length > 1 && (
           <ListaSuspensa
             rotulo="Pessoa" icone="pessoa" todos="Toda a equipe" alinhar="dir"
@@ -172,7 +175,7 @@ export function AtrasadasPage() {
                         <b>{tmpl.titulo || 'Tarefa'}</b>
                         <span>{['Planejador', tmpl.projetos?.nome, tmpl.empresas?.nome].filter(Boolean).join(' · ')}</span>
                       </div>
-                      <div className="linha-dir"><em>{dias(ex.data)} dia{dias(ex.data) > 1 ? 's' : ''}</em><span>{fmt(ex.data)}</span></div>
+                      <div className="linha-dir"><em>{atraso(ex.data)}</em><span>{fmt(ex.data)}</span></div>
                     </div>
                   )
                 })}
@@ -183,7 +186,7 @@ export function AtrasadasPage() {
                       <b>{como.texto}</b>
                       <span>{['Projeto', como.projetos?.nome].filter(Boolean).join(' · ')}</span>
                     </div>
-                    <div className="linha-dir"><em>{dias(como.data_prazo)} dia{dias(como.data_prazo) > 1 ? 's' : ''}</em><span>{fmt(como.data_prazo)}</span></div>
+                    <div className="linha-dir"><em>{atraso(como.data_prazo)}</em>{como.data_prazo && <span>{fmt(como.data_prazo)}</span>}</div>
                   </div>
                 ))}
               </div>

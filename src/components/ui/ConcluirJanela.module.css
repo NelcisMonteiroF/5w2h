@@ -41,3 +41,6 @@
 @media (prefers-reduced-motion: reduce) {
   .selo svg, .moldura, .check, .selo i, .riscado span, .caixinha { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }
+
+/* ===== CELULAR 27/12 ===== */
+@media (max-width: 960px) { .tarefa { padding: 0; border-left: 0; background: none; } }
