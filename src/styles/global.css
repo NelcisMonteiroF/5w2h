@@ -459,8 +459,7 @@ body { background: var(--page); }
   a, button { touch-action: manipulation; }
 
   /* cabeçalho: logo e três ícones pretos */
-  .barra { background: var(--page); backdrop-filter: none; -webkit-backdrop-filter: none; padding-top: env(safe-area-inset-top); }
-  .barra { border-bottom: 0; box-shadow: none; }
+  .barra { background: var(--page); backdrop-filter: none; -webkit-backdrop-filter: none; padding-top: env(safe-area-inset-top); border-bottom: 1px solid rgba(11,11,13,.22); }
   .barra-in { height: 54px; padding: 0 8px 0 18px; }
   .barra-dir { gap: 0; }
   .icone-barra, .eu, .barra-dir .texto-azul.barra-emp { width: 44px; height: 44px; padding: 0; color: var(--ink) !important; background: none !important; }
