@@ -288,8 +288,8 @@ export function PlanejadorPage({ semana }) {
               onChange={v => { clearUserFilter(); Object.keys(v).forEach(id => toggleUserFilter(id)) }}
             />
           )}
-          <button type="button" className={styles.nova} onClick={() => handleOpenAdd(noCelular() ? diaAtivo : dias.includes(hojeStr) ? hojeStr : dias[0])}>
-              <Icon name="mais" size={16} />Nova tarefa
+          <button type="button" className={styles.nova} aria-label="Nova tarefa" onClick={() => handleOpenAdd(noCelular() ? diaAtivo : dias.includes(hojeStr) ? hojeStr : dias[0])}>
+              <Icon name="mais" size={16} /><span>Nova tarefa</span>
             </button>
         </div>
       </header>

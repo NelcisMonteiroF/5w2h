@@ -55,6 +55,11 @@
   .direita > :first-child:not(.nova) { min-width: 0; }
   .pessoas::after, .pIcone, .pTexto em { display: none; }
   .pTexto b { font-size: 17px; font-weight: 650; letter-spacing: -.02em; max-width: 46vw; }
-  .nova { flex: none; margin-left: auto; height: 42px; padding: 0 16px 0 12px; gap: 6px; border-radius: 15px 4px 15px 4px; font-size: 14.5px; box-shadow: none !important; }
-  .nova svg { width: 18px; height: 18px; padding: 0; background: none; color: #fff; }
+  /* nova tarefa: só o +, fixo acima do rodapé */
+  .nova, .nova:hover { position: fixed; z-index: 45; right: 18px; bottom: calc(78px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 20px 6px 20px 6px; background: var(--brand); box-shadow: 0 12px 26px -10px rgba(2,106,234,.7); transform: none; }
+  .nova:active { transform: scale(.93); }
+  .nova span { display: none; }
+  .nova svg, .nova:hover svg { width: 26px; height: 26px; padding: 0; background: none; color: #fff; transform: none; }
+  .direita:not(:has(.pessoas)) { padding: 0; border: 0; }
+  :global(main.pagina):has(.nova) { padding-bottom: calc(154px + env(safe-area-inset-bottom)); }
 }
