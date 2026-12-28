@@ -147,3 +147,15 @@
 @media (max-height: 560px) {
   .gate-seal, .gate-spec, .gate-kicker, .gate-description { display: none; }
 }
+
+/* celular: cabeçalho numa linha só, marca à esquerda e frase à direita */
+@media (max-width: 860px) {
+  .gate:not([data-short]) .gate-art { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: max(13px, 0px); }
+  .gate:not([data-short]) .gate-top { flex: 0 1 auto; min-width: 0; }
+  .gate:not([data-short]) .gate-brand { display: flex; min-width: 0; white-space: nowrap; }
+  .gate:not([data-short]) .gate-brand img { flex: none; height: 20px; }
+  .gate:not([data-short]) .gate-brand b { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+  .gate:not([data-short]) .gate-brand span { display: none; }
+  .gate:not([data-short]) .gate-copy { flex: none; padding: 0; }
+  .gate:not([data-short]) .gate-art h1 { font-size: clamp(13px, 4.1vw, 20px); line-height: 1.2; letter-spacing: -.035em; white-space: nowrap; }
+}
